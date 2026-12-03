@@ -9396,7 +9396,7 @@
       softReset();
     }
     const a = (r.a || {}).real || {}, b0 = (r.b || {}).nonight || {}, b1 = (r.b || {}).both || {}, c = (r.c || {}).both || {};
-    const ok = a.shown && a.shape === 'jxs_1020' && /^jxs_1020_day__.*_npp\.webp$/.test(a.src) &&
+    const ok = a.shown && a.shape === 'jxs_1020' && /^jxs_1020_[a-z0-9]+__.*_npp.webp$/.test(a.src) &&
       a.lanes === '서울,서울,서울,서울,일산안양,*구리성남,*구리성남' && /수도권제1순환/.test(a.b1) && !a.b2 && a.x1 >= 55 &&
       b0.shown && !/^jxs_/.test(b0.shape || '') &&
       b1.shown && b1.shape === 'jxs_303' && /^jxsd__t__1(_b)?\.webp$/.test(b1.src) && b1.lanes === '대전,대전,대전,대전,*수원신갈,*수원신갈' && /수원/.test(b1.b1) && !b1.b2 && b1.x1 >= 33 && b1.x1 <= 38 &&
@@ -9404,8 +9404,8 @@
     const d = (r.d || {}).real || {}, e = (r.e || {}).real || {}, f = (r.f || {}).real || {}, gg = (r.g || {}).real || {};
     const ok2 = d.shown && d.shape === 'jxs_1060' && /^jxs_1060_day__.*_nnp\.webp$/.test(d.src) && d.lanes === '서울,서울,서울,인천,인천,*원주' && /서울/.test(d.b2) &&
       e.shown && e.shape === 'jxs_1060' && /^jxs_1060_day__.*_ggn\.webp$/.test(e.src) && e.lanes === '서울,서울,서울,*인천,*인천,원주' &&
-      f.shown && f.shape === 'jxs_1020' && /^jxs_1020_day__.*_ggn\.webp$/.test(f.src) && f.lanes === '서울,서울,서울,서울,*일산안양,*일산안양,구리성남' &&
-      gg.shown && gg.shape === 'jxs_1020k' && /^jxs_1020k_day__.*_b\.webp$/.test(gg.src) && /^(\*서울,){3,4}일산안양,구리성남(,구리성남)?$/.test(gg.lanes) && !gg.b1 && /수도권제1순환/.test(gg.b2);
+      f.shown && f.shape === 'jxs_1020' && /^jxs_1020_[a-z0-9]+__.*_ggn.webp$/.test(f.src) && f.lanes === '서울,서울,서울,서울,*일산안양,*일산안양,구리성남' &&
+      gg.shown && gg.shape === 'jxs_1020k' && /^jxs_1020k_[a-z0-9]+__.*_b.webp$/.test(gg.src) && /^(\*서울,){3,4}일산안양,구리성남(,구리성남)?$/.test(gg.lanes) && !gg.b1 && /수도권제1순환/.test(gg.b2);
     const h = (r.h || {}).real || {}, ii = (r.i || {}).real || {};
     const ok3 = h.shown && h.shape === 'jxs_1021' && /^jxs_1021_day__.*_p\.webp$/.test(h.src) && h.lanes === '분당,판교,수지,*부산대전,*부산수원' &&
       /대전/.test(h.b1) && /신갈분기점/.test(h.b1) && /분당/.test(h.b2) && /수지/.test(h.b2) && ii.shape !== 'jxs_1021';
