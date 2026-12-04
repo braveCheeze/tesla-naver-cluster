@@ -81,7 +81,7 @@
   const authHeaders = (h) => (isOp() ? Object.assign({ Authorization: 'Bearer ' + adminToken() }, h) : h);
 
   // ---------- 운영 모니터링: 접속·오류를 길안내 서버에 짧게 남긴다 (위치는 보내지 않음) ----------
-  const APP_VERSION = '2026.11.16-323'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
+  const APP_VERSION = '2026.11.16-324'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
   // ---------- 아이콘 고르기 (2026-11-14 요청: 아이콘을 목록으로 보고 바꾸고 관리 — 내부 관리 페이지 tools/icons.html) ----------
   // 칸(slot) → img/ai/ 의 그림 파일. 기본은 저장소의 img/ai/picks.js(window.TNC_PICKS), 이 브라우저에서 고른 것은 localStorage
   // 'tnc.iconPick' 이 덮는다('-' 는 앱에 그려 둔 기본 그림). 칸: 안내 아이콘 이름(s, l, inr, tunnel …), 주의 표지 sign_<종류>
@@ -7455,7 +7455,7 @@
         // v312 서울 유지 (네이버 652~129m: 서울 4 파랑 + 인천 인천 원주 회색, 표지 '1 서울 ↓↓↓' · '50 인천 원주 ↗') — 같은 모양 본선 그림 jxs_1060k (낮 sunburst 2 · 밤 flare 1)
         0: { pic: 'jxs_1060k', lanes: [['서울'], ['서울'], ['서울'], ['서울'], ['인천'], ['인천'], ['원주']], sign: { l: [['서울'], 1, 'd'], r: [['인천', '원주'], 50, 'r'] },
           boards: { l: [0.128, 0.037, 0.532, 0.245], r: [0.58, 0.037, 0.86, 0.245] } } },
-      boards: { l: [0.178, 0.211, 0.551, 0.379], r: [0.571, 0.216, 0.787, 0.375] }, vy: 0.381, lrow: 0.804 },   // v320 네이버 화면을 따라 칠한 밑그림의 판 · 지평선 · 글자 줄 (고른 낮·밤 그림에서 판 자리 0.5% 안)
+      boards: { l: [0.178, 0.211, 0.551, 0.379], r: [0.571, 0.216, 0.787, 0.375, 1] }, vy: 0.381, lrow: 0.804 },   // v324 판 다섯째 값 = 글자 묶음을 내리는 CSS px ('인천 원주' 한글이 줄 상자 위쪽에 붙어 위 틈이 좁던 것)   // v320 네이버 화면을 따라 칠한 밑그림의 판 · 지평선 · 글자 줄 (고른 낮·밤 그림에서 판 자리 0.5% 안)
     { id: 1020, at: [37.400568, 127.100206], h: 337, why: "네이버 판교분기점 서울TG 쪽 '일산, 구리' 342m(구리 길) · 308m(일산 길) · 서울 352m: 본선 서울 4 + 출구 3, 표지 1",
       br: {
         1: { pic: 'jxs_1020', lanes: { p: JXS_1020_P, def: JXS_1020_P, g: [['서울'], ['서울'], ['서울'], ['서울'], ['일산', '안양'], ['일산', '안양'], ['구리', '성남']] },
@@ -7747,7 +7747,7 @@
   function jxBoardStyle(b) {
     const m = 0.006;   // AI 그림의 표지판이 밑그림에서 조금 비켜도 덮이게
     return 'left:' + ((b[0] - m) * 100).toFixed(2) + '%;top:' + ((b[1] - m) * 100).toFixed(2) + '%;width:' + ((b[2] - b[0] + 2 * m) * 100).toFixed(2) +
-      '%;height:' + ((b[3] - b[1] + 2 * m) * 100).toFixed(2) + '%';
+      '%;height:' + ((b[3] - b[1] + 2 * m) * 100).toFixed(2) + '%' + (b[4] ? ';--ny:' + b[4] + 'px' : '');   // v324 b[4]: 글자 묶음을 내리는 px (재기에는 안 들어가는 transform)
   }
   // 표지판 글자가 판 안에 다 들어가게: 글자 줄이기 → 노선 방패 빼기 → 줄 바꾸기 → 더 줄이기. 이름은 자르지 않는다
   function jxFit(lab) {
@@ -7758,18 +7758,28 @@
     const names = lab.querySelector('.sg-names');
     if (names && names.dataset.one) names.classList.add('one');
     // 줄(.sg-row)이 줄어들어 글자가 옆 이름에 겹치는 것까지 본다 (b 는 글줄 요소라 폭을 잴 수 없다)
-    const fits = () => lab.scrollWidth <= lab.clientWidth + 1 && lab.scrollHeight <= lab.clientHeight + 1 &&
+    // v324: 판 글자는 가운데 맞춤이라 위로 넘친 것은 scrollHeight 에 안 잡힌다 — 곳마다 그림 표지는 이름 묶음 높이가 판 안쪽(위아래 3px 뺀) 높이에 드는지도 본다 (7번 '인천 원주'가 테두리에 닿던 것)
+    const keepH = () => !lab.classList.contains('jx-keep') || !names || names.offsetHeight <= lab.clientHeight - 6 + 0.5;
+    const fits = () => lab.scrollWidth <= lab.clientWidth + 1 && lab.scrollHeight <= lab.clientHeight + 1 && keepH() &&
       ![...lab.querySelectorAll('.sg-row, .sg-names')].some((x) => x.scrollWidth > x.clientWidth + 1);
     if (fits()) return true;
     // 한 줄에 안 들어가면 표지판처럼 이름을 위아래로 쌓는다 ('일산 / 구리')
     if (names && names.classList.contains('one')) { names.dataset.one = '1'; names.classList.remove('one'); if (fits()) return true; }
     for (const k of SIGN_K) { lab.style.setProperty('--sgk', k); if (fits()) return true; }
     // v298 (부모 세션: 네이버 판교분기점 표지는 ⑩⓪ 방패 + '수도권제1순환 고속도로'): 곳마다 그림의 네이버 글자 표지는 방패를 빼기 전에 더 줄여 본다
-    if (lab.classList.contains('jx-keep')) { for (const k of [0.68, 0.62, 0.56, 0.52, 0.48]) { lab.style.setProperty('--sgk', k); if (fits()) return true; } }
+    // v324 (운전자 6번 판교분기점 '이거 글씨가 작아'): 방패를 지키려고 글자를 0.48 까지 줄인 뒤 방패마저 빼던 것을 — 방패 있이·없이 각각 가장 큰 글자를 재서
+    // 방패와 함께 0.48 이상으로 들어가면 방패를 남긴다 (네이버 ⑩⓪ — 2·3·4번 '수도권제1순환 고속도로'), 방패와 함께 안 들어갈 때만 방패를 빼고 큰 글자부터. 둘 다 안 들어가면 예전처럼 0.54 (낱말 가운데서 줄을 바꾸지 않는다)
+    if (lab.classList.contains('jx-keep')) {
+      const best = (ks) => { for (const k of ks) { lab.style.setProperty('--sgk', k); if (fits()) return k; } return 0; };
+      const kS = best([0.68, 0.62, 0.56, 0.52, 0.48]);
+      lab.classList.add('sg-noshield');
+      const kN = best([1, ...SIGN_K, 0.68, 0.6, 0.54, 0.48]);
+      if (kS) lab.classList.remove('sg-noshield');
+      lab.style.setProperty('--sgk', kS || kN || 0.54);
+      return true;
+    }
     lab.classList.add('sg-noshield');
     if (fits()) return true;
-    // v298 곳마다 그림의 네이버 글자 표지('수도권제1순환 / 고속도로')는 낱말 가운데서 줄을 바꾸지 않고 더 줄인다
-    if (lab.classList.contains('jx-keep')) { for (const k of [0.68, 0.6, 0.54]) { lab.style.setProperty('--sgk', k); if (fits()) return true; } return true; }
     lab.classList.add('sg-wrap');
     for (const k of [0.76, 0.68, 0.6]) { lab.style.setProperty('--sgk', k); if (fits()) return true; }
     return true;
