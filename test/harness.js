@@ -9529,7 +9529,7 @@
       !d.shown && d.kind === 'fork' &&
       f.shown && f.few && !f.jx2 && /^junc_fork_day/.test(f.src) &&
       gg.shown && gg.few && !gg.jx2 && /^junc_fork_day/.test(gg.src) &&
-      e.shown && e.jx2 === 'f22k' && !e.few;
+      e.shown && (e.jx2 === 'f22k' || e.jx2 === 'jxs_sh1') && !e.few;   // v327: 네이버를 따라 그린 곳마다 그림 jxs_sh1 (강동 2 + 하남 2)
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 

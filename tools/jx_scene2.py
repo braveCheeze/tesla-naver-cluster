@@ -878,7 +878,7 @@ LANE_SV = {'b': (0.85, 1.32), 'p': (0.62, 1.3)}
 TOP = (HZ - 10) / H    # 이 위(하늘·표지판)는 색을 바꾸지 않는다
 
 
-_TRACED = ('jxs_ys1', 'jxs_1060', 'jxs_839', 'jxs_s538', 'jxs_s564', 'jxs_s151', 'jxs_tc1', 'jxs_tc2', 'jxs_1020k', 'jxs_1020', 'jxs_n222', 'jxs_1021', 'jxs_s339', 'jxs_303', 'jxs_s159')   # v320 네이버를 따라 칠한 밑그림 (아래 jx_trace)
+_TRACED = ('jxs_ys1', 'jxs_1060', 'jxs_839', 'jxs_s538', 'jxs_s564', 'jxs_s151', 'jxs_tc1', 'jxs_tc2', 'jxs_1020k', 'jxs_1020', 'jxs_n222', 'jxs_1021', 'jxs_s339', 'jxs_303', 'jxs_s159', 'jxs_sh1', 'jxs_sg1', 'jxs_sp1')   # v320 네이버를 따라 칠한 밑그림 (아래 jx_trace)
 SKIP = ()   # v318: 색을 바꾸지 않는 칸 (보이는 띠 비율 x0, y0, x1, y1) — 지평선이 그림 위로 올라간 구도에서 표지판이 TOP 아래로 내려온다 (s564 밤 표지가 분홍)
 
 
@@ -1121,6 +1121,8 @@ route_region = _wrap(route_region, _t_route)
 lane_region = _wrap(lane_region, _t_lane)
 _check0 = check
 check = lambda path, name: (_t_check if name in _T.TRACE else _check0)(path, name)   # noqa: E731
+for _n in ('jxs_sh1', 'jxs_sg1', 'jxs_sp1'):   # v327 따라 칠하기만 하는 곳 (예전 원근 모형 없음)
+    SHAPES.setdefault(_n, {})
 for _n, _t in _T.TRACE.items():
     GO_N[_n] = len(_t.get('go') or [0])
     SHAPES[_n].update(recolor_grow=0.02, recolor_dx=0.0)   # 예전 밑그림에 맞춘 넓은 칠 찾기는 쓰지 않는다 (차로 자리가 네이버 칠 그대로)

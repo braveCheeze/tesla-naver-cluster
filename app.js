@@ -81,7 +81,7 @@
   const authHeaders = (h) => (isOp() ? Object.assign({ Authorization: 'Bearer ' + adminToken() }, h) : h);
 
   // ---------- 운영 모니터링: 접속·오류를 길안내 서버에 짧게 남긴다 (위치는 보내지 않음) ----------
-  const APP_VERSION = '2026.11.16-326'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
+  const APP_VERSION = '2026.11.16-327'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
   // ---------- 아이콘 고르기 (2026-11-14 요청: 아이콘을 목록으로 보고 바꾸고 관리 — 내부 관리 페이지 tools/icons.html) ----------
   // 칸(slot) → img/ai/ 의 그림 파일. 기본은 저장소의 img/ai/picks.js(window.TNC_PICKS), 이 브라우저에서 고른 것은 localStorage
   // 'tnc.iconPick' 이 덮는다('-' 는 앱에 그려 둔 기본 그림). 칸: 안내 아이콘 이름(s, l, inr, tunnel …), 주의 표지 sign_<종류>
@@ -7324,12 +7324,16 @@
   // v312 출퇴근 길 (tools/jx_scene2.py lane_anchors)
   JX2_LANES.jxs_s151 = [[0.125, 0.959, 0, 0.188, -30], [0.333, 0.959, 0, 0.188, -12], [0.542, 0.959, 0, 0.177, 3], [0.708, 0.959, 1, 0.167, 18], [0.896, 0.959, 1, 0.167, 30]];   // v320 네이버 화면을 그대로 따라 칠한 밑그림 (tools/jx_trace.py — 네이버 글자 자리)
   JX2_LANES.jxs_s159 = [[0.175, 0.91, 0, 0.15, -25], [0.4, 0.91, 1, 0.17, -5], [0.63, 0.91, 1, 0.17, 10], [0.87, 0.91, 1, 0.17, 25], [1.05, 0.91, 1, 0.17, 35]];   // v322 네이버 화면을 따라 칠한 밑그림 (tools/jx_trace.py — 네이버 글자 자리)
+  // v327 (운전자 '자주 가는 곳부터'): 예전 파란 그림이 뜨던 곳 — 네이버 −299 m 화면을 따라 칠한 밑그림 (tools/jx_trace.py lane_anchors)
+  JX2_LANES.jxs_sh1 = [[0.145, 0.89, 1, 0.18, -30], [0.39, 0.89, 1, 0.16, -8], [0.7, 0.89, 0, 0.16, 10], [0.91, 0.89, 0, 0.16, 25]];
+  JX2_LANES.jxs_sg1 = [[0.06, 0.89, 0, 0.12, -40], [0.25, 0.89, 1, 0.14, -25], [0.43, 0.89, 1, 0.14, -10], [0.61, 0.89, 1, 0.13, 3], [0.81, 0.89, 0, 0.13, 15]];
+  JX2_LANES.jxs_sp1 = [[0.1, 0.9, 0, 0.16, -30], [0.265, 0.9, 0, 0.16, -18], [0.405, 0.9, 0, 0.14, -6], [0.555, 0.9, 0, 0.14, 6], [0.75, 0.88, 0, 0.1, 15], [0.89, 0.88, 1, 0.12, 28]];
   JX2_LANES.jxs_s339 = [[0.145, 0.9, 0, 0.14, -40], [0.285, 0.9, 0, 0.14, -28], [0.425, 0.9, 0, 0.14, -12], [0.57, 0.9, 0, 0.14, 3], [0.715, 0.9, 1, 0.14, 18], [0.875, 0.9, 1, 0.15, 30]];   // v322 네이버 화면을 따라 칠한 밑그림 (tools/jx_trace.py — 네이버 글자 자리)
   JX2_LANES.jxs_n222 = [[0.165, 0.9, 0, 0.18, -20], [0.375, 0.9, 0, 0.18, 0], [0.595, 0.9, 1, 0.18, 15], [0.815, 0.9, 1, 0.2, 30]];   // v322 네이버 화면을 따라 칠한 밑그림 (tools/jx_trace.py — 네이버 글자 자리)
   JX2_LANES.jxs_1060k = [[0.057, 0.803, 1, 0.148, -50.7], [0.205, 0.803, 1, 0.148, -39.2], [0.352, 0.803, 1, 0.148, -22.2], [0.5, 0.803, 1, 0.148, 0], [0.648, 0.803, 0, 0.148, 22.2], [0.795, 0.803, 0, 0.148, 39.2], [0.943, 0.803, 0, 0.148, 50.7]];
   JX2_LANES.jxs_s538 = [[0.177, 0.845, 0, 0.188, -25], [0.365, 0.845, 0, 0.188, -10], [0.552, 0.845, 0, 0.188, 7], [0.75, 0.845, 1, 0.188, 22]];   // v320 네이버 화면을 그대로 따라 칠한 밑그림 (tools/jx_trace.py — 네이버 글자 자리)
   JX2_LANES.jxs_s564 = [[0.521, 0.907, 1, 0.417, 0]];   // v320 네이버 화면을 그대로 따라 칠한 밑그림 (tools/jx_trace.py — 네이버 글자 자리)
-  const JX2_NGO = { jxs_s151: 2, jxs_s159: 4, jxs_s339: 2, jxs_n222: 2, jxs_1060k: 4, jxs_s538: 1, jxs_s564: 1, jxs_tc1: 1, jxs_tc2: 1, jxs_ys1: 1, jxs_1060: 3, jxs_1020: 3, jxs_1020k: 4, jxs_303: 2, jxs_839: 2, jxs_1021: 2, x31: 1, x41: 1, x41s: 1, x41c: 1, x42c: 2, x22: 2, x42: 2, x42s: 2, x43: 3, s31: 3, s41: 4, f22: 2, f22k: 2 };   // 경로 차로 수 (그림 밖으로 잘린 차로 포함)
+  const JX2_NGO = { jxs_sh1: 2, jxs_sg1: 3, jxs_sp1: 1, jxs_s151: 2, jxs_s159: 4, jxs_s339: 2, jxs_n222: 2, jxs_1060k: 4, jxs_s538: 1, jxs_s564: 1, jxs_tc1: 1, jxs_tc2: 1, jxs_ys1: 1, jxs_1060: 3, jxs_1020: 3, jxs_1020k: 4, jxs_303: 2, jxs_839: 2, jxs_1021: 2, x31: 1, x41: 1, x41s: 1, x41c: 1, x42c: 2, x22: 2, x42: 2, x42s: 2, x43: 3, s31: 3, s41: 4, f22: 2, f22k: 2 };   // 경로 차로 수 (그림 밖으로 잘린 차로 포함)
   const JX2_BOARD = { l: [0.08, 0.113, 0.47, 0.353], r: [0.53, 0.113, 0.92, 0.353] };     // tools/jx_scene2.py boards_vis()
   const jx2Key = (s) => (/^jxs_/.test(s) ? s : 'jx2_' + s);   // v298: 곳마다 그림은 picks 이름 그대로 (jxs_1060_day)
   const jxHas2 = (s) => !!(ICON_PICKS[jx2Key(s) + '_day'] && ICON_PICKS[jx2Key(s) + '_night']);
@@ -7523,6 +7527,17 @@
     { id: 's564', gp: true, at: [37.26813, 127.103389], h: 193, why: "네이버 수원신갈IC '수원, 신갈' 260~107m: 연결로 1 + 1 — 오산(동탄) 왼쪽 · 신갈(분홍) 오른쪽, 표지 '오산(동탄) ↙' · '수원 신갈 ↘'",
       br: { 0: { pic: 'jxs_s564', lanes: [['신갈']], cols: { b: 'p', p: 'p', g: 'p' }, sign: { l: [['오산(동탄)'], 0, 'dr'], r: [['수원', '신갈'], 0, 'dr'] } } },   // v318 네이버처럼 ↙ · ↘
       boards: { l: [0.335, 0.173, 0.574, 0.4], r: [0.579, 0.173, 0.79, 0.4] }, vy: 0.412, lrow: 0.907 },   // v320 네이버 화면을 따라 칠한 밑그림의 판 · 지평선 · 글자 줄 (고른 낮·밤 그림에서 판 자리 0.5% 안)
+    // v327 (운전자 12/4 '자주 가는 곳부터' — 운전 기록에서 예전 파란 그림이 가장 많이 뜬 곳, 네이버 에뮬레이터 −299 m): 네이버 화면을 따라 칠한 밑그림
+    { id: 'sh1', gp: true, at: [37.51407, 127.151741], h: 3, why: "네이버 서하남교차로 '강동' 왼쪽 299m (운전 10회): 강동 2(파랑) 곧게 · 하남 2 오른쪽, 표지 '강동 ↓↓' · '하남 ↓↓'",
+      br: { 0: { pic: 'jxs_sh1', lanes: [['강동'], ['강동'], ['하남'], ['하남']], cols: { b: 'bb', g: 'bb', p: 'bb' }, sign: { l: [['강동'], 0, 'd'], r: [['하남'], 0, 'd'] } } },
+      boards: { l: [0.294, 0.195, 0.553, 0.383], r: [0.56, 0.195, 0.821, 0.383] }, vy: 0.37, lrow: 0.89 },
+    { id: 'sg1', gp: true, at: [37.295056, 127.103514], h: 180, why: "네이버 신갈분기점 남행 '대전' 왼쪽 도로 주행 299m (운전 6회): 버스 1 + 대전 3(파랑) 곧게 · 원주 오른쪽, 표지 '1 대전 ↓↓↓↓' · '50 원주 인천 ↗'",
+      br: { 0: { pic: 'jxs_sg1', lanes: [['대전'], ['대전'], ['대전'], ['대전'], ['원주']], cols: { b: 'bbb', g: 'bbb', p: 'bbb' }, sign: { l: [['대전'], 1, 'd'], r: [['원주', '인천'], 50, 'ur'] } } },
+      boards: { l: [0.272, 0.122, 0.704, 0.318], r: [0.727, 0.122, 0.984, 0.318] }, tabR: true, vy: 0.32, lrow: 0.89 },
+    { id: 'sp1', gp: true, at: [37.477901, 127.13304], h: 217, why: "네이버 송파IC '송파, 위례' 오른쪽 출구 299m (운전 6회): 일산판교 3 · 양재성남 · 위례 + 송파(분홍) 오른쪽, 표지 '3 양재 성남 ↑' · '3 송파 위례 ↗'",
+      br: { 0: { pic: 'jxs_sp1', lanes: [['일산', '판교'], ['일산', '판교'], ['일산', '판교'], ['양재', '성남'], ['위례'], ['송파']], cols: { b: 'p', g: 'p', p: 'p' }, at: { 4: [0.755, 0.885, 0.75] },
+        sign: { l: [['양재', '성남'], 0, 's'], r: [['송파', '위례'], 0, 'ur'] } } },
+      boards: { l: [0.564, 0.259, 0.739, 0.454], r: [0.755, 0.259, 0.954, 0.454] }, vy: 0.3, lrow: 0.915, fsk: 1.4 },   // 좁은 '위례' 차로가 글자 크기를 정해 네이버의 반쯤이었다 — 키우고 '위례'만 따로 (at)
   ];
   // v311: 고속도로 갈림 자료(junc_dest)가 없는 일반도로·도시고속도로 자리(탄천IC)는 안내 지점(경로 점)과 그 앞 경로 방향으로 (JX_SPOT gp)
   function jxSpotGuideRow(g) {
@@ -7571,7 +7586,7 @@
       }
     }
     const lanes = Array.isArray(b.lanes) ? b.lanes : (key && b.lanes[key]) || b.lanes.def;
-    return { id: sp.row.id, pic: b.pic, key, lanes, cols: key && b.cols ? b.cols[key] : null, bd: b.boards || sp.row.boards, bdN: b.boardsN || sp.row.boardsN || null, blue: !!sp.row.blue, sign: b.sign || null, vy: b.vy || sp.row.vy || null, rot: b.rot || null, tab: sp.row.tab || null, lrow: b.lrow || sp.row.lrow || null, at: b.at || null, fsk: sp.row.fsk || null, loose: !!sp.row.loose };   // v320 at · fsk · loose
+    return { id: sp.row.id, pic: b.pic, key, lanes, cols: key && b.cols ? b.cols[key] : null, bd: b.boards || sp.row.boards, bdN: b.boardsN || sp.row.boardsN || null, blue: !!sp.row.blue, sign: b.sign || null, vy: b.vy || sp.row.vy || null, rot: b.rot || null, tab: sp.row.tab || null, tabR: !!sp.row.tabR, lrow: b.lrow || sp.row.lrow || null, at: b.at || null, fsk: sp.row.fsk || null, loose: !!sp.row.loose };   // v320 at · fsk · loose
   }
   function jxShape2(j, g) {
     if (!j || !NV_KINDS.has(j.kind)) return null;
@@ -7624,6 +7639,9 @@
   const JX_NOPIC = [
     { at: [37.307116, 127.105801], h: 170, why: "네이버 보정교차로삼거리 '신갈' 오른쪽 도로 주행 337·174m — 카드만, 확대 그림 없음" },
     { at: [37.476577, 127.130979], h: 231, why: "네이버 송파IC 연결로 안 '송파' 오른쪽 도로 주행 131·104m — 확대 그림 없음" },
+    // v327 (운전자 '자주 가는 곳부터' — 예전 파란 그림이 뜨던 곳, 네이버 에뮬레이터 2026-12-05 같은 경로 −299 m 부터): 네이버는 그림 없이 카드만
+    { at: [37.427363, 127.125701], h: 264, why: "네이버 성남IC '일산, 판교' 왼쪽 도로 주행 (운전 6회) — 확대 그림 없음" },
+    { at: [37.267589, 127.102244], h: 138, why: "네이버 수원신갈IC '서울, 신갈분기점' 왼쪽 도로 주행 (운전 5회) — 확대 그림 없음" },
   ];
   function jxNoPicAt(g) {
     if (!g || !nav.pts || !nav.pts.length) return false;
@@ -8083,7 +8101,8 @@
         jxGreen = !!(ot && ot.mw);   // v262: 고속도로·고속도로 연결로 위 갈림(OSM motorway·motorway_link)은 한국도로공사 초록 표지 (서하남교차로)   // 다른 출구 표지는 그 갈래가 가는 쪽 (성남IC 2A 오른쪽, 기흥IC 43B 동탄 왼쪽)
         // v306 곳마다 그림이 띠 자리를 정하면 그대로 (판교IC 남행 1021: 경로는 오른쪽 대전이지만 '47 판교' 출구는 왼쪽 판 위 — 네이버)
         const exitB = jxSp && jxSp.tab ? BD[jxSp.tab] : sx ? (sxL ? BD.r : BD.l) : stay ? (goR ? BD.l : BD.r) : (goR ? BD.r : BD.l);
-        const tabAt = (b, ref, nm) => '<span class="jx-tab" style="left:' + (b[0] * 100 + 1).toFixed(1) + '%;top:' + (b[1] * 100).toFixed(1) + '%"><b>' + esc(ref) + '</b>' +
+        // v327 (신갈분기점 남행 sg1: 오른쪽 판 위 '45A 45B 신갈분기점' 이 그림 오른쪽 밖으로 잘렸다): tabR 곳은 네이버처럼 판 오른쪽 끝에 맞춘다
+        const tabAt = (b, ref, nm) => '<span class="jx-tab" style="' + (jxSp && jxSp.tabR ? 'right:' + (100 - b[2] * 100 + 0.5).toFixed(1) + '%' : 'left:' + (b[0] * 100 + 1).toFixed(1) + '%') + ';top:' + (b[1] * 100).toFixed(1) + '%"><b>' + esc(ref) + '</b>' +
           (nm && nm.length <= 6 ? '<i>' + esc(nm) + '</i>' : '') + '</span>';
         const tab = (ot && ot.xref && !forkPic && exitB ? tabAt(exitB, ot.xref, ot.xname) : '') + (sx && sx.xref ? tabAt(sxL ? BD.l : BD.r, sx.xref, sx.xname) : '');
         $('#juncSvg').innerHTML = xi(ICON_PICKS[pk + '_day'], 'jv-day') + xi(ICON_PICKS[pk + '_night'], 'jv-night') + lanesHtml + tab;

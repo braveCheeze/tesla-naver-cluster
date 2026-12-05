@@ -17,6 +17,8 @@ AI = os.path.join(ROOT, 'tools', 'icon-src', 'ai')
 picks = open(os.path.join(ROOT, 'img', 'ai', 'picks.js'), encoding='utf-8').read()
 n = 0
 for slot, f in re.findall(r'"(jxs_[a-z0-9]+)_night": "([^"]+_nightd__[^"]+)\.webp"', picks):
+    if len(sys.argv) > 1 and slot not in sys.argv[1:]:
+        continue   # v327: 이름을 주면 그 곳만 (다른 곳 그림을 다시 써서 바이트만 바뀌지 않게)
     day = re.search(r'"%s_day": "([^"]+)\.webp"' % slot, picks).group(1)
     shape = slot
     night = Image.open(os.path.join(AI, f + '.png')).convert('RGB')
