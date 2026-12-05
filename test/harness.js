@@ -12608,7 +12608,7 @@
     const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
     const R = { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '시험', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
     await resetApp(); softReset(); await planAndStart(R);
-    const g = fx.guide.find((x) => String(x.s).indexOf(re) >= 0); if (!g) return 'no guide';
+    const g = typeof re === 'number' ? fx.guide[re] : fx.guide.find((x) => String(x.s).indexOf(re) >= 0); if (!g) return 'no guide';   // re 가 숫자면 그 번째 안내
     const sg = cum[Math.min(g.i, cum.length - 1)];
     for (let s = Math.max(0, sg - before - 900); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
     const a = pointAt(R, sg - before); feed(a.p, 20, a.h);
