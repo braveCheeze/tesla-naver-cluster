@@ -25,11 +25,11 @@ for slot, f in re.findall(r'"(jxs_[a-z0-9]+)_night": "([^"]+_nightd__[^"]+)\.web
     night.thumbnail((640, 640), Image.LANCZOS)
     ref = Image.open(os.path.join(AI, day + '.png')).convert('RGB')
     ref.thumbnail((640, 640), Image.LANCZOS)
-    for c in ('b', 'p'):
+    for c in ('b', 'p') + (('w',) if shape in jx_scene2.WHITE_ROUTE else ()):   # v328 '_w' 흰빛 칠
         jx_scene2.recolor(night, shape, c, ref).save(os.path.join(ROOT, 'img', 'ai', f + '_' + c + '.webp'), 'WEBP', quality=86); n += 1
     for path in glob.glob(os.path.join(ROOT, 'img', 'ai', f + '_*.webp')):
         cols = path[len(os.path.join(ROOT, 'img', 'ai', f + '_')):-5]
-        if len(cols) < 2 or not set(cols) <= set('gpbn'):
+        if len(cols) < 2 or not set(cols) <= set('gpbnw'):
             continue
         jx_scene2.recolor_lanes(night, shape, list(cols), ref).save(path, 'WEBP', quality=86); n += 1
     print(slot, f, '←', day)
