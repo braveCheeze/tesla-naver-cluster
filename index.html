@@ -1626,6 +1626,20 @@
   .junccard.jx .jc-label.jx-board .sg-arrow svg { transform: none; width: 19px; height: 25px; }
   .junccard.jx .jc-label.jx-board.jx-bl .sg-arrow svg { transform: scaleX(-1); }
   .junccard.jx .jc-label.jx-board .sg-names { align-items: center; }
+  /* v325 곳마다 그림 네이버 글자 표지(jx-keep, app.js jxFitKeep): 방패 · 화살표 · 틈도 글자 배율(--sgk)대로 줄어 방패가 남는다 (네이버 7번 '⑤⓪ 인천 원주 ↗') */
+  .junccard.jx .jc-label.jx-board .sg-top { display: flex; align-items: center; justify-content: center; gap: calc(5px * var(--sgk, 1)); min-width: 0; }
+  .junccard.jx .jc-label.jx-board.jx-keep { gap: calc(6px * var(--sgk, 1)); }
+  .junccard.jx .jc-label.jx-board.jx-keep .sg-shield svg { width: calc(17px * var(--sgk, 1)); height: calc(18px * var(--sgk, 1)); }
+  .junccard.jx.jx2 .jc-label.jx-board.jx-keep .sg-arrow svg { width: calc(22px * var(--sgk, 1)); height: calc(28px * var(--sgk, 1)); }
+  .junccard.jx .jc-label.jx-board .sg-d3 svg + svg { display: none; }
+  .junccard.jx .jc-label.jx-board.sg-noen .sg-en { display: none; }   /* v325 영문 병기까지는 안 들어가는 판 (17번) */
+  /* 쌓기(sg-stack): 방패·이름 묶음이 위, 작은 화살표가 아래 바깥 구석 (네이버 1번 판교분기점 '⑩⓪ 일산 평촌 / ↖') · ↓ 표지는 화살표 셋 ('① 서울 / ↓ ↓ ↓') */
+  .junccard.jx .jc-label.jx-board.sg-stack { flex-direction: column; align-items: stretch; justify-content: center; gap: calc(2px * var(--sgk, 1)); }
+  .junccard.jx .jc-label.jx-board.sg-stack .sg-arrow { order: 1; display: flex; justify-content: flex-end; }
+  .junccard.jx .jc-label.jx-board.sg-stack.jx-bl .sg-arrow { justify-content: flex-start; }
+  .junccard.jx .jc-label.jx-board.sg-stack .sg-arrow.sg-d3 { justify-content: space-evenly; }
+  .junccard.jx .jc-label.jx-board.sg-stack .sg-d3 svg + svg { display: block; }
+  .junccard.jx.jx2 .jc-label.jx-board.jx-keep.sg-stack .sg-arrow svg { width: calc(16px * var(--sgk, 1)); height: calc(20px * var(--sgk, 1)); }
   .junccard.jx .jc-label.jc-other.jx-board > :not(.sg-arrow) { opacity: .88; }
   .junccard.jx .jc-head { display: none; }
   /* v249 차로마다 방면 글자 (네이버 '일산 일산 일산 일산 | 성남'): 바닥에 칠한 것처럼 납작하게, 두 줄까지. 갈 차로는 하얗게 크게 */
@@ -2785,8 +2799,8 @@
 </div>
 
 <!-- 버전을 붙여 새 index.html 이 예전 app.js(브라우저 캐시)와 섞여 로딩되지 않게 한다. 배포 때마다 올린다. -->
-<script src="icons.js?v=2026.11.16-324"></script>
-<script src="img/ai/picks.js?v=2026.11.16-324"></script>
-<script src="app.js?v=2026.11.16-324"></script>
+<script src="icons.js?v=2026.11.16-325"></script>
+<script src="img/ai/picks.js?v=2026.11.16-325"></script>
+<script src="app.js?v=2026.11.16-325"></script>
 </body>
 </html>
