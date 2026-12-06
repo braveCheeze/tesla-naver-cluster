@@ -81,7 +81,7 @@
   const authHeaders = (h) => (isOp() ? Object.assign({ Authorization: 'Bearer ' + adminToken() }, h) : h);
 
   // ---------- 운영 모니터링: 접속·오류를 길안내 서버에 짧게 남긴다 (위치는 보내지 않음) ----------
-  const APP_VERSION = '2026.11.16-328'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
+  const APP_VERSION = '2026.11.16-329'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
   // ---------- 아이콘 고르기 (2026-11-14 요청: 아이콘을 목록으로 보고 바꾸고 관리 — 내부 관리 페이지 tools/icons.html) ----------
   // 칸(slot) → img/ai/ 의 그림 파일. 기본은 저장소의 img/ai/picks.js(window.TNC_PICKS), 이 브라우저에서 고른 것은 localStorage
   // 'tnc.iconPick' 이 덮는다('-' 는 앱에 그려 둔 기본 그림). 칸: 안내 아이콘 이름(s, l, inr, tunnel …), 주의 표지 sign_<종류>
@@ -7680,6 +7680,7 @@
     { at: [35.158165, 128.142365], h: 154, why: "네이버 원촌교차로 '하동, 사천' 오른쪽 (운전 5회) — 확대 그림 없음" },
     { at: [35.155985, 128.140147], h: 37, why: "네이버 원촌교차로 '진주종합경기장, 진주혁신도시' 오른쪽 (운전 5회) — 확대 그림 없음" },
     { at: [37.645943, 126.908681], h: 300, why: "네이버 '고양시청' 고가차도 오른쪽 옆길 (운전 5회) — 확대 그림 없음" },
+    { at: [37.443632, 126.632468], h: 350, why: "네이버 능해고가교 '숭의역' 왼쪽 고가차도 진입 459~43m (운전 3회, 2026-12-07 고가 끝까지 가는 경로로 다시 확인) — 카드만, 확대 그림 없음" },
   ];
   function jxNoPicAt(g) {
     if (!g || !nav.pts || !nav.pts.length) return false;
