@@ -1178,6 +1178,37 @@ JXT_SPOT = {
             'ahead with a wide white-hatched safety strip on its left, a blue line and the opposite carriageway beyond. On the right, past a '
             'long white-hatched gore, the single green lane curves to the RIGHT, followed on its right by a double yellow line, a grey kerb '
             'and a reddish-brown bike path, then grass. Two sign boards side by side above the split. ', _BLUE_B),
+    # v330 (운전자 '다음 10곳'): 한 번씩 지난 곳
+    'sb1': ('An urban expressway along a river seen from slightly above. Two grey lanes go straight ahead with a white dashed line between them; '
+            'on the left, beyond a concrete barrier, a separate grey road with dashed lanes curves away to the left under a long low concrete '
+            'overpass. On the right, past a narrow white-hatched gore, the single green lane runs up and curves gently to the RIGHT between '
+            'low concrete barriers, with flat grass fields and low distant hills on the right. Two sign boards side by side above the road. ', _GREEN_B),
+    'md1': ('A wide urban expressway seen from slightly above, tall white apartment towers on the left. Three grey lanes with white dashed lines '
+            'go straight ahead; on the far left a guard rail and the opposite carriageway. Right of them the single narrow green lane runs up '
+            'beside a solid white line and bends slightly left in the distance; right of it, past a low concrete kerb, a grey ramp lane curves '
+            'away to the RIGHT around a concrete retaining wall. A row of small sign boards far ahead over the road and one larger board on '
+            'the right. ', _GREEN_B),
+    'jm1': ('A divided expressway through wooded hills seen from slightly above. On the far left, beyond a metal guard rail on a concrete '
+            'median, the opposite carriageway with several lanes curves away to the left. On our side a solid yellow line on the left, then one '
+            'grey lane going straight ahead, a white dashed line, then the single green lane in the middle that runs up and bends gently to the '
+            'RIGHT in the distance; right of it a long white-hatched gore, then one grey lane going straight ahead and a curving white edge line. '
+            'A grey multi-storey building at the far right edge and forested hills behind. Two sign boards side by side above the road. ', _GREEN_B),
+    'ci1': ('A two-lane motorway ramp seen from slightly above, leafy trees on both sides. On the left a tall concrete barrier, beyond it a '
+            'separate road with a toll-gate canopy on pillars in the distance. Our ramp: one grey lane on the left going straight ahead, a white '
+            'dashed line, then on the right the single green lane going straight ahead and curving gently to the left in the distance, with a short '
+            'white-hatched gore at its far end, a solid white edge line on its right, a narrow grey shoulder with a row of small orange delineator '
+            'posts and a low concrete barrier. An orange L-shaped sign pole in the distance. One sign board on the upper right. ', _GREEN_B),
+    'bd1': ('A wide suburban highway junction seen from slightly above, flat grass fields, a row of distant apartment blocks on the far left '
+            'horizon and low hills. On the far left a double yellow centre line and the opposite carriageway with a guard rail. Our side: three '
+            'grey lanes going straight ahead under a white stop line, the leftmost with a U-turn arrow; then, past a short white-hatched gore, '
+            'TWO green lanes side by side, separated by a white dashed line, that sweep in a wide curve to the RIGHT along a metal guard rail, '
+            'with a grass field inside the curve. Two sign boards side by side above the straight lanes. ', _GREEN_B),
+    'wc3': ('An urban expressway bridge ramp INSIDE a long enclosed noise-barrier tunnel, seen from slightly above: tall transparent noise-barrier '
+            'walls with grey steel posts on both sides and an arched roof of grey steel frames and panels overhead, the whole scene enclosed '
+            '(the light grey areas of the reference are these walls and roof, not sky). On the far left a solid yellow line, then the single '
+            'green lane that runs up and curves to the LEFT along the left wall; right of it, past a short white-hatched gore, two grey lanes with '
+            'a white dashed line between them go straight ahead, and a solid white edge line on the right. One wide sign board hangs from the '
+            'tunnel roof above the road. ', _GREEN_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1246,6 +1277,8 @@ NIGHT_FROM_DAY = {
     'sh1': 'jxs_sh1_day__flare26t__2.png', 'sg1': 'jxs_sg1_day__flare26t__2.png', 'sp1': 'jxs_sp1_day__flare26t__1.png',   # v327
     'ds1': 'jxs_ds1_day__sunburst26t__1.png', 'gd1': 'jxs_gd1_day__sunburst26t__1.png', 'ss1': 'jxs_ss1_day__sunburst26t__3.png',   # v328
     'ss2': 'jxs_ss2_day__sunburst26t__3.png', 'sj1': 'jxs_sj1_day__sunburst26t__2.png', 'ys2': 'jxs_ys2_day__sunburst26t__1.png',
+    'sb1': 'jxs_sb1_day__sunburst26t__3.png', 'md1': 'jxs_md1_day__sunburst26t__2.png', 'jm1': 'jxs_jm1_day__flare26t__2.png',   # v330
+    'ci1': 'jxs_ci1_day__flare26t__2.png', 'bd1': 'jxs_bd1_day__sunburst26t__1.png', 'wc3': 'jxs_wc3_day__sunburst26t__3.png',
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
