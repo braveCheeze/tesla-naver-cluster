@@ -1209,6 +1209,36 @@ JXT_SPOT = {
             'green lane that runs up and curves to the LEFT along the left wall; right of it, past a short white-hatched gore, two grey lanes with '
             'a white dashed line between them go straight ahead, and a solid white edge line on the right. One wide sign board hangs from the '
             'tunnel roof above the road. ', _GREEN_B),
+    # v331 (운전자 '다음 10곳')
+    'ssj1': ('A wide elevated urban expressway junction seen from slightly above, curving gently to the RIGHT. On the far left, beyond a tall '
+            'beige concrete barrier, another elevated road. Our road: on the left THREE green lanes side by side, separated by white dashed '
+            'lines on narrow dark asphalt strips, running up and curving to the right; then a solid white line, a wide white-hatched gore with a '
+            'row of yellow-and-black chevron markers at its far end, and on the right three grey lanes with white dashed lines curving to the '
+            'right, a beige concrete barrier and a little grass on the far right. Two wide sign boards side by side on a gantry high above. ', _GREEN_B),
+    'dso1': ('A motorway junction in green countryside seen from slightly above, wooded hills on the horizon and a low concrete overpass '
+            'far away on the left. On the far left, beyond a concrete median barrier, the opposite carriageway. Our side: two grey lanes with a '
+            'white dashed line going straight ahead; then a white dotted lane line, and on the right the single green exit lane that runs up and '
+            'curves away to the RIGHT along a metal guard rail, with a second grey ramp lane right of it and grass fields beyond. Two sign boards '
+            'side by side on a gantry above the straight lanes. ', _GREEN_B),
+    'ss31': ('A wide city arterial road at an interchange seen from slightly above, a long low concrete overpass crossing the road ahead and '
+            'trees and a few distant tall grey towers on the horizon. On the far left, beyond a double yellow centre line with small orange '
+            'delineator posts and a narrow tree-planted median, the oncoming lanes. Our side: three grey lanes with white dashed lines going '
+            'straight ahead under the overpass, each with a white straight arrow; then a solid white line, a short white-hatched gore with a '
+            'small blue round sign post and a yellow-and-black chevron marker, and on the right the single green ramp lane with a white '
+            'straight-then-right arrow that runs up and curves away to the RIGHT along a kerb, a grey road with a yellow edge line curving '
+            'beside it and trees on the far right. Two sign boards side by side on a single pole above the right side of the road. ', _GREEN_B),
+    'bdg1': ('A wide city road junction seen from slightly above, grassy embankments and wooded hills around and a low grey concrete '
+            'overpass far ahead. On the far left, beyond a metal guard rail, a separate grey road with dashed lanes curves away to the LEFT. '
+            'Our side: a solid yellow line, then two grey lanes with a white dashed line going straight ahead, each with a white straight '
+            'arrow; then a solid white line and on the right the single green lane with a white straight-then-right arrow that runs up and '
+            'curves away to the RIGHT; right of it a yellow edge line, a grey kerb, a wide reddish-brown brick sidewalk and a grass slope. A '
+            'wide black-and-white zebra crosswalk across the whole road at the bottom. Two sign boards side by side on a gantry above. ', _BLUE_B),
+    'ys31': ('An elevated expressway ramp seen from slightly above, wooded hills and a grey multi-storey building on the far left horizon. '
+            'On the far left, beyond a concrete barrier with a white railing, a separate elevated road curves away to the LEFT. Our side: a '
+            'solid yellow line, then two grey lanes with a white dashed line going straight ahead, each with a white straight arrow; then a '
+            'white dashed lane line, a narrow white chevron-hatched gore far ahead, and on the right the single green lane with a white '
+            'straight-then-right arrow that runs up and curves gently to the RIGHT; right of it a solid white edge line, a narrow grey '
+            'shoulder, a white metal railing along the edge and a grass slope beyond. Two sign boards side by side on a gantry above. ', _GREEN_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1279,6 +1309,11 @@ NIGHT_FROM_DAY = {
     'ss2': 'jxs_ss2_day__sunburst26t__3.png', 'sj1': 'jxs_sj1_day__sunburst26t__2.png', 'ys2': 'jxs_ys2_day__sunburst26t__1.png',
     'sb1': 'jxs_sb1_day__sunburst26t__3.png', 'md1': 'jxs_md1_day__sunburst26t__2.png', 'jm1': 'jxs_jm1_day__flare26t__2.png',   # v330
     'ci1': 'jxs_ci1_day__flare26t__2.png', 'bd1': 'jxs_bd1_day__sunburst26t__1.png', 'wc3': 'jxs_wc3_day__sunburst26t__3.png',
+    'ssj1': 'jxs_ssj1_day__sunburst26t__1.png',   # v331
+    'dso1': 'jxs_dso1_day__sunburst26t__2.png',
+    'ss31': 'jxs_ss31_day__sunburst26t__1.png',
+    'bdg1': 'jxs_bdg1_day__sunburst26t__1.png',
+    'ys31': 'jxs_ys31_day__sunburst26t__3.png',
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
