@@ -1285,6 +1285,26 @@ JXT_SPOT = {
             'a narrow white-hatched gore with a small blue round sign and a yellow-and-black marker; on the RIGHT the single green lane with a '
             'white straight arrow that runs STRAIGHT up along a solid white edge line and a concrete barrier. Two sign boards side by side '
             'on a single pole above the split. ', _GREEN_B),
+    # v333
+    'cdb1': ('A riverside urban expressway junction seen from slightly above, tall white apartment blocks and a grey noise-barrier wall on '
+             'the far left, a grey textured concrete wall and a ramp curving off on the far right. On the LEFT, beyond a grass strip and a '
+             'metal guard rail, a separate grey road with white dashed lines curves away to the left. Then TWO green lanes side by side, '
+             'separated by a white dashed line on a narrow dark strip, each with a white straight arrow, run up and curve away to the LEFT '
+             'onto a rising ramp; right of them a white-hatched gore; on the RIGHT three grey lanes with white straight arrows, separated '
+             'by white dashed lines, run straight ahead. Two sign boards side by side on a gantry above. ', _GREEN_B),
+    'sjr1': ('A wide city road leading up to an elevated road, seen from slightly above, rows of leafy green trees and low city buildings '
+             'in the distance, a white metal fence, trees and apartment blocks on the right. On the far LEFT a grey road with a solid '
+             'yellow centre line and a metal guard rail curves away to the left; then one grey lane with a white arrow that bends left. '
+             'In the middle the single green lane with a white straight arrow runs STRAIGHT up onto the elevated road ahead, between a '
+             'white-hatched gore with a small yellow-and-black crash cushion on its left and a narrow white-hatched strip on its right; '
+             'on the RIGHT three grey lanes with white straight arrows, separated by white dashed lines, with a yellow dashed line near '
+             'the right edge. Two sign boards side by side on a gantry above. ', _BLUE_B),
+    'heo1': ('A wide multi-lane urban expressway seen from slightly above, crossing under a long grey elevated road on round concrete '
+             'pillars in the distance, a tall concrete retaining wall on the left with another road beyond it, green grass on the right. '
+             'On the left five grey lanes with white straight arrows, separated by white dashed lines, run straight ahead; then a solid '
+             'double white line and a narrow white-hatched gore; on the far RIGHT the single green lane with a white straight arrow runs '
+             'up and curves away to the RIGHT onto a ramp, beside a separate grey road with white dashed lines on the right. One wide '
+             'sign board on a gantry above. ', _GREEN_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1374,6 +1394,7 @@ NIGHT_FROM_DAY = {
     'nas1': 'jxs_nas1_day__flare26t__1.png', 'yij1': 'jxs_yij1_day__sunburst26t__3.png', 'yjb1': 'jxs_yjb1_day__sunburst26t__2.png',   # v332
     'hes1': 'jxs_hes1_dayfix__sunburst26t__2.png', 'cri1': 'jxs_cri1_day__sunburst26t__1.png', 'bdm1': 'jxs_bdm1_day__sunburst26t__2.png',
     'gyn1': 'jxs_gyn1_day__sunburst26t__3.png', 'gyb1': 'jxs_gyb1_dayfix__flare26t__2.png',
+    'cdb1': 'jxs_cdb1_day__sunburst26t__3.png', 'sjr1': 'jxs_sjr1_day__sunburst26t__1.png', 'heo1': 'jxs_heo1_day__sunburst26t__3.png',   # v333
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
