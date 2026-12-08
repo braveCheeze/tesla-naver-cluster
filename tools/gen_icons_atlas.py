@@ -1491,6 +1491,27 @@ JXT_SPOT = {
              'right runs along the right edge and leaves to the right; beside it a grey paved verge with a low metal guard rail, a hedge '
              'and grass, and a side road with a short zebra marking joining from the right around a rounded grey paved corner with a '
              'white kerb line. One sign gantry above all lanes carrying FOUR blank boards side by side in one row. ', _GREEN_B),
+    'swb1': ('A wide motorway junction in open green countryside seen from slightly above, low hills on the horizon. On the far LEFT '
+             'the opposite carriageway behind a long grey concrete barrier wall, and a grey concrete overpass bridge crossing in the '
+             'distance on the left. In the MIDDLE FOUR green lanes side by side go straight ahead, curving very slightly, each with a '
+             'white straight arrow, separated from each other by thin dark asphalt strips with white dashed lines. Then a long '
+             'white-hatched gore with a grey concrete barrier nose at its tip and green grass behind it; on the RIGHT TWO grey lanes '
+             'with white straight arrows sweep away to the right, with a white dashed line between them and a grey kerb and grass '
+             'beyond. Two blank sign boards side by side above the road, the right one with a small blank name plate on top. ', _GREEN_B),
+    'drw1': ('A wide suburban road seen from slightly above, a dark green wooded hill on the left and a green grassy slope on the right. '
+             'On the far LEFT the opposite carriageway behind a metal guard rail and a grey concrete wall, with a solid YELLOW line. '
+             'THREE grey lanes on the left go straight ahead with white dashed lines and white arrows (the left two slanting slightly '
+             'left); then a narrow grey concrete median strip between two YELLOW lines that starts in the middle distance, with a '
+             'white-hatched gore in front of it; then TWO grey lanes going straight ahead with white dashed lines and white straight '
+             'arrows; and on the far RIGHT ONE green lane with a white right-turn arrow running along the right edge, a solid YELLOW '
+             'line along its right side, and a grey footpath with a white kerb beyond it. One large blank sign board above the '
+             'middle of the road. ', _BLUE_B),
+    'jys1': ('A two-lane ramp splitting in two in green grassy countryside, seen from slightly above. On the LEFT one grey lane with '
+             'a white arrow curves away to the left toward a low grey concrete overpass bridge in the distance on the left, with a white '
+             'edge line and a metal guard rail along the grass on its left side. On the RIGHT ONE green lane with a white straight '
+             'arrow goes straight ahead and slightly up, with a white edge line, a narrow grey shoulder and a metal guard rail on its '
+             'right side and grass beyond. A white dashed line between the two lanes and a small white-hatched gore where they part. '
+             'Two blank sign boards side by side above the split. ', _GREEN_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1591,6 +1612,8 @@ NIGHT_FROM_DAY = {
     'brs1': 'jxs_brs1_day__sunburst26t__2.png', 'ssb1': 'jxs_ssb1_day__flare26t__1.png', 'jyr1': 'jxs_jyr1_day__sunburst26t__2.png',   # v338
     'osn1': 'jxs_osn1_day__flare26t__2.png', 'hjk1': 'jxs_hjk1_day__sunburst26t__3.png',   # v339
     'ssi1': 'jxs_ssi1_day__flare26t__3.png', 'ssw1': 'jxs_ssw1_day__sunburst26t__3.png', 'nbs1': 'jxs_nbs1_day__sunburst26t__1.png',   # v339
+    'mda1': 'jxs_mda1_day__sunburst26t__1.png', 'swb1': 'jxs_swb1_day__flare26t__3.png', 'drw1': 'jxs_drw1_day__sunburst26t__2.png',   # v340
+    'jys1': 'jxs_jys1_day__flare26t__1.png',   # v340
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
