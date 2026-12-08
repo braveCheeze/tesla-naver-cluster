@@ -1319,6 +1319,43 @@ JXT_SPOT = {
              'white straight arrow, run up and curve away to the LEFT; right of them a white-hatched gore; on the RIGHT two grey lanes with '
              'white straight arrows, separated by a white dashed line, curve gently to the right, with a solid yellow edge line and a '
              'reddish-brown paved sidewalk beyond it. Two sign boards side by side on a gantry above, the right one taller. ', _BLUE_B),
+    # v335
+    'sdi1': ('A wide city expressway approach under a big interchange, seen from slightly above: two long grey concrete elevated roads on '
+             'round grey pillars cross high above in the distance, green trees on both sides, tall street lights. On the far LEFT a wide '
+             'grey road with white dashed lines and a DOUBLE solid yellow centre line; then two grey lanes with white straight arrows go '
+             'STRAIGHT ahead; then ONE green lane with a white straight arrow runs straight up ahead and bends slightly to the right at the '
+             'far end; right of it a solid white line, a white-hatched gore with one small yellow-and-black crash cushion, and on the RIGHT '
+             'one grey ramp lane with a white straight-and-right arrow that curves away to the right with a grey kerb and a pale paved '
+             'sidewalk and a metal railing beyond. Up above: a blank BLUE board with a small blank green name plate on top of it at the '
+             'upper left, a blank green board next to it on the same gantry, and a second blank green board lower down on its own grey pole '
+             'on the right. ', _GREEN_B),
+    'bru1': ('A wide expressway curving gently to the left, seen from slightly above: a long low grey concrete bridge crosses in the '
+             'distance, a green wooded hill on the far left, a pale concrete side barrier with a metal guard rail on the left, a tall pale '
+             'green noise wall and a grassy slope with a metal guard rail on the right. FIVE grey lanes with white straight arrows, separated '
+             'by white dashed lines, with a thin yellow edge line on the left, go ahead and curve slightly left; on the RIGHT a white-hatched '
+             'gore and then ONE green exit lane with a white right-turn arrow that peels off and curves away to the right. One wide gantry '
+             'sign above the road made of two blank boards side by side. ', _GREEN_B),
+    'brc1': ('A wide expressway seen from slightly above: a long reddish-brown concrete elevated road on one big grey square pillar '
+             'crosses high above in the distance, a dark wooded hill on the left, a lower parallel road behind a pale concrete barrier on '
+             'the far left, green grass fields on the right. FOUR grey lanes with white straight arrows (the left ones slant slightly to '
+             'the left), separated by white dashed lines, with a thin yellow edge line on the left, go straight ahead; then a solid white '
+             'double line; on the RIGHT TWO green lanes side by side, separated by a narrow dark strip with a white dashed line, each with '
+             'a white straight arrow, curve away to the right beside a metal guard rail. One wide gantry sign above the road: two blank '
+             'boards side by side, each with a thin blank header strip on top. ', _GREEN_B),
+    'sdh1': ('A wide city expressway approach under a big interchange, seen from slightly above: two long grey concrete elevated roads on '
+             'round grey pillars cross high above in the distance, green trees on both sides, tall street lights. On the far LEFT a wide '
+             'grey road with white dashed lines and a DOUBLE solid yellow centre line; then three grey lanes with white straight arrows go '
+             'STRAIGHT ahead; right of them a solid white line, a white-hatched gore with one small yellow-and-black crash cushion, and on '
+             'the RIGHT ONE green ramp lane with a white straight-and-right arrow that curves away to the right, with a grey kerb, a pale '
+             'paved sidewalk and a metal railing beyond. Up above: a blank BLUE board with a small blank green name plate on top of it at '
+             'the upper left, a blank green board next to it on the same gantry, and a second blank green board lower down on its own grey '
+             'pole on the right. ', _GREEN_B),
+    'gks1': ('A wide expressway seen from slightly above: on the far LEFT a separate parallel road behind a metal guard rail and a long '
+             'grey concrete wall with a tall grey building and a dark tunnel-like opening, green grass slopes, a reddish paved strip. FIVE '
+             'grey lanes with white dashed lines and a solid yellow edge line on the left: three with white straight arrows go straight '
+             'ahead, the fourth has a white straight-and-right arrow; then a long white-hatched gore; on the RIGHT ONE green ramp lane with '
+             'a white straight arrow that curves away to the right with a solid yellow edge line, a grey kerb and green grass beyond. One '
+             'wide gantry sign above the road: two blank blue boards side by side, each with a thin blank green header strip on top. ', _BLUE_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1410,6 +1447,8 @@ NIGHT_FROM_DAY = {
     'gyn1': 'jxs_gyn1_day__sunburst26t__3.png', 'gyb1': 'jxs_gyb1_dayfix__flare26t__2.png',
     'cdb1': 'jxs_cdb1_day__sunburst26t__3.png', 'sjr1': 'jxs_sjr1_day__sunburst26t__1.png', 'heo1': 'jxs_heo1_day__sunburst26t__3.png',   # v333
     'hyh1': 'jxs_hyh1_day__sunburst26t__3.png', 'smk1': 'jxs_smk1_day__flare26t__3.png',   # v334
+    'sdi1': 'jxs_sdi1_day__sunburst26t__1.png', 'bru1': 'jxs_bru1_day__flare26t__1.png', 'brc1': 'jxs_brc1_day__flare26t__1.png',   # v335
+    'sdh1': 'jxs_sdh1_day__sunburst26t__1.png', 'gks1': 'jxs_gks1_day__sunburst26t__1.png',   # v335
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
