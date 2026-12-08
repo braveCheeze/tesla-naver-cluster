@@ -1431,6 +1431,33 @@ JXT_SPOT = {
              'separated by a thin dark strip with a white dashed line, each with a white straight arrow, sweeping away to the right, a '
              'grey kerb, a white fence and grass beyond. One sign gantry above: a wide blank board over the straight lanes and a smaller '
              'blank board over the ramp with a blank name plate on top. ', _GREEN_B),
+    # v338
+    'brs1': ('A two-lane elevated ramp seen from slightly above, splitting in two. On the LEFT a GREEN lane with a white straight arrow '
+             'goes straight ahead between a white edge line and a metal guard rail, with green grass below and a wooded hill with a road '
+             'crossing in the distance. On the RIGHT a grey lane with a white arrow slanting right, white dashed line between, curves '
+             'away to the right with a white-hatched gore at the split, a metal guard rail and grass beyond, low city buildings on the '
+             'horizon. One sign gantry above the split with two blank boards side by side. ', _GREEN_B),
+    'ssb1': ('A wide city expressway interchange seen from slightly above, grass beyond and white apartment blocks on the left horizon. '
+             'On the far LEFT a ramp merges in with a white-hatched gore, and a solid double YELLOW centre line runs diagonally across the '
+             'left. THREE grey lanes go straight ahead with white straight arrows (the left two slant slightly left) and white dashed lines; '
+             'then two solid white lines; on the RIGHT ONE green lane with a white right-turn arrow curves away to the right, with a grey '
+             'kerb, and beyond it a grey concrete curved ramp deck with a white edge line on the far right. One large blank sign board '
+             'above the right half of the road. ', _GREEN_B),
+    'jyr1': ('A wide elevated riverside motorway seen from slightly above. On the far LEFT a parallel motorway behind a concrete '
+             'barrier, a long low grey concrete elevated road crossing in the distance, trees and low city buildings on the horizon. FOUR '
+             'grey lanes with white straight arrows (the left two slant slightly left) and white dashed lines go straight ahead; then a '
+             'white-hatched gore with a small yellow-black chevron marker; on the RIGHT ONE green lane with a white straight arrow curves '
+             'away to the right onto a ramp that rises over a curved concrete flyover with pillars, a grey concrete barrier, a tall street '
+             'lamp on the right. One sign gantry above the straight lanes: two blank boards side by side, each with a blank name plate on '
+             'top. ', _GREEN_B),
+    # v339
+    'osn1': ('A wide motorway between dark green wooded hills seen from slightly above. On the far LEFT the opposite carriageway '
+             'behind a grey concrete median. THREE lanes go straight ahead: the leftmost grey with a white arrow slanting left, then a '
+             'BLUE dashed line (bus lane), then TWO green lanes side by side, separated by a thin dark strip with a white dashed line, '
+             'each with a white straight arrow; then a white-hatched gore with double white lines; on the RIGHT TWO grey lanes with white '
+             'arrows slanting right sweep away to the right, a tall grey metal noise barrier wall along the right side. One sign gantry '
+             'above: a wide blank board over the straight lanes and a smaller blank board over the right lanes with a blank name plate '
+             'on top. ', _GREEN_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1528,6 +1555,8 @@ NIGHT_FROM_DAY = {
     'ghi1': 'jxs_ghi1_day__sunburst26t__3.png', 'pgi1': 'jxs_pgi1_day__flare26t__2.png',   # v336
     'asb1': 'jxs_asb1_day__flare26t__1.png', 'ktx1': 'jxs_ktx1_day__sunburst26t__3.png', 'cjb1': 'jxs_cjb1_day__sunburst26t__3.png',   # v337
     'wga1': 'jxs_wga1_day__flare26t__2.png', 'cjs1': 'jxs_cjs1_day__flare26t__1.png', 'nmi1': 'jxs_nmi1_day__flare26t__1.png',   # v337
+    'brs1': 'jxs_brs1_day__sunburst26t__2.png', 'ssb1': 'jxs_ssb1_day__flare26t__1.png', 'jyr1': 'jxs_jyr1_day__sunburst26t__2.png',   # v338
+    'osn1': 'jxs_osn1_day__flare26t__2.png',   # v339
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
