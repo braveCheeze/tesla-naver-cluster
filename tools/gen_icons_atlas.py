@@ -1305,6 +1305,20 @@ JXT_SPOT = {
              'double white line and a narrow white-hatched gore; on the far RIGHT the single green lane with a white straight arrow runs '
              'up and curves away to the RIGHT onto a ramp, beside a separate grey road with white dashed lines on the right. One wide '
              'sign board on a gantry above. ', _GREEN_B),
+    # v334
+    'hyh1': ('A wide suburban crossroads approach seen from slightly above, a long grey concrete overpass with a green hedge and a metal '
+             'railing crossing in the distance on the left, a grey concrete pedestrian stairway and tall white apartment blocks on the '
+             'right, green grass beyond. On the far LEFT a yellow-hatched painted area with a short metal guard rail; then TWO green lanes '
+             'side by side, separated by a white dashed line on a narrow dark strip, each with a white straight arrow, run STRAIGHT up '
+             'ahead; on the RIGHT one grey lane with a white straight-and-right arrow, beyond it a white zebra crossing and a raised grey '
+             'kerb island with yellow edge lines, and a road curving away to the right. One wide sign board on a gantry above. ', _BLUE_B),
+    'smk1': ('A curving urban expressway seen from slightly above, a wide grey concrete elevated road with green plants on top crossing high '
+             'in the distance on the left, a steep green grassy slope with a green wire fence on the right. On the far LEFT a separate grey '
+             'road curves away to the left behind a metal guard rail and a solid yellow line, with a row of yellow-and-black crash cushion '
+             'blocks at its gore. Then TWO green lanes side by side, separated by a white dashed line on a narrow dark strip, each with a '
+             'white straight arrow, run up and curve away to the LEFT; right of them a white-hatched gore; on the RIGHT two grey lanes with '
+             'white straight arrows, separated by a white dashed line, curve gently to the right, with a solid yellow edge line and a '
+             'reddish-brown paved sidewalk beyond it. Two sign boards side by side on a gantry above, the right one taller. ', _BLUE_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1395,6 +1409,7 @@ NIGHT_FROM_DAY = {
     'hes1': 'jxs_hes1_dayfix__sunburst26t__2.png', 'cri1': 'jxs_cri1_day__sunburst26t__1.png', 'bdm1': 'jxs_bdm1_day__sunburst26t__2.png',
     'gyn1': 'jxs_gyn1_day__sunburst26t__3.png', 'gyb1': 'jxs_gyb1_dayfix__flare26t__2.png',
     'cdb1': 'jxs_cdb1_day__sunburst26t__3.png', 'sjr1': 'jxs_sjr1_day__sunburst26t__1.png', 'heo1': 'jxs_heo1_day__sunburst26t__3.png',   # v333
+    'hyh1': 'jxs_hyh1_day__sunburst26t__3.png', 'smk1': 'jxs_smk1_day__flare26t__3.png',   # v334
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
