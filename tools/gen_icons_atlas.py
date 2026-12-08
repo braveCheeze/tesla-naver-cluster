@@ -1458,6 +1458,39 @@ JXT_SPOT = {
              'arrows slanting right sweep away to the right, a tall grey metal noise barrier wall along the right side. One sign gantry '
              'above: a wide blank board over the straight lanes and a smaller blank board over the right lanes with a blank name plate '
              'on top. ', _GREEN_B),
+    'hjk1': ('A wide city road seen from slightly above, trees on both sides and a grey concrete overpass crossing in the distance. On the '
+             'far LEFT the opposite carriageway behind a grey concrete median with a double-arm street lamp, and a solid YELLOW line along '
+             'the left edge. THREE grey lanes go straight ahead with white straight arrows (the left two slant slightly left) and white '
+             'dashed lines; then a long white-hatched gore with a small round blue sign at its tip and a strip of bushes; on the RIGHT a '
+             'ramp of two lanes winds away up to the right: its left lane grey with a white arrow, its RIGHT lane ONE green lane with a '
+             'white straight arrow. Beyond the ramp on the far right a small traffic island with bushes and a round blue sign, and a side '
+             'road. One large blank sign board above the ramp on the right, held by a grey post at the right edge. ', _BLUE_B),
+    'nbs1': ('A city road passing under a wide grey concrete elevated expressway, seen from slightly above, with city buildings behind. '
+             'Thick grey concrete pillars stand on the road, each with yellow-and-black diagonal hazard stripes around its base. THREE '
+             'lanes: on the LEFT ONE green lane with a white arrow that bends to the left and climbs a ramp up toward the elevated road, '
+             'with a yellow-hatched zone and a metal guard rail along its left side; in the MIDDLE one grey lane with a white straight '
+             'arrow going straight ahead between the pillars; on the RIGHT one grey lane with a white right-turn arrow curving away to '
+             'the right, a solid yellow line along its right edge and a grey pavement beyond. White-hatched gores in front of the '
+             'pillars; at the tip of the middle gore one yellow-and-black striped plastic crash barrel (no plants, no flowers). Two '
+             'blank sign boards side by side hang under the elevated road above the lanes. ', _GREEN_B),
+    'ssi1': ('A two-lane curving elevated ramp seen from slightly above, splitting in two. On the LEFT ONE green lane with a white '
+             'straight arrow curves away to the left, with a white edge line and a metal guard rail on its left and grass below; a '
+             'white-hatched gore at the split; on the RIGHT one grey lane with a white arrow curves away to the right along a green '
+             'grassy slope with a grey kerb. Grey concrete elevated ramps on pillars cross in the distance on both sides. One large blank '
+             'sign board above the split. ', _GREEN_B),
+    'ssw1': ('A two-lane ramp passing under a long grey concrete elevated road with a railing that crosses the whole scene, a thick '
+             'concrete pillar on the far right, seen from slightly above. On the LEFT ONE green lane with a white straight arrow curves '
+             'away to the left beside a grey concrete barrier; a long white-hatched gore in the middle; on the RIGHT one grey lane with '
+             'a white straight arrow curves away to the right beside green grass. Over the gore one wide low double-ended direction sign: '
+             'two blank panels side by side with a white pointed arrow-shaped end on each side. ', _GREEN_B),
+    # v340
+    'mda1': ('A wide city expressway seen from slightly above, tall white apartment towers on the right and two office buildings on '
+             'the left behind the signs. On the far LEFT the opposite carriageway with white dashed lines, separated by a painted median '
+             'of yellow chevron hatching between two solid YELLOW lines. FOUR grey lanes go straight ahead with white dashed lines and '
+             'white straight arrows (the outer ones slanting slightly). On the RIGHT ONE green lane with a white arrow that bends to the '
+             'right runs along the right edge and leaves to the right; beside it a grey paved verge with a low metal guard rail, a hedge '
+             'and grass, and a side road with a short zebra marking joining from the right around a rounded grey paved corner with a '
+             'white kerb line. One sign gantry above all lanes carrying FOUR blank boards side by side in one row. ', _GREEN_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1556,7 +1589,8 @@ NIGHT_FROM_DAY = {
     'asb1': 'jxs_asb1_day__flare26t__1.png', 'ktx1': 'jxs_ktx1_day__sunburst26t__3.png', 'cjb1': 'jxs_cjb1_day__sunburst26t__3.png',   # v337
     'wga1': 'jxs_wga1_day__flare26t__2.png', 'cjs1': 'jxs_cjs1_day__flare26t__1.png', 'nmi1': 'jxs_nmi1_day__flare26t__1.png',   # v337
     'brs1': 'jxs_brs1_day__sunburst26t__2.png', 'ssb1': 'jxs_ssb1_day__flare26t__1.png', 'jyr1': 'jxs_jyr1_day__sunburst26t__2.png',   # v338
-    'osn1': 'jxs_osn1_day__flare26t__2.png',   # v339
+    'osn1': 'jxs_osn1_day__flare26t__2.png', 'hjk1': 'jxs_hjk1_day__sunburst26t__3.png',   # v339
+    'ssi1': 'jxs_ssi1_day__flare26t__3.png', 'ssw1': 'jxs_ssw1_day__sunburst26t__3.png', 'nbs1': 'jxs_nbs1_day__sunburst26t__1.png',   # v339
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
