@@ -1356,6 +1356,38 @@ JXT_SPOT = {
              'ahead, the fourth has a white straight-and-right arrow; then a long white-hatched gore; on the RIGHT ONE green ramp lane with '
              'a white straight arrow that curves away to the right with a solid yellow edge line, a grey kerb and green grass beyond. One '
              'wide gantry sign above the road: two blank blue boards side by side, each with a thin blank green header strip on top. ', _BLUE_B),
+    # v336
+    'gyd1': ('A wide riverside city expressway seen from slightly above: a long low grey concrete elevated road crosses in the distance, '
+             'a parallel road behind a metal guard rail on the far left, green grass on the right, a tall grey building far right. FOUR '
+             'grey lanes with white straight arrows (the left ones slant to the left), white dashed lines and a solid yellow line on the '
+             'left, go straight ahead; then a white-hatched gore; on the RIGHT an exit ramp that curves away to the right and splits in '
+             'two: its LEFT lane is ONE green lane with a white straight arrow, its right lane is grey with a white straight arrow, a grey '
+             'kerb and grass beyond. One sign board on the right above: a wide blank board with a smaller blank name plate on top of its '
+             'right end. ', _GREEN_B),
+    'gbk1': ('A wide city expressway on a bridge approach, seen from slightly above: wooded hills in the distance, '
+             'a wide grey road on the far left behind a concrete barrier with white-hatched gores. TWO grey lanes with white straight '
+             'arrows and a solid yellow edge line on the left go straight; then a narrow raised concrete median with a white-and-red '
+             'hatched gore, a small yellow-and-black crash cushion and a small round blue sign on a post; then ONE grey lane with a white '
+             'left-turn-ahead arrow; on the RIGHT ONE green lane with a white straight-and-right arrow that runs up the right side beside '
+             'a metal railing and a red brick sidewalk. A blank sign board on a tall grey pole above the middle, and two small blank boards '
+             'further right. ', _GREEN_B),
+    'gle1': ('An elevated city expressway curving gently to the LEFT between tall grey apartment towers, seen from slightly above: a '
+             'grey concrete barrier on the left with yellow-and-black striped panels, a tall pale concrete wall on the right. THREE grey '
+             'lanes with white straight arrows and white dashed lines follow the left curve, a white solid double line between the second '
+             'and third; then a white-hatched gore; on the RIGHT ONE green exit lane with a white straight arrow that peels off to the '
+             'right and curves away. One wide blank sign board above the road with a small blank plate on top of its right end. ', _GREEN_B),
+    'ghi1': ('A wide expressway seen from slightly above, green hills and grey apartment blocks in the distance, a pale concrete overpass '
+             'on the right, green grass fields. On the far LEFT a separate road curves away to the left behind a pale concrete barrier; '
+             'then ONE grey lane with a white straight arrow and ONE grey lane with a white straight arrow go straight ahead; on the '
+             'RIGHT ONE green lane with a white straight arrow runs straight up into the distance beside a white dashed line and a grey '
+             'shoulder with a metal guard rail. One gantry above the road with three blank boards side by side and a small blank plate '
+             'on top of the right one. ', _GREEN_B),
+    'pgi1': ('A wide expressway seen from slightly above: a tall grey noise wall and a parallel road behind a concrete barrier on the far '
+             'left, a pedestrian overpass crossing in the distance, green grass on the right. FOUR grey lanes with white straight '
+             'arrows go straight ahead, separated by white dashed lines, the line between the first and second lane is BLUE dashed (bus '
+             'lane); then a white-hatched gore; on the RIGHT an exit ramp that curves away to the right with two lanes: its LEFT lane is '
+             'ONE green lane with a white straight arrow, its right lane is grey with a white straight arrow, and a metal guard rail on '
+             'the grass. One wide blank sign board above the right side of the road. ', _GREEN_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1449,6 +1481,8 @@ NIGHT_FROM_DAY = {
     'hyh1': 'jxs_hyh1_day__sunburst26t__3.png', 'smk1': 'jxs_smk1_day__flare26t__3.png',   # v334
     'sdi1': 'jxs_sdi1_day__sunburst26t__1.png', 'bru1': 'jxs_bru1_day__flare26t__1.png', 'brc1': 'jxs_brc1_day__flare26t__1.png',   # v335
     'sdh1': 'jxs_sdh1_day__sunburst26t__1.png', 'gks1': 'jxs_gks1_day__sunburst26t__1.png',   # v335
+    'gyd1': 'jxs_gyd1_day__flare26t__3.png', 'gbk1': 'jxs_gbk1_day__sunburst26t__1.png', 'gle1': 'jxs_gle1_day__sunburst26t__3.png',   # v336
+    'ghi1': 'jxs_ghi1_day__sunburst26t__3.png', 'pgi1': 'jxs_pgi1_day__flare26t__2.png',   # v336
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
