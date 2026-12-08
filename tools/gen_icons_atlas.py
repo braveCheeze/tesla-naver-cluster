@@ -1388,6 +1388,49 @@ JXT_SPOT = {
              'lane); then a white-hatched gore; on the RIGHT an exit ramp that curves away to the right with two lanes: its LEFT lane is '
              'ONE green lane with a white straight arrow, its right lane is grey with a white straight arrow, and a metal guard rail on '
              'the grass. One wide blank sign board above the right side of the road. ', _GREEN_B),
+    # v337
+    'asb1': ('A wide motorway seen from slightly above, dark green wooded hills behind. On the far LEFT the opposite carriageway with '
+             'white dashed lines behind a low grey concrete barrier, a solid yellow centre line along it. THREE grey lanes curve gently to '
+             'the left with white dashed lines: the left two with white straight-and-slightly-left arrows, the third with a white straight '
+             'arrow; then a white-hatched gore with a yellow-and-black crash cushion and a few small orange delineator posts; on the RIGHT '
+             'ONE green ramp lane with a white straight-and-right arrow that sweeps away to the right, a wide white-hatched area and a '
+             'guard rail beyond it. One wide gantry across the road: a long blank board over the three lanes and a smaller blank board '
+             'over the ramp, with a small blank name plate on top of the right board. ', _GREEN_B),
+    'ktx1': ('A very wide motorway on flat land seen from slightly above, green grass fields, a long grey concrete overpass and low '
+             'wooded hills far away. On the far LEFT a separate road curves away to the left behind a grey concrete barrier, with more '
+             'lanes beyond it. FIVE grey lanes with white straight arrows (the left ones slant slightly left) and white dashed lines go '
+             'straight ahead; then a narrow white-hatched gore with grass in the far point; on the RIGHT TWO green lanes side by side, '
+             'separated by a white dashed line, each with a white straight arrow, sweeping away to the right, a grey kerb, a metal '
+             'guard rail and green grass beyond. One sign gantry above: two blank boards side by side over the middle of the road, the '
+             'right one with a long blank name plate on top. ', _GREEN_B),
+    'cjb1': ('A motorway among green wooded hills seen from slightly above. On the far LEFT the opposite carriageway and a white-hatched '
+             'merge area behind a wide pale grey concrete median. TWO grey lanes with white dashed lines go straight ahead: the left one '
+             'beside a white-hatched gore with a white diagonal merge arrow, the right one with a white straight arrow; then a white '
+             'dashed double edge line; on the RIGHT TWO green lanes side by side, separated by a thin dark strip with a white dashed '
+             'line, the left with a white straight arrow, the right with a white straight-and-right arrow, curving away to the right, a '
+             'grey kerb, a metal guard rail and trees beyond. One sign gantry above the middle: two blank boards side by side, each with '
+             'a blank name plate on top. ', _GREEN_B),
+    'wga1': ('A wide motorway seen from slightly above, a long grey concrete overpass with a metal railing crosses the whole view behind '
+             'the signs, green trees, street lights on tall poles. On the far LEFT the opposite carriageway behind a pale grey concrete '
+             'median with a solid yellow line. FOUR grey lanes with white dashed lines: the left three with white straight-and-slightly-left '
+             'or straight arrows go straight; then a narrow white-hatched gore with a yellow-and-black crash cushion and a row of small '
+             'orange delineator posts; on the RIGHT a two-lane ramp that curves away to the right: its LEFT lane grey with a white straight '
+             'arrow, its RIGHT lane ONE green lane with a white straight arrow, a metal guard rail and trees beyond. Four blank green boards '
+             'hang on the overpass: two over the left lanes and two over the ramp, the two ramp boards each with a small blank name plate '
+             'on top. ', _GREEN_B),
+    'cjs1': ('A wide motorway among green wooded hills seen from slightly above. On the far LEFT the opposite carriageway behind a pale '
+             'grey concrete median. FOUR grey lanes go straight ahead with white straight arrows (the left two slant slightly left), white '
+             'dashed lines, and a BLUE dashed line between the first and second lane (bus lane); then a white-hatched gore; on the RIGHT '
+             'TWO green lanes side by side, separated by a thin dark strip with a white dashed line, each with a white straight arrow, '
+             'sweeping away to the right, a grey kerb and grass beyond. One sign gantry above: a wide blank board over the straight lanes '
+             'and a smaller blank board over the ramp with a blank name plate on top. ', _GREEN_B),
+    'nmi1': ('A motorway between green grassy and wooded hills seen from slightly above. On the far LEFT the opposite carriageway '
+             'behind a metal noise barrier and a grey concrete median. THREE grey lanes go straight ahead, curving slightly left, with '
+             'white straight arrows (the leftmost slants slightly left), white dashed lines and a BLUE dashed line between the first and '
+             'second lane (bus lane); then a narrow white-hatched gore with a dashed white edge; on the RIGHT TWO green lanes side by side, '
+             'separated by a thin dark strip with a white dashed line, each with a white straight arrow, sweeping away to the right, a '
+             'grey kerb, a white fence and grass beyond. One sign gantry above: a wide blank board over the straight lanes and a smaller '
+             'blank board over the ramp with a blank name plate on top. ', _GREEN_B),
 }
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
@@ -1483,6 +1526,8 @@ NIGHT_FROM_DAY = {
     'sdh1': 'jxs_sdh1_day__sunburst26t__1.png', 'gks1': 'jxs_gks1_day__sunburst26t__1.png',   # v335
     'gyd1': 'jxs_gyd1_day__flare26t__3.png', 'gbk1': 'jxs_gbk1_day__sunburst26t__1.png', 'gle1': 'jxs_gle1_day__sunburst26t__3.png',   # v336
     'ghi1': 'jxs_ghi1_day__sunburst26t__3.png', 'pgi1': 'jxs_pgi1_day__flare26t__2.png',   # v336
+    'asb1': 'jxs_asb1_day__flare26t__1.png', 'ktx1': 'jxs_ktx1_day__sunburst26t__3.png', 'cjb1': 'jxs_cjb1_day__sunburst26t__3.png',   # v337
+    'wga1': 'jxs_wga1_day__flare26t__2.png', 'cjs1': 'jxs_cjs1_day__flare26t__1.png', 'nmi1': 'jxs_nmi1_day__flare26t__1.png',   # v337
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
