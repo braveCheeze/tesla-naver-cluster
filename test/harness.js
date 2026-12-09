@@ -762,6 +762,16 @@
     clock += 10 * 60000;
   }
 
+  // v341: 시험이 지도 배율을 직접 맞출 때 쓴다 (S140·S60 이 전체 실행에서만 떨어지던 원인). 앞 시험이 남긴 배율이 17 이 아니면 경로 미리보기가
+  //   배율을 움직이고, 시험의 Leaflet 지도는 그 움직임이 끝나기 전에 온 배율 바꾸기(안내 시작의 '17 로', 시험의 setZoom)를 버린다.
+  //   움직임이 끝나기를 기다렸다가 애니메이션 없이 z 로 놓고, 건물 화살표를 그 배율로 다시 그린다
+  async function zoomSettle(z) {
+    const m = T().getMap(); if (!m || !m.map || !m.map.setZoom) return;
+    const setZ = () => m.map.setZoom(z, m.map._leaflet_id != null ? { animate: false } : false);
+    await waitFor(() => { if (m.map._animatingZoom) return false; if (m.map.getZoom() === z) return true; setZ(); return false; }, 3000, 20);
+    if (m.drawLeg) m.drawLeg();
+  }
+
   // S10: 지나온 경로는 지도에서 지워지고, 남은 경로선의 시작점이 차 바로 앞에 있다
   async function s10() {
     const t = T(), R = buildNavRoute();
@@ -4119,6 +4129,7 @@
     await waitFor(() => t.getMap(), 5000);
     try {
       await planAndStart(R);
+      await zoomSettle(17);   // v341: 앞 시험이 남긴 배율에 기대지 않는다 (16 이면 건물 화살표가 2개, 움직이는 중이면 아래 setZ(13) 이 버려졌다)
       const m = t.getMap();
       r.pin = !!document.querySelector('.destpin');
       r.dots = document.querySelectorAll('.destdot').length;
@@ -7080,15 +7091,9 @@
       next: visible('#nextTurn') ? text('#nextDist') + '|' + (document.getElementById('nextTurn').classList.contains('goal') ? 'goal' : 'turn') : '',
       remain: text('#navRemain'), leg: (t.getMap()._legObjs || []).length, dots: document.querySelectorAll('.destdot').length,
       legLen: t.getMap()._leg ? Math.round(hav(t.getMap()._leg[0], t.getMap()._leg[1])) : 0 });
-    // v341: 배율을 시험이 직접 17 로 맞춘다. 예전엔 앞 시험이 남긴 배율에 기댔다 — 앞 시험이 16 을 남기면 경로 미리보기가 배율을 14 로 움직이는 동안
-    //   (시험의 Leaflet 지도는 배율이 움직이는 중에 온 배율 바꾸기를 버린다) 안내 시작의 '17 로' 가 버려져, 20m 화살표가 화살촉만 그려졌다(몸통 없음 → 2개).
-    //   그래서 전체 실행에서만 떨어지고 혼자 돌리면(처음부터 17) 통과했다. 움직임이 끝나기를 기다렸다가 17 로 놓고 화살표를 다시 그린다
-    const z17 = async () => {
-      const m = t.getMap(); if (!m || !m.map || !m.map.setZoom) return;
-      const setZ = () => m.map.setZoom(17, m.map._leaflet_id != null ? { animate: false } : false);
-      await waitFor(() => { if (m.map._animatingZoom) return false; if (m.map.getZoom() === 17) return true; setZ(); return false; }, 3000, 20);
-      m.drawLeg();
-    };
+    // v341: 배율을 시험이 직접 17 로 맞춘다 (zoomSettle). 예전엔 앞 시험이 남긴 배율에 기댔다 — 16 이 남으면 20m 화살표가 화살촉만 그려져(몸통 없음 → 2개)
+    //   전체 실행에서만 떨어지고 혼자 돌리면(처음부터 17) 통과했다
+    const z17 = () => zoomSettle(17);
     try {
       await waitFor(() => t.getMap(), 5000);
       // (a)(b) 마지막 좌회전 + 건물 북쪽 60m
@@ -11052,7 +11057,9 @@
       // (d) 새 버전이 열릴 때 지우는 목록
       const cut = Date.parse(t.CAM_FLAG_CLEAR['37.3539,127.10339']);
       t.camNoMap.set('37.3539,127.10339', [{ h: 0, t0: cut - 3000e3, t1: cut - 1800e3, days: ['2026-11-25'], lim: 110, name: '구간단속 끝' },
-        { h: 180, t0: cut + 60e3, t1: cut + 60e3, days: ['2026-11-25'], lim: 110, name: '구간단속 끝' }]);
+        // v341: 기준 시각 뒤의 신고는 '지금' 으로 넣는다. 예전엔 기준 1분 뒤(2026-11-25 10:01)라, 14일 보관 기한이 지난 2026-12-09 10:01 부터
+        //   앱이 (정상대로) 오래된 신고로 지워 이 시험이 떨어졌다
+        { h: 180, t0: Date.now(), t1: Date.now(), days: [new Date().getFullYear() + '-' + (new Date().getMonth() + 1) + '-' + new Date().getDate()], lim: 110, name: '구간단속 끝' }]);
       r.d = { removed: t.clearConfirmedFlags(), left: (t.camNoMap.get('37.3539,127.10339') || []).map((e) => e.h) };
     } finally {
       t.camState.target = null;
