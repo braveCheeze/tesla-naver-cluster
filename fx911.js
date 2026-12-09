@@ -1,25 +1,23 @@
 // fx911.js — 시험용 재미 요소: 속도에 따라 엔진·배기 소리 + 발을 뗄 때 배기 '팝콘' 소리
 // (2026-12-09 운전자 '911 효과음 이런거 속도에 따라서 막 가끔 팝콘 터지게하고 이런거 재미요소', '라우터 따로 빼서 테스트환경 주소 만들고')
-//   - 시험 주소(…/911/ → ?fx=911)에서만 app.js 가 이 파일을 싣는다. 평소 주소에서는 이 파일을 받지도 않는다
-//   - 소리는 모두 이 파일이 그때그때 만든다(오실레이터·잡음). 녹음한 실제 차 소리는 쓰지 않는다
-//   - 앱이 속도를 알려 주면(window.__fx911.speed) 가상 변속기(8단)로 회전수를 정하고, 가속이면 크게·밝게, 발을 떼면 조용히 + 가끔 팝콘
-//   - 소리 성격은 운전자가 준 참고(튜닝 배기를 단 V8 — '우렁차고 웅장')에 맞춘 낮고 굵은 V8 이 기본. 주소에 eng=f6 을 붙이면 수평대향 6기통
+//   - 시험 주소(…/911/ → ?fx=911)에서만 app.js 가 이 파일을 싣는다. 평소 주소에서는 이 파일도 소리 파일도 받지 않는다
+//   - 엔진 소리는 실제 녹음(운전자 '진짜 차소리'): fx/eng_v8.wav — Pixabay 'Lamborghini Urus Racing Sound Effect'(mizanstock, Pixabay 콘텐츠 라이선스)의
+//     0.45~6.70초를 모노 24kHz 로 줄인 것. 회전수가 매끄럽게 올라갔다(밟는 소리) 내려오는(발 뗀 소리) 한 번의 가속 녹음이다.
+//     처음에 만들어 낸 소리(톱니파 → 폭발 파동)는 '드릴 소리', '개별로' 여서 버렸다
+//   - 트는 법: 녹음의 시간별 음높이 표(ON·OFF)에서 지금 회전수에 맞는 대목을 찾아 0.12초 조각을 겹쳐 가며 잇달아 튼다.
+//     밟는 중이면 올라가는 대목, 발을 떼면 내려오는 대목. 녹음에 없는 낮은 회전수는 가장 낮은 대목을 느리게 튼다
+//   - 앱이 속도를 알려 주면(window.__fx911.speed) 가상 변속기(8단)로 회전수를 정하고, 발을 떼면 가끔 팝콘(팝콘은 아직 만들어 낸 소리)
 //   - 주소에 rev 를 붙이면(…/911/?rev) 달리지 않고도 들어 볼 수 있다: 알약을 누르면 가속 → 정속 → 발 떼기 → 감속을 되풀이
-//   - 안내 음성이 나올 때는 줄인다(duck). 지도 왼쪽 위 작은 알약을 누르면 끔 → 작게 → 보통 → 크게
+//   - 안내 음성이 나올 때는 줄인다(duck). 지도 위 가운데 작은 알약을 누르면 끔 → 작게 → 보통 → 크게
 (() => {
   'use strict';
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC || window.__fx911) return;
 
   const KPH = [0, 9.0, 15.2, 21.6, 28.5, 36.4, 45.5, 56.0, 70.0];   // 단마다 1000rpm 에 시속 몇 km
-  // 엔진 종류: 폭발이 좌우 배기(0·1) 어느 쪽으로 나가는지의 차례가 소리 성격을 정한다.
-  //   V8(크로스플레인)은 한쪽에서 두 번 잇달아 터지는 데가 있어 '두두둥' 하는 고르지 않은 박자, 6기통은 좌우가 번갈아 고르게
-  const ENGS = {
-    v8: { name: 'V8', cyl: 8, bank: [0, 1, 0, 1, 1, 0, 1, 0], bAmp: 0.55, bLate: 0.14, idle: 750, red: 6800, td: [95, 130], boom: [95, 6], body: [240, 6], raspF: 620, lpK: 0.8 },
-    f6: { name: '911', cyl: 6, bank: [0, 1, 0, 1, 0, 1], bAmp: 0.58, bLate: 0, idle: 850, red: 7300, td: [78, 105], boom: [110, 4], body: [320, 6], raspF: 780, lpK: 1 },
-  };
-  const Q = new URLSearchParams(location.search), E = ENGS[Q.get('eng')] || ENGS.v8;
-  const IDLE = E.idle, RED = E.red, TOP = KPH.length - 1, CYL = E.cyl;
+  const E = { name: 'V8', idle: 750, red: 6800 };
+  const IDLE = E.idle, RED = E.red, TOP = KPH.length - 1;
+  const Q = new URLSearchParams(location.search);
   const VOLS = [0, 0.3, 0.6, 1], VOL_NAME = ['꺼짐', '작게', '보통', '크게'];
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 꽉 참 */ } } };
@@ -28,37 +26,61 @@
     vol: clamp(+(ls.get('fx911vol') || 1) | 0, 0, 3),
     tgt: 0, kmh: 0, acc: 0, lastKmh: 0, lastAt: 0,   // 앱이 준 속도 · 부드럽게 따라가는 속도 · 가속도(km/h/s)
     gear: 1, rpm: IDLE, thr: 0, load: 0, shiftAt: 0, cutUntil: 0, blipUntil: 0,
-    stillSince: 0, overrunAt: 0, nextPop: 0, duckUntil: 0, pops: 0, shifts: 0, tickAt: 0,
+    stillSince: 0, overrunAt: 0, nextPop: 0, duckUntil: 0, pops: 0, shifts: 0, tickAt: 0, grains: 0,
     rev: Q.has('rev') ? 0 : null,   // 들어 보기(…?rev): null = 아님, 0 = 누르기를 기다림, 그 밖 = 시작한 때
   };
 
-  let ctx = null, G = null;
-  // 소리 뼈대 (처음 것은 톱니파·네모파를 겹쳐 '드릴 소리' 같았다 — 운전자 '드릴소린줄 알았네'):
-  //   엔진 한 바퀴(크랭크 두 바퀴 = 실린더 수만큼 폭발)를 폭발 하나하나의 압력 파동으로 미리 만들어 두고(32바퀴, 폭발마다 세기·때가 조금씩 다름),
-  //   회전수만큼 빠르게 되풀이해 튼다. 그 뒤 배기통 구실의 거르개(높은 소리 깎기 + 낮은 울림 둘)를 지나 둥글고 낮은 소리가 된다.
-  //   좌우 배기의 세기·때를 다르게 해서 낮게 '부르르' 떠는 겹소리가 난다
-  const FIR = 1024, NCYC = 32;
-  function engineLoop(c) {
-    const len = FIR * CYL * NCYC, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
-    const cyl = [1, 0.9, 0.96, 0.84, 1, 0.88, 0.93, 0.86];
-    let lpn = 0;
-    for (let i = 0; i < CYL * NCYC; i++) {
-      const bank = E.bank[i % CYL], at = Math.round(i * FIR + (bank ? E.bLate * FIR : 0) + (Math.random() - 0.5) * FIR * 0.05);
-      const amp = (bank ? E.bAmp : 1) * cyl[i % CYL] * (1 + (Math.random() - 0.5) * 0.24);
-      const rise = 16, td = E.td[bank], n = Math.round(td * 7);
-      for (let k = 0; k < n; k++) {
-        const env = k < rise ? 0.5 - 0.5 * Math.cos(Math.PI * k / rise) : Math.exp(-(k - rise) / td);
-        lpn += ((Math.random() * 2 - 1) - lpn) * 0.25;                 // 폭발에 실린 거친 바람 소리
-        d[(at + k + len) % len] += amp * env * (1 + 0.55 * lpn);
+  // 녹음(fx/eng_v8.wav) 안의 [초, 엔진 음높이(배음 간격 Hz = 회전수/120), 그 대목의 크기]. ON = 밟아서 올라가는 대목, OFF = 발을 떼고 내려오는 대목
+  const ON = [[0.13,24.4,0.135],[0.177,24.65,0.145],[0.223,25.05,0.158],[0.27,25.5,0.17],[0.316,26.05,0.18],[0.363,26.6,0.192],[0.409,27.15,0.206],[0.456,27.75,0.218],[0.502,28.4,0.227],[0.548,29.05,0.23],[0.595,29.6,0.228],[0.641,30.2,0.227],[0.688,30.95,0.23],[0.734,31.7,0.241],[0.781,32.4,0.259],[0.827,32.95,0.274],[0.874,33.45,0.285],[0.92,34.05,0.287],[0.966,34.85,0.284],[1.013,35.55,0.28],[1.059,36.1,0.276],[1.106,36.7,0.279],[1.152,37.2,0.287],[1.199,37.8,0.301],[1.245,38.25,0.317],[1.291,38.7,0.329],[1.338,39.25,0.338],[1.384,39.85,0.346],[1.431,40.4,0.362],[1.477,40.85,0.384],[1.524,41.45,0.403],[1.57,41.95,0.415],[1.617,42.45,0.418],[1.663,42.85,0.41],[1.709,43.3,0.393],[1.756,43.7,0.368],[1.802,44.15,0.336],[1.849,44.55,0.298],[1.895,45.05,0.263],[1.942,45.45,0.238],[1.988,45.85,0.225],[2.035,46.2,0.225],[2.081,46.7,0.238],[2.127,47.1,0.261],[2.174,47.5,0.292],[2.22,47.8,0.327],[2.267,48.1,0.36],[2.313,48.4,0.389],[2.36,48.8,0.413],[2.406,49.2,0.428],[2.452,49.6,0.432],[2.499,49.95,0.428],[2.545,50.3,0.414],[2.592,50.65,0.398],[2.638,50.95,0.382],[2.685,51.25,0.367],[2.731,51.5,0.356],[2.778,51.85,0.346],[2.824,52.25,0.333],[2.87,52.5,0.316],[2.917,52.65,0.295],[2.963,52.75,0.276],[3.01,52.75,0.267]];
+  const OFF = [[3.312,49.0,0.287],[3.358,48.25,0.265],[3.405,47.2,0.23],[3.451,45.85,0.2],[3.497,44.6,0.189],[3.544,43.7,0.195],[3.59,42.8,0.201],[3.637,41.75,0.192],[3.683,40.65,0.173],[3.73,39.55,0.152],[3.776,38.6,0.135],[3.822,38.6,0.123],[3.869,38.6,0.115],[3.915,37.2,0.107],[3.962,35.8,0.101],[4.008,35.4,0.096],[4.055,35.1,0.095],[4.101,35.05,0.096],[4.148,35.05,0.099],[4.194,35.05,0.101],[4.24,35.05,0.102],[4.287,35.05,0.104],[4.333,35.05,0.107],[4.38,35.05,0.109],[4.426,35.05,0.11],[4.473,35.05,0.109],[4.519,35.05,0.109],[4.566,34.9,0.11],[4.612,34.65,0.115],[4.658,34.4,0.12],[4.705,34.15,0.123],[4.751,34.0,0.121],[4.798,33.75,0.118],[4.844,33.55,0.112],[4.891,33.35,0.107],[4.937,33.3,0.103],[4.983,33.1,0.098],[5.03,32.75,0.094],[5.076,32.25,0.09],[5.123,32.0,0.085],[5.169,31.7,0.079],[5.216,31.4,0.073],[5.262,31.1,0.069],[5.309,30.9,0.068],[5.355,30.55,0.069],[5.401,30.25,0.07],[5.448,29.8,0.07],[5.494,29.4,0.067],[5.541,29.0,0.061],[5.587,28.65,0.054],[5.634,28.15,0.046],[5.68,27.55,0.041],[5.727,27.0,0.037],[5.773,26.65,0.035],[5.819,26.3,0.033],[5.866,25.9,0.029],[5.912,25.45,0.026],[5.959,25.15,0.024],[6.005,24.7,0.024]].filter((r) => r[1] >= 27);   // 끝은 녹음이 너무 작아 잡음이 올라온다
+  const F_MIN = ON[0][1];
+  // 가상 회전수 → 녹음의 음높이. 녹음에 있는 데(약 2,900rpm 위)는 그대로, 그 아래는 덜 낮아지게(너무 느리게 틀면 늘어진 소리가 된다)
+  const pitchOf = (rpm) => (rpm >= F_MIN * 120 ? rpm / 120 : F_MIN * Math.sqrt(rpm / (F_MIN * 120)));
+  // 표에서 음높이 f 인 대목 찾기 → { pos: 초, f: 그 대목의 음높이, rms: 크기 }
+  function lookup(tab, f) {
+    const lo = Math.min(tab[0][1], tab[tab.length - 1][1]), hi = Math.max(tab[0][1], tab[tab.length - 1][1]), ff = clamp(f, lo, hi);
+    const hit = [];
+    for (let i = 0; i < tab.length - 1; i++) if ((ff - tab[i][1]) * (ff - tab[i + 1][1]) <= 0) hit.push(i);
+    const i = hit.length ? hit[(Math.random() * hit.length) | 0] : 0, a = tab[i], b = tab[i + 1];
+    const u = a[1] === b[1] ? Math.random() : (ff - a[1]) / (b[1] - a[1]);
+    return { pos: a[0] + u * (b[0] - a[0]), f: ff, rms: a[2] + u * (b[2] - a[2]) };
+  }
+  const fAt = (tab, pos) => {   // 그 자리의 음높이 (이어 틀며 조금씩 밀려난 자리의 실제 음높이)
+    for (let i = 0; i < tab.length - 1; i++) if (pos <= tab[i + 1][0]) { const a = tab[i], b = tab[i + 1], u = clamp((pos - a[0]) / (b[0] - a[0]), 0, 1); return a[1] + u * (b[1] - a[1]); }
+    return tab[tab.length - 1][1];
+  };
+
+  // 조각 틀기: 한 겹(ON 또는 OFF)에서 조각 하나를 when 에. 조각끼리 3/4 씩 겹치고(세모 창), 잇단 조각은 녹음을 이어서 읽어 겹칠 때 소리가 흐려지지 않게 한다.
+  //   지금 회전수의 자리에서 0.2초 넘게 벗어나면 그 자리로 다시 뛴다 (0.1초였을 때는 같은 회전수로 달릴 때 소리가 잘게 떨렸다)
+  const GRAIN = 0.12;
+  function grain(c, dest, buf, lay, tab, when, f, gain) {
+    const want = lookup(tab, f);
+    if (lay.cur == null || Math.abs(lay.cur - want.pos) > 0.2 || lay.cur < tab[0][0] - 0.05 || lay.cur > tab[tab.length - 1][0] + 0.05) lay.cur = want.pos + (Math.random() - 0.5) * 0.06;
+    const rate = clamp(f / fAt(tab, lay.cur), 0.4, 1.5), dur = GRAIN / rate, hop = dur / 4;
+    if (gain > 0.03) {
+      const src = c.createBufferSource(), g = c.createGain(), v = gain * clamp(0.3 / want.rms, 0.5, 4);
+      src.buffer = buf; src.playbackRate.value = rate;
+      g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(v, when + dur / 2); g.gain.linearRampToValueAtTime(0, when + dur);
+      src.connect(g); g.connect(dest);
+      src.start(when, Math.max(0, lay.cur - GRAIN / 2), GRAIN + 0.02); src.stop(when + dur + 0.02);
+      S.grains++;
+    }
+    lay.cur += hop * rate;
+    return when + hop;
+  }
+  // from~to 사이의 조각을 모두 건다. at(t) → { rpm, load }
+  function schedule(c, dest, buf, st, to, at) {
+    for (const [lay, tab, isOn] of [[st.on, ON, true], [st.off, OFF, false]]) {
+      while (lay.t < to) {
+        const p = at(lay.t), w = clamp(p.load / 0.4, 0, 1), ws = w * w * (3 - 2 * w);
+        const amp = (0.6 + 0.4 * p.load) * (isOn ? Math.sqrt(ws) : Math.sqrt(1 - ws) * 1.1);
+        lay.t = grain(c, dest, buf, lay, tab, lay.t, pitchOf(p.rpm), amp);
       }
     }
-    let mean = 0, pk = 0;
-    for (let i = 0; i < len; i++) mean += d[i];
-    mean /= len;
-    for (let i = 0; i < len; i++) { d[i] -= mean; pk = Math.max(pk, Math.abs(d[i])); }
-    for (let i = 0; i < len; i++) d[i] *= 0.9 / pk;
-    return buf;
   }
+
+  let ctx = null, G = null, engBuf = null, engErr = false;
+  const eng = { on: { t: 0, cur: null }, off: { t: 0, cur: null } };
   function build() {
     ctx = new AC();
     const master = ctx.createGain(); master.gain.value = 0;
@@ -67,30 +89,17 @@
     const out = ctx.createGain(); out.gain.value = 0.8;
     const an = ctx.createAnalyser(); an.fftSize = 8192;
     master.connect(comp); comp.connect(out); out.connect(an); an.connect(ctx.destination);
-
-    const src = ctx.createBufferSource(); src.buffer = engineLoop(ctx); src.loop = true;
-    const refRpm = ctx.sampleRate / (FIR * CYL) * 120;                 // 그대로 틀 때의 회전수 (48kHz 면 약 940)
-    src.playbackRate.value = IDLE / refRpm;
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = 0.7;
-    const pre = ctx.createGain(); pre.gain.value = 0.6;
-    const shaper = ctx.createWaveShaper();
-    const curve = new Float32Array(1024);
-    for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(1.5 * x) / Math.tanh(1.5); }
-    shaper.curve = curve; shaper.oversample = '2x';
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 450; lp.Q.value = 0.7;
-    const lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 700; lp2.Q.value = 0.6;
-    const boom = ctx.createBiquadFilter(); boom.type = 'peaking'; boom.frequency.value = E.boom[0]; boom.Q.value = 1; boom.gain.value = E.boom[1];
-    const body = ctx.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = E.body[0]; body.Q.value = 1.2; body.gain.value = E.body[1];   // 배기통 울림
-    const rasp = ctx.createBiquadFilter(); rasp.type = 'peaking'; rasp.frequency.value = E.raspF; rasp.Q.value = 1.4; rasp.gain.value = -2;   // 밟을 때만 거칠게
-    const eng = ctx.createGain(); eng.gain.value = 0;
-    src.connect(hp); hp.connect(pre); pre.connect(shaper); shaper.connect(lp); lp.connect(lp2); lp2.connect(boom); boom.connect(body); body.connect(rasp); rasp.connect(eng); eng.connect(master);
-    src.start();
-
+    const engBus = ctx.createGain(); engBus.gain.value = 0.55; engBus.connect(master);
     // 팝콘용 잡음
     const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0);
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     const popBus = ctx.createGain(); popBus.gain.value = 0.8; popBus.connect(master);
-    G = { master, an, src, refRpm, pre, lp, lp2, rasp, eng, nb, popBus };
+    G = { master, an, engBus, nb, popBus };
+    if (!engBuf && !engErr) {
+      fetch('fx/eng_v8.wav').then((r) => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+        .then((ab) => ctx.decodeAudioData(ab)).then((b) => { engBuf = b; })
+        .catch(() => { engErr = true; });
+    }
   }
 
   // 팝 한 발: 짧은 잡음(배기관 울림 띠) + 낮은 '툭'
@@ -174,15 +183,15 @@
     const duck = wall < S.duckUntil ? 0.28 : 1;
     // 오래 서 있으면(20초) 공회전 소리도 서서히 끈다
     const rest = !moving && S.stillSince && wall - S.stillSince > 20 ? 0 : 1;
-    const t = ctx.currentTime, k = S.rpm / RED, L = S.load;
+    const t = ctx.currentTime;
     const set = (p, v, tc) => p.setTargetAtTime(v, t, tc || 0.035);
-    set(G.src.playbackRate, S.rpm / G.refRpm, 0.03);
-    set(G.pre.gain, 0.7 + L * 0.9);
-    const Lf = 0.12 + 0.88 * L;   // 발을 떼도 배기 소리가 아주 먹먹해지지는 않게
-    set(G.lp.frequency, (380 + Lf * 1500 + k * 500) * E.lpK);
-    set(G.lp2.frequency, (620 + Lf * 2200 + k * 700) * E.lpK);
-    set(G.rasp.gain, -2 + 7 * L);
-    set(G.eng.gain, (0.42 + 0.58 * Math.pow(L, 0.9)) * (0.65 + 0.35 * k), 0.05);
+    // 엔진: 앞으로 0.15초 치 조각을 건다 (오래 멈춰 있었으면 지금부터)
+    if (engBuf) {
+      if (eng.on.t < t) eng.on.t = t + 0.02;
+      if (eng.off.t < t) eng.off.t = t + 0.02;
+      const now = { rpm: S.rpm, load: S.load };
+      schedule(ctx, G.engBus, engBuf, eng, t + 0.15, () => now);
+    }
     set(G.master.gain, VOLS[S.vol] * duck * rest, duck < 1 ? 0.08 : 0.3);
     paint();
   }
@@ -192,7 +201,7 @@
   function paint() {
     if (!pill) return;
     const locked = !ctx || ctx.state !== 'running';
-    const txt = S.rev === 0 ? E.name + ' · 눌러서 들어 보기' : S.vol === 0 ? E.name + ' 꺼짐' : locked ? E.name + ' · 화면을 한 번 누르세요' : E.name + ' · ' + S.gear + '단 · ' + (Math.round(S.rpm / 100) * 100).toLocaleString('en-US') + ' rpm';
+    const txt = engErr ? E.name + ' · 소리 파일을 못 받았어요' : S.rev === 0 ? E.name + ' · 눌러서 들어 보기' : S.vol === 0 ? E.name + ' 꺼짐' : locked ? E.name + ' · 화면을 한 번 누르세요' : E.name + ' · ' + S.gear + '단 · ' + (Math.round(S.rpm / 100) * 100).toLocaleString('en-US') + ' rpm';
     if (txt !== lastText) { pill.textContent = txt; lastText = txt; }
   }
   function mount() {
@@ -251,6 +260,14 @@
     get ctx() { return ctx; },
     get analyser() { return G && G.an; },
     pop: () => crackle(4, 0.12, 0.7), feed, eng: E.name,
+    get ready() { return !!engBuf; },
+    // 시험용: 소리 없이 한 번에 그려 본다. keys = [[초, 회전수, 밟는 정도 0~1], …] → Float32Array (스피커로 나가지 않는다)
+    async render(keys, rate) {
+      const dur = keys[keys.length - 1][0], c = new OfflineAudioContext(1, Math.ceil(dur * (rate || 24000)), rate || 24000), st = { on: { t: 0.02, cur: null }, off: { t: 0.02, cur: null } };
+      const at = (t) => { let k = 1; while (k < keys.length - 1 && keys[k][0] < t) k++; const a = keys[k - 1], b = keys[k], u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1); return { rpm: a[1] + u * (b[1] - a[1]), load: a[2] + u * (b[2] - a[2]) }; };
+      schedule(c, c.destination, engBuf, st, dur - 0.3, at);
+      return (await c.startRendering()).getChannelData(0);
+    },
   };
   setInterval(tick, 50);
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
