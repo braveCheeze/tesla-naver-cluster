@@ -81,7 +81,7 @@
   const authHeaders = (h) => (isOp() ? Object.assign({ Authorization: 'Bearer ' + adminToken() }, h) : h);
 
   // ---------- 운영 모니터링: 접속·오류를 길안내 서버에 짧게 남긴다 (위치는 보내지 않음) ----------
-  const APP_VERSION = '2026.11.16-341'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
+  const APP_VERSION = '2026.11.16-342'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
   // ---------- 아이콘 고르기 (2026-11-14 요청: 아이콘을 목록으로 보고 바꾸고 관리 — 내부 관리 페이지 tools/icons.html) ----------
   // 칸(slot) → img/ai/ 의 그림 파일. 기본은 저장소의 img/ai/picks.js(window.TNC_PICKS), 이 브라우저에서 고른 것은 localStorage
   // 'tnc.iconPick' 이 덮는다('-' 는 앱에 그려 둔 기본 그림). 칸: 안내 아이콘 이름(s, l, inr, tunnel …), 주의 표지 sign_<종류>
@@ -216,6 +216,10 @@
     const qs = params.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }
+
+  // v342 시험용 재미 요소 (운전자 '911 효과음 … 가끔 팝콘 터지게', '라우터 따로 빼서 테스트환경 주소 만들고'): 시험 주소(…/911/ → ?fx=911)로
+  //   들어왔을 때만 fx911.js 를 싣는다. 평소 주소에서는 받지도 않는다. 속도는 위치를 받을 때, 안내 음성 길이는 말할 때 알려 준다 (window.__fx911)
+  if (params.get('fx') === '911') { const sc = document.createElement('script'); sc.src = 'fx911.js?v=' + APP_VERSION; document.head.appendChild(sc); }
 
   // ---------- 계산 도우미 ----------
   const toRad = (d) => d * Math.PI / 180;
@@ -918,6 +922,7 @@
       vc.busyUntil = t;
       vc.played++;
       const ms = Math.max(0, (t - actx.currentTime) * 1000);
+      if (window.__fx911) window.__fx911.duck(ms);   // v342 시험 주소: 말하는 동안 엔진 소리를 줄인다
       if (onEnd) vc.endT = setTimeout(onEnd, ms);
     });
     return true;
@@ -11184,6 +11189,7 @@
 
     const kmh = (v || 0) * 3.6;
     state.speedKmh = kmh < 2 ? 0 : kmh;
+    if (window.__fx911) window.__fx911.speed(state.speedKmh);   // v342 시험 주소에서만 있음
     // v117: 차 GPS 의 방향 값이 실제 지나온 궤적(최근 25m 이상)과 45° 넘게 다르면 궤적을 믿는다.
     // 길안내 없이 달릴 때는 이 방향으로 앞의 카메라를 고르므로, 방향 값이 틀리면 단속 경고가 안 뜬다. 처음 20번째에 한 번 알린다
     const tb = devH !== null && kmh >= 15 ? trackBearing(f) : null;

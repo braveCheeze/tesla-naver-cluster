@@ -3007,6 +3007,7 @@
     { id: 'S179', name: "S179 cameras only Naver had in the daily Naver checks of 2026-11-24..27 (v280): the 19 spots in data/driver_spots.json (Naver-checked; rear, box and child flags as Naver's badge), plus v282's 8 from the pipeline's verified lines, alert along a straight route in their direction with Naver's limit and kind band (박스형 · 후면단속 · 신호과속 · 과속단속) by 520 m before, not the other way; 광주 필문대로 southbound #3183 and #3102 alert 60 (police data 50)", fn: s179 },
     { id: 'S180', name: "S180 a reroute or traffic answer that starts where the car is not is held, not shown (v280, driver: '고속화 도로 그 밑에 일반도로 … 엉뚱하게 없는 네비가 잡히다가 사라지거든'; /events: all 40 logged reroutes came from a route the car had never been on): (a) a reroute answer starting on a parallel road 40 m away never shows its guidance or '새 경로로 안내합니다', is dropped when the car does not get on it, and the next answer (the car's own road) is used at once; (b) a traffic answer starting 100 m ahead on a road 35 m to the side (passed v181's 'behind the start' check) is dropped, the current route stays, no reroute; (c) a reroute answer 40 m ahead on the same road is used at once as before; (d) an answer on a road 30 m to the side is used once the car moves onto that road", fn: s180 },
     { id: 'S181', name: "S181 docked bottom bar and the v282 layout (driver photos 2026-11-28: '간격을 좀 띄어주고', '가운데 떠있는걸 독바처럼 좀 내리는게', '잘못된 정보 신고를 제보로 빨간색', '의견을 오른쪽으로', '얘 UI가 너무 공간을 크게 차지', turn arrow '확대를 해도 이정도 느낌으로만'): while guiding at 804x638 the bottom bar spans the full width at the very bottom (40 px, numbers, place, 안내 종료 in one row); the map credit, trip card, GPS and 의견 sit above it; 의견 is 10 px left of the trip card, bottom-aligned, right of the left column; the left column ends at least 24 px above the bar; the chips are 8 px under the top buttons when those show; the report button reads '제보' on red; the card rows are compact (destination <= 34 px, 이어서 <= 32 px); above zoom 17 the turn arrow keeps its zoom-17 screen length; after the end the bar is the small pill again", fn: s181 },
+    { id: 'S200', name: "S200 engine sound is a test-address extra (v342, driver '911 효과음 … 가끔 팝콘 터지게', '라우터 따로 빼서 테스트환경 주소 만들고'): the normal address never loads fx911.js (no script, no pill, no window.__fx911); the test address 911/ only forwards to ?fx=911 and fx911.js is there", fn: s200 },
     { id: 'S127', name: "S127 tester routes (v198, driver '어차피 다 테스터이고 익명이라서', '출발지 도착지 모두 남는 방향으로 … 원본은 30일 뒤에 자동으로 지우는걸로'): the one-line notice shows only when parked (nothing recorded while driving before it); the route is kept from start to end at 2–5 s, camera passes carry the card distance, every trip gets a new random id, no device or session id; pass statistics off marks the parts ps 0; the settings switch clears and stops it", fn: s127 },
   ];
 
@@ -11175,6 +11176,22 @@
   // S127: (v198, 운전자 '어차피 다 테스터이고 익명이라서 누군지는 몰라 그래서 쓸 수 있음', 테스터 쪽지 동의, '출발지 도착지 모두 남는 방향으로 해 줘
   //       원본은 30일 뒤에 자동으로 지우는걸로') 테스터 주행 경로 — 처음 안내는 멈춰 있을 때만(운전 중엔 안 띄우고 기록도 안 함),
   //       출발부터 도착까지 2~5초 간격, 카메라 통과(경고 거리) 표시, 주행마다 새 무작위 번호, 기기·접속 번호 없음, 끄면 지움
+  // S200: 엔진 효과음은 시험 주소에서만 (v342). 평소 주소(이 시험도 fx 없이 연다)에서는 fx911.js 를 싣지 않는다 — 스크립트·알약·window.__fx911 모두 없음.
+  //   시험 주소 911/ 는 같은 앱을 ?fx=911 로 넘기기만 하고, fx911.js 는 받을 수 있다
+  async function s200() {
+    const r = { noFx: window.__fx911 === undefined, noScript: !document.querySelector('script[src*="fx911"]'), noPill: !document.getElementById('fx911Pill'),
+      param: new URLSearchParams(location.search).get('fx') };
+    try {
+      const page = await (await fetch(new URL('../911/index.html', location.href), { cache: 'no-store' })).text();
+      r.route = /p\.set\('fx', '911'\)/.test(page) && /location\.replace\('\.\.\/\?'/.test(page);
+      const js = await fetch(new URL('../fx911.js', location.href), { cache: 'no-store' });
+      r.file = js.ok && /window\.__fx911 = /.test(await js.text());
+      r.hook = /params\.get\('fx'\) === '911'/.test(await (await fetch(new URL('../app.js', location.href), { cache: 'no-store' })).text());
+    } catch (e) { r.err = String(e && e.message || e); }
+    const ok = r.noFx && r.noScript && r.noPill && r.param === null && r.route && r.file && r.hook;
+    return { pass: !!ok, detail: JSON.stringify(r) };
+  }
+
   async function s127() {
     const t = T(), r = {}, rr = t.routeRec;
     const CAM = { lat: 37.44165, lng: 126.8467 };   // 광명로 60 신호·과속 남행 (S68, 23339)
