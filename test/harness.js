@@ -7080,12 +7080,21 @@
       next: visible('#nextTurn') ? text('#nextDist') + '|' + (document.getElementById('nextTurn').classList.contains('goal') ? 'goal' : 'turn') : '',
       remain: text('#navRemain'), leg: (t.getMap()._legObjs || []).length, dots: document.querySelectorAll('.destdot').length,
       legLen: t.getMap()._leg ? Math.round(hav(t.getMap()._leg[0], t.getMap()._leg[1])) : 0 });
+    // v341: 배율을 시험이 직접 17 로 맞춘다. 예전엔 앞 시험이 남긴 배율에 기댔다 — 앞 시험이 16 을 남기면 경로 미리보기가 배율을 14 로 움직이는 동안
+    //   (시험의 Leaflet 지도는 배율이 움직이는 중에 온 배율 바꾸기를 버린다) 안내 시작의 '17 로' 가 버려져, 20m 화살표가 화살촉만 그려졌다(몸통 없음 → 2개).
+    //   그래서 전체 실행에서만 떨어지고 혼자 돌리면(처음부터 17) 통과했다. 움직임이 끝나기를 기다렸다가 17 로 놓고 화살표를 다시 그린다
+    const z17 = async () => {
+      const m = t.getMap(); if (!m || !m.map || !m.map.setZoom) return;
+      const setZ = () => m.map.setZoom(17, m.map._leaflet_id != null ? { animate: false } : false);
+      await waitFor(() => { if (m.map._animatingZoom) return false; if (m.map.getZoom() === 17) return true; setZ(); return false; }, 3000, 20);
+      m.drawLeg();
+    };
     try {
       await waitFor(() => t.getMap(), 5000);
       // (a)(b) 마지막 좌회전 + 건물 북쪽 60m
       softReset();
       const A = mk(true, 0, 60);
-      await planAndStart(A);
+      await planAndStart(A); await z17();
       let p = pointAt(A, A.cum[5] + 60); feed(p.p, 10, p.h); t.renderNav();
       r.a = snap(); r.a.guides = t.nav.guides.map((g) => g.t).join(','); r.a.legM = t.nav.leg;
       t.endNav();
@@ -7093,7 +7102,7 @@
       for (const [k, brg] of [['left', 0], ['right', 180], ['ahead', 90]]) {
         softReset();
         const C = mk(false, brg, brg === 90 ? 20 : 50);
-        await planAndStart(C);
+        await planAndStart(C); await z17();
         p = pointAt(C, C.cum[5] + 300); feed(p.p, 10, p.h); t.renderNav();
         r[k] = snap(); r[k].side = t.nav.goalSide;
         t.endNav();
@@ -7102,7 +7111,7 @@
       softReset();
       const D = mk(false, 0, 60);
       D.dest = Object.assign({}, D.dest, { park: { name: '시험 주차장입구', lat: D.P[D.P.length - 1].lat, lng: D.P[D.P.length - 1].lng, d: 60 } });
-      await planAndStart(D);
+      await planAndStart(D); await z17();
       p = pointAt(D, D.cum[5] + 300); feed(p.p, 10, p.h); t.renderNav();
       r.park = snap(); r.park.legM = t.nav.leg;
       t.endNav();
