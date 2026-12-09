@@ -2736,7 +2736,8 @@
       <label class="tgl"><span>경로를 고르고 출발하면 3초 뒤 자동으로 안내 시작</span><input type="checkbox" id="optAutoGo"><i aria-hidden="true"></i></label>
     </section>
 
-    <section class="set-group mine" aria-label="내 신고">
+    <!-- v341 (운전자 '일반 사용자들이 설정에 보면 내가 신고한 내역 같은게 있는데 이것도 안보이게'): 운영자 토큰이 있는 차에서만 보인다 (app.js renderDevMenu) -->
+    <section id="mineGroup" class="set-group mine" aria-label="내 신고" hidden>
       <h3>내 신고</h3>
       <p id="myEmpty" class="hint">아직 없어요. 빨간 '제보'를 누르면 여기에 모여요.</p>
       <!-- v169/v171: '놓침'으로 고친 카메라와 신고한 단속 지점 (이 기기에만 저장) — 상태와 되돌리기 -->
@@ -2802,8 +2803,8 @@
 </div>
 
 <!-- 버전을 붙여 새 index.html 이 예전 app.js(브라우저 캐시)와 섞여 로딩되지 않게 한다. 배포 때마다 올린다. -->
-<script src="icons.js?v=2026.11.16-340"></script>
-<script src="img/ai/picks.js?v=2026.11.16-340"></script>
-<script src="app.js?v=2026.11.16-340"></script>
+<script src="icons.js?v=2026.11.16-341"></script>
+<script src="img/ai/picks.js?v=2026.11.16-341"></script>
+<script src="app.js?v=2026.11.16-341"></script>
 </body>
 </html>

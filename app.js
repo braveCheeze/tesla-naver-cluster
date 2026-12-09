@@ -81,7 +81,7 @@
   const authHeaders = (h) => (isOp() ? Object.assign({ Authorization: 'Bearer ' + adminToken() }, h) : h);
 
   // ---------- 운영 모니터링: 접속·오류를 길안내 서버에 짧게 남긴다 (위치는 보내지 않음) ----------
-  const APP_VERSION = '2026.11.16-340'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
+  const APP_VERSION = '2026.11.16-341'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
   // ---------- 아이콘 고르기 (2026-11-14 요청: 아이콘을 목록으로 보고 바꾸고 관리 — 내부 관리 페이지 tools/icons.html) ----------
   // 칸(slot) → img/ai/ 의 그림 파일. 기본은 저장소의 img/ai/picks.js(window.TNC_PICKS), 이 브라우저에서 고른 것은 localStorage
   // 'tnc.iconPick' 이 덮는다('-' 는 앱에 그려 둔 기본 그림). 칸: 안내 아이콘 이름(s, l, inr, tunnel …), 주의 표지 sign_<종류>
@@ -3259,7 +3259,7 @@
     const m = addMySpot();
     if (m) out.items.push({ kind: 'spot', lat: m.lat, lng: m.lng, h: m.h });
     out.text = !m ? '' : m.lim > 0 ? '새 단속 지점으로 저장했어요. 다음에 같은 방향으로 지나면 미리 알려 드릴게요.'
-      : '새 단속 지점으로 저장했어요. 제한속도를 몰라 아직 알리지 않아요(설정 · 내 신고).';
+      : '새 단속 지점으로 저장했어요. 제한속도를 몰라 아직 알리지 않아요' + (isOp() ? '(설정 · 내 신고).' : '.');   // v341: '내 신고' 목록은 운영자 차에서만 보인다
     return out;
   }
   // 고침을 기기 번호와 함께 보낸다 (예전 길안내 서버는 405: 그냥 넘어간다)
@@ -12369,7 +12369,7 @@
     }
     renderCam();
     renderCamFlags();
-    toast(st === 'hide' ? '신고 접수 완료 · 이 방향에서는 숨길게요 (설정에서 되돌리기)' : '신고 접수 완료 · 흐리게, 소리 없이 · 잘못 눌렀으면 ↩ 신고 취소', '', 3000);
+    toast(st === 'hide' ? '신고 접수 완료 · 이 방향에서는 숨길게요' + (isOp() ? ' (설정에서 되돌리기)' : '') : '신고 접수 완료 · 흐리게, 소리 없이 · 잘못 눌렀으면 ↩ 신고 취소', '', 3000);
     return true;
   }
   // v244: '↩ 신고 취소' — 떠 있는 카드의 내 신고 표시(이 방향)를 지우고 원래대로 알린다. 서버에도 취소를 남긴다(분석에서 그 신고를 뺀다)
@@ -13282,6 +13282,7 @@
   const devMenuOn = () => store.get('dev') === '1' || params.has('debug');
   function renderDevMenu() {
     $('#devMenu').hidden = !devMenuOn();
+    $('#mineGroup').hidden = !isOp();   // v341: '내 신고' 목록은 운영자 차에서만 (일반 사용자 설정에서는 숨김)
     $('#adminState').textContent = isOp() ? '들어 있음 (이 기기)' : '없음';
     $('#devIdText').textContent = devId;
   }

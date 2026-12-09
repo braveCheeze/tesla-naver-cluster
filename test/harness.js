@@ -5155,6 +5155,12 @@
       const undo = items.find((li) => /50/.test(li.textContent) && /숨김/.test(li.textContent));
       if (undo) undo.querySelector('button').click();
       r.f.afterUndo = t.camFlag(B, 234);
+      // v341 (운전자 '일반 사용자들이 설정에 보면 내가 신고한 내역 같은게 있는데 이것도 안보이게'): '내 신고' 묶음은 운영자 토큰이 있는 차에서만 보인다
+      const keepTok = t.store.get('adminToken'), grp = document.getElementById('mineGroup');
+      try {
+        t.store.set('adminToken', null); t.renderDevMenu(); r.f.pubHidden = !!grp && grp.hidden;
+        t.store.set('adminToken', 'T'.repeat(24)); t.renderDevMenu(); r.f.opShown = !!grp && !grp.hidden;
+      } finally { t.store.set('adminToken', keepTok || null); t.renderDevMenu(); }
       // (g) 예전 형식 옮기기: 앱을 다시 띄우지 않고 같은 규칙을 확인할 수 없으므로 저장 형식만 확인
       r.g = { v2: !!t.store.get('camNo2'), old: t.store.get('camNo') };
     } finally {
@@ -5164,7 +5170,7 @@
     }
     const ok = r.target === '30' && r.a.ignored && r.b.flag === 'doubt' && r.b.still && r.b.limit === '?' && r.b.dim && r.b.miss && r.b.sounds === 0 &&
       r.c === 'doubt' && r.d.one === 'doubt' && r.d.two === 'hide' && r.d.userNo && r.d.otherWay === null && r.e === null &&
-      r.f.box && r.f.n >= 2 && r.f.afterUndo === null && r.g.v2 && !r.g.old;
+      r.f.box && r.f.n >= 2 && r.f.afterUndo === null && r.f.pubHidden && r.f.opShown && r.g.v2 && !r.g.old;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
