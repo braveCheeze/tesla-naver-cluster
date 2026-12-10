@@ -291,7 +291,11 @@ registerProcessor('fx911-eng', Fx911Eng);
     comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.2;
     const out = ctx.createGain(); out.gain.value = 0.8;
     const an = ctx.createAnalyser(); an.fftSize = 8192;
-    master.connect(comp); comp.connect(out); out.connect(an); an.connect(ctx.destination);
+    // 맨 끝: 부드럽게 눌러 주기 — 압축기가 못 잡은 순간 봉우리(스포츠 · 크게 · 확 가속)가 1 을 넘어 찢어지지 않게. 0.5 아래는 거의 그대로
+    const pre = ctx.createGain(), sat = ctx.createWaveShaper(), cv = new Float32Array(1025);
+    for (let i = 0; i < cv.length; i++) cv[i] = Math.tanh(4 * i / (cv.length - 1) - 2);
+    pre.gain.value = 0.5; sat.curve = cv; sat.oversample = '2x';
+    master.connect(comp); comp.connect(out); out.connect(pre); pre.connect(sat); sat.connect(an); an.connect(ctx.destination);
     const engBus = ctx.createGain(); engBus.gain.value = 1; engBus.connect(master);
     G = { master, an, engBus, ch: chain(ctx, engBus), osc: null };
     load(EN);
