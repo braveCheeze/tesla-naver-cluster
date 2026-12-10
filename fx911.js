@@ -21,21 +21,22 @@
 //     회전수·밟는 세기만 화면 쪽이 알려 준다. 차 컴퓨터가 느려도 소리 버퍼가 비지 않게 latencyHint 'playback'
 //     같은 대목을 3~7 주기만 읽고 건너뛰던 것을 8~19 주기까지 이어 읽고, 건너뛸 때 크기가 비슷한 주기로 — 조각조각 끊겨 들리지 않게
 //     (소리 끈 헤드리스 크롬에서 화면 쪽을 150~800ms 멈춰 본 결과: 예전 코드는 멈출 때마다 0.08~0.71초 소리가 비었고, 이제는 빈 곳이 없다)
-//   - 저음: 두 녹음 모두 120Hz 아래가 거의 없다(전체의 0.2% 아래 — 밖에서 녹음한 소리). 차 안에서 듣는 배기음은 낮은 웅웅거림(엔진 한 바퀴·반 바퀴 마디,
-//     시속 60 정속이면 40~90Hz)이 바탕이고 높은 소리는 차체가 깎는다. 그래서 녹음과 같은 박자로 도는 낮은 배음(한 주기의 1·2·3·4·6·8배)을
-//     소리 쪽에서 함께 만든다 — 주기마다 배음 세기를 조금씩 흔들어(연소마다 다르듯) 기계 소리가 되지 않게, 180Hz 아래만 남겨 녹음 밑에 깐다.
-//     녹음은 차 안처럼 높은 소리를 더 깎는다(일반 1.3kHz 위, 확 밟으면 3.2kHz 까지 연다).
-//     잰 값(Urus, 일반): 120Hz 아래가 전체 소리 힘에서 차지하는 몫 — 시속 60 정속 4% → 39%, 확 가속 0.4% → 11% (200Hz 아래는 6% → 32%)
+//   - 저음: 두 녹음 모두 120Hz 아래가 거의 없다(전체의 0.2% 아래 — 밖에서 녹음한 소리). 녹음은 차 안처럼 높은 소리를 더 깎고
+//     (일반 1.3kHz 위, 확 밟으면 3.2kHz 까지 연다) 200Hz 아래를 올린다(일반 +5dB, 스포츠 +7dB) — 녹음에 있는 소리만 키운다.
+//     처음엔 녹음 밑에 코드로 만든 낮은 배음(사인파)을 깔았는데, 운전자 '뭔가 이상한 기계음소리가 나서 아쉬운데... 너가 만든거임?' → '만든 층 빼 줘' 로 뺐다.
+//     만들어 낸 소리는 이번까지 세 번 모두 퇴짜(드릴 소리 · 뿅뿅 · 기계음) — 소리는 녹음으로만
 //   - 고르기: '의견' 오른쪽 동그라미 '엔진' 단추 → 카드 창에서 차(Urus · Audi), 모드(일반 · 스포츠), 소리 크기, 세워 두고 들어 보기.
 //     위 가운데 알약은 없앴다(지금 단·회전수는 카드 창 위쪽에). 고른 것은 이 기기에 남는다.
 //     '업데이트' 동그라미(새 버전이 있을 때만)는 '엔진' 오른쪽에 붙는다 — 늘 있는 '엔진'이 자리를 옮겨 다니지 않게
 //       일반: 일찍 올려 변속(시속 100 ≈ 3,700rpm), 둥글고 낮은 소리
-//       스포츠: 회전수를 1.25배 높게 끌고 늦게 올려·일찍 내려 변속, 저음·중음(으르렁)을 더 크게, 확 밟으면 더 날카롭게
+//       스포츠: 회전수를 1.25배 높게 끌고 늦게 올려·일찍 내려 변속, 녹음의 저음·중음(으르렁)을 더 올리고, 확 밟으면 더 날카롭게
 // 2026-12-10 두 번째 (운전자 '소리가 갈갈갈 거리면서 좀 더 파동주기가 늦어야 해')
 //   - 녹음에 없는 낮은 회전수(약 2,500rpm 아래)를 예전에는 녹음을 느리게 늘려 메꿨다 — 그래서 주기가 실제보다 빠르고(회전수의 제곱근으로 줄였다)
 //     소리가 매끈하게 이어졌다. 이제 주기는 실제 회전수대로(한 주기 = 크랭크 두 바퀴, 1,500rpm 이면 1초에 12.5번) 두고, 조각은 덜 늘려(0.85배까지)
 //     주기 간격대로 놓는다. 조각과 조각 사이가 벌어져 주기마다 '갈' 하는 맥동이 생기고, 회전수가 낮을수록 그 간격이 길다.
-//     빠르게 올라오고 천천히 잦아드는 모양, 사이의 가장 낮은 곳은 꼭대기의 30~40% (소리가 끊기지는 않는다). 낮은 배음도 같은 맥동으로 '둥둥' 뛴다.
+//     빠르게 올라오고 천천히 잦아드는 모양, 사이의 가장 낮은 곳은 꼭대기의 30~40% (소리가 끊기지는 않는다).
+//     '만든 층 빼 줘' 때 맥동도 실제 엔진처럼 고르지 않게 했다: 주기 길이를 한 번마다 ±5%, 맥동 세기를 ±18%, 모양을 ±10% 흔든다
+//     (꼭 같은 간격·세기로 뛰면 기계 소리) — 높은 회전수(매끈하게 이어지는 데)는 ±1.5% · ±5% 만
 //     녹음 범위 안(높은 회전수)은 예전처럼 매끈하게 이어진다
 //   - 같은 속도로 달릴 때 회전수를 낮췄다(일반 시속 50: 2,600 → 2,150) — 동네 길에서 맥동이 느리게 들리게
 //   - 주소에 rev 를 붙이면(…/911/?rev) 화면을 처음 누를 때 '들어 보기'가 시작된다: 살살 가속 → 정속 → 확 가속 → 발 떼기 → 멈춤을 되풀이
@@ -56,12 +57,12 @@
   // 모드 (운전자 '스포츠모드 일반모드 뭐 이런식으로')
   //   cruise: 같은 속도로 달릴 때 회전수 배율 · up0/upK/upMax: 밟는 세기에 따른 올려 변속 회전수 · coast: 발 뗐을 때 내려 변속 회전수(최소, 정속 배율)
   //   kick: 이 회전수 아래에서 확 밟으면 내려 변속 · lp: 녹음의 높은 소리를 깎는 자리(살살, 확) · growl: 으르렁(400Hz) dB · snarl: 앙칼진(2kHz) dB(확 밟을 때)
-  //   sub: 낮은 배음 세기 · vol: 전체 크기 · lope: 낮은 회전수에서 맥동 한 번의 길이(주기에 대한 몫, 작을수록 '갈갈' 이 또렷)
+  //   body: 녹음의 200Hz 아래를 올리는 dB(차 안처럼) · vol: 전체 크기 · lope: 낮은 회전수에서 맥동 한 번의 길이(주기에 대한 몫, 작을수록 '갈갈' 이 또렷)
   const MODES = {
     normal: { key: 'normal', name: '일반', note: '일찍 변속 · 부드럽고 낮은 소리', cruise: 1, up0: 2000, upK: 4300, upMax: 6200, coast: [1700, 0.6], kick: 3600,
-      lp: [1300, 3200], growl: 0, snarl: 3, sub: 1, vol: 1, lope: 0.66 },
+      lp: [1300, 3200], growl: 0, snarl: 3, body: 5, vol: 1, lope: 0.66 },
     sport: { key: 'sport', name: '스포츠', note: '높은 회전수까지 · 크고 굵은 소리', cruise: 1.25, up0: 3000, upK: 3700, upMax: 6600, coast: [2600, 0.85], kick: 4300,
-      lp: [1900, 5200], growl: 4, snarl: 6, sub: 1.35, vol: 1.2, lope: 0.6 },
+      lp: [1900, 5200], growl: 4, snarl: 6, body: 7, vol: 1.2, lope: 0.6 },
   };
   let MD = MODES[Q.get('mode')] || MODES[ls.get('fx911mode')] || MODES.normal;
 
@@ -102,32 +103,27 @@
     const w = smooth(load / 0.4), base = 0.5 + 0.5 * Math.pow(load, 1.2);
     return { f: rpm / 120, fc: pitchOf(e, rpm), on: base * Math.sqrt(w) * e.ON.gain, off: base * Math.sqrt(1 - w) * e.OFF.gain };
   }
-  // 낮은 배음을 녹음 밑에 얼마나 깔지: 정속에서 120Hz 아래가 전체 소리 힘의 35~40% 쯤(녹음만이면 4%), 확 밟으면 녹음의 중음이 앞서게 조금 덜.
-  //   이보다 크면 배음이 녹음을 덮어 웅웅거리는 소리만 남는다 (처음 값은 정속에서 120Hz 아래가 85% — 녹음이 묻혔다)
-  const subLvl = (load) => 0.13 + 0.28 * Math.pow(load, 1.5);
 
-  // ---------- 소리 쪽(AudioWorklet)에서 조각 잇기 + 낮은 배음 ----------
-  //   출력 0 = 녹음 조각, 출력 1 = 낮은 배음. 화면 쪽은 f(한 주기 음높이)·on·off(두 겹 세기)·sub(배음 켜기)만 넘긴다
+  // ---------- 소리 쪽(AudioWorklet)에서 녹음 조각 잇기 ----------
+  //   화면 쪽은 f(한 주기 음높이)·on·off(두 겹 세기)·k(맥동 길이)만 넘긴다
   //   조각: 꼭대기마다 하나, 앞 꼭대기에서 올라와 다음 꼭대기에서 0 — 이웃 조각과 더하면 늘 1 (예전과 같은 짜임, 이제 표본 단위)
   const WORKLET = `
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const RMIN = 0.85;   // 조각을 이보다 느리게 늘리지 않는다 — 더 낮은 회전수는 조각 사이를 벌려서(맥동)
-const H = [1, 2, 3, 4, 6, 8], HA = [0.12, 0.55, 0.22, 1, 0.3, 0.35], HP = [0, 0.7, 0.9, 0.3, 0.4, 0.1];
+const sym = () => Math.random() * 2 - 1;
 class Fx911Eng extends AudioWorkletProcessor {
   static get parameterDescriptors() {
     return [
       { name: 'f', defaultValue: 25, minValue: 4, maxValue: 200, automationRate: 'k-rate' },
       { name: 'on', defaultValue: 0, minValue: 0, maxValue: 8, automationRate: 'k-rate' },
       { name: 'off', defaultValue: 0, minValue: 0, maxValue: 8, automationRate: 'k-rate' },
-      { name: 'sub', defaultValue: 0, minValue: 0, maxValue: 8, automationRate: 'k-rate' },
       { name: 'k', defaultValue: 0.66, minValue: 0.4, maxValue: 1, automationRate: 'k-rate' },
     ];
   }
   constructor(o) {
     super();
-    this.e = null; this.t = 0; this.next = -1; this.Tp = 0; this.gr = []; this.pw = []; this.ph = 0; this.env = new Float32Array(128);
+    this.e = null; this.t = 0; this.next = -1; this.Tp = 0; this.gr = [];
     this.st = [{ i: -1, run: 0 }, { i: -1, run: 0 }];
-    this.jc = new Float64Array(6).fill(1); this.jt = new Float64Array(6).fill(1);
     this.grains = 0; this.jumps = 0;
     this.port.onmessage = (ev) => {
       const d = ev.data;
@@ -138,7 +134,7 @@ class Fx911Eng extends AudioWorkletProcessor {
   }
   setEng(d) {
     d.ON.has = new Set(d.ON.ix); d.OFF.has = new Set(d.OFF.ix);
-    this.e = d; this.gr = []; this.pw = []; this.next = -1; this.st = [{ i: -1, run: 0 }, { i: -1, run: 0 }];
+    this.e = d; this.gr = []; this.next = -1; this.st = [{ i: -1, run: 0 }, { i: -1, run: 0 }];
   }
   // 다음 주기 고르기: 8~19 주기는 녹음을 그대로 이어 읽고, 그 뒤 지금 음높이 둘레(3%)에서 크기도 비슷한(35%) 다른 주기로 건너뛴다
   pick(li, L, f) {
@@ -165,32 +161,23 @@ class Fx911Eng extends AudioWorkletProcessor {
     this.grains++;
   }
   process(inputs, outputs, P) {
-    const o = outputs[0][0], u = outputs[1][0], N = o.length, t0 = this.t, t1 = t0 + N, e = this.e;
-    const f = P.f[0], gSub = P.sub[0], T = sampleRate / f;
-    if (this.env.length !== N) this.env = new Float32Array(N);
-    const env = this.env;
-    o.fill(0); env.fill(0);
+    const o = outputs[0][0], N = o.length, t0 = this.t, t1 = t0 + N, e = this.e;
+    const f = P.f[0], T = sampleRate / f;
+    o.fill(0);
     if (e) {
       // 한 주기의 창. 녹음 범위 안: 앞 주기 길이만큼 올라오고 이번 주기 길이만큼 내려간다(이웃과 더하면 늘 1 — 매끈하게 이어짐).
       //   그 아래(f < 녹음의 가장 낮은 주기 × RMIN): 창의 반 길이 H = max(조각 한 주기, k × 주기) 가 주기보다 짧아 사이가 벌어진다 —
-      //   빠르게 올라오고(0.7H) 천천히 잦아드는(1.3H) 맥동
-      const fl = e.ON.lim[0] * RMIN, Hh = Math.max(f >= fl ? T : sampleRate / fl, P.k[0] * T);
+      //   빠르게 올라오고(0.7H) 천천히 잦아드는(1.3H) 맥동. 주기 길이·세기·모양은 한 번마다 조금씩 다르게(연소마다 다르듯)
+      const fl = e.ON.lim[0] * RMIN, Hh = Math.max(f >= fl ? T : sampleRate / fl, P.k[0] * T), gp = Hh < T ? clamp((T - Hh) / (0.3 * T), 0, 1) : 0;
       if (this.next < t0) { this.next = t0 + T; this.Tp = T; }
       for (;;) {
-        let rise = this.Tp, fall = T;
-        if (Hh < T) { const g = clamp((T - Hh) / (0.3 * T), 0, 1); rise = Hh * (1 - 0.3 * g); fall = Hh * (1 + 0.3 * g); }
+        const Tc = T * (1 + sym() * (0.015 + 0.035 * gp)), am = 1 + sym() * (0.05 + 0.13 * gp), sh = 1 + sym() * 0.1 * gp;
+        let rise = this.Tp, fall = Tc;
+        if (gp > 0) { rise = Hh * (1 - 0.3 * gp) * sh; fall = Hh * (1 + 0.3 * gp) / sh; }
         if (this.next - rise >= t1) break;
-        this.grain(0, e.ON, this.next, rise, fall, f, P.on[0]);
-        this.grain(1, e.OFF, this.next, rise, fall, f, P.off[0]);
-        this.pw.push({ s: this.next - rise, pk: this.next, end: this.next + fall, tp: rise, tn: fall });
-        for (let k = 0; k < 6; k++) this.jt[k] = 0.78 + Math.random() * 0.44;   // 주기마다 배음 세기를 조금씩 (연소마다 다르듯)
-        this.Tp = T; this.next += T;
-      }
-      // 맥동 모양(창들의 합) — 낮은 배음도 같은 모양으로 뛰게
-      for (let wi = this.pw.length - 1; wi >= 0; wi--) {
-        const g = this.pw[wi], a = Math.max(t0, Math.ceil(g.s)), b = Math.min(t1, Math.ceil(g.end));
-        for (let t = a; t < b; t++) env[t - t0] += t < g.pk ? (t - g.s) / g.tp : (g.end - t) / g.tn;
-        if (g.end <= t1) this.pw.splice(wi, 1);
+        this.grain(0, e.ON, this.next, rise, fall, f, P.on[0] * am);
+        this.grain(1, e.OFF, this.next, rise, fall, f, P.off[0] * am);
+        this.Tp = Tc; this.next += Tc;
       }
       const d = e.data, L = d.length - 1;
       for (let gi = this.gr.length - 1; gi >= 0; gi--) {
@@ -206,17 +193,6 @@ class Fx911Eng extends AudioWorkletProcessor {
         if (g.end <= t1) this.gr.splice(gi, 1);
       }
     }
-    if (gSub > 0.001) {
-      const dph = f / sampleRate, jc = this.jc, jt = this.jt;
-      let ph = this.ph;
-      for (let n = 0; n < N; n++) {
-        let v = 0;
-        for (let k = 0; k < 6; k++) { jc[k] += (jt[k] - jc[k]) * 0.003; v += HA[k] * jc[k] * Math.sin(6.283185307179586 * (H[k] * ph + HP[k])); }
-        u[n] = v * gSub * 0.4 * env[n];
-        ph += dph; if (ph >= 1) ph -= 1;
-      }
-      this.ph = ph;
-    } else u.fill(0);
     this.t = t1;
     return true;
   }
@@ -227,10 +203,10 @@ registerProcessor('fx911-eng', Fx911Eng);
   const workletURL = () => wURL || (wURL = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
   const engMsg = (e) => ({ type: 'eng', data: e.buf.getChannelData(0), sr: e.buf.sampleRate, mk: e.mk,
     ON: { ix: e.ON.ix, lim: e.ON.lim }, OFF: { ix: e.OFF.ix, lim: e.OFF.lim } });
-  const newNode = (c, eng) => new AudioWorkletNode(c, 'fx911-eng', { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [1, 1],
+  const newNode = (c, eng) => new AudioWorkletNode(c, 'fx911-eng', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1],
     processorOptions: eng ? { eng: engMsg(eng) } : {} });
 
-  // ---------- 예비: AudioWorklet 이 없는 브라우저 — 예전처럼 화면 쪽에서 조각을 건다(앞으로 0.6초 치). 낮은 배음은 오실레이터 셋 ----------
+  // ---------- 예비: AudioWorklet 이 없는 브라우저 — 예전처럼 화면 쪽에서 조각을 건다(앞으로 0.6초 치) ----------
   function fbPick(e, lay, L, f) {
     const MK = e.mk, ff = clamp(f, L.lim[0], L.lim[1]), nx = lay.i == null ? -1 : lay.i + 1;
     if (lay.run > 0 && L.has.has(nx) && Math.abs(MK[nx][1] - ff) < ff * 0.05) { lay.run--; lay.i = nx; return nx; }
@@ -258,34 +234,28 @@ registerProcessor('fx911-eng', Fx911Eng);
       fbEmit(ctx, G.ch.rec, EN, fb.off, EN.OFF, fb.t, Tp, T, v.fc, v.off);
       fb.Tp = T; fb.t += T;
     }
-    for (const x of G.osc) x.o.frequency.setTargetAtTime(v.fc * x.h, t, 0.03);
   }
 
   // ---------- 음색 (차 안 소리) ----------
-  //   녹음: 앙칼진(2kHz) → 높은 소리 깎기(두 번, 모드·밟는 세기에 따라) → 으르렁(420Hz) → 크기
-  //   배음: 30Hz 아래를 빼고 180Hz 아래만 (두 번 깎음) → 차 안 울림(60Hz) → 크기
+  //   녹음: 앙칼진(2kHz) → 높은 소리 깎기(두 번, 모드·밟는 세기에 따라) → 으르렁(420Hz) → 200Hz 아래 올리기(차 안처럼) → 크기
   function chain(c, dest) {
     const rec = c.createGain(), sn = c.createBiquadFilter(), lp1 = c.createBiquadFilter(), lp2 = c.createBiquadFilter(), gr = c.createBiquadFilter(), rg = c.createGain();
     sn.type = 'peaking'; sn.frequency.value = 2000; sn.Q.value = 1; sn.gain.value = 0;
     lp1.type = 'lowpass'; lp2.type = 'lowpass'; lp1.Q.value = 0.5; lp2.Q.value = 0.7; lp1.frequency.value = 1300; lp2.frequency.value = 1500;
     gr.type = 'peaking'; gr.frequency.value = 420; gr.Q.value = 0.9; gr.gain.value = 0;
     rg.gain.value = 0.75;
-    rec.connect(sn); sn.connect(lp1); lp1.connect(lp2); lp2.connect(gr); gr.connect(rg); rg.connect(dest);
-    const sub = c.createGain(), hp = c.createBiquadFilter(), s1 = c.createBiquadFilter(), s2 = c.createBiquadFilter(), boom = c.createBiquadFilter(), sg = c.createGain();
-    hp.type = 'highpass'; hp.frequency.value = 30; hp.Q.value = 0.7;   // 공회전의 한 주기 음높이(12Hz)처럼 들리지 않는 낮은 떨림은 빼서 스피커를 아낀다
-    s1.type = 'lowpass'; s2.type = 'lowpass'; s1.frequency.value = 180; s2.frequency.value = 180; s1.Q.value = 0.6; s2.Q.value = 0.8;
-    boom.type = 'peaking'; boom.frequency.value = 60; boom.Q.value = 1.1; boom.gain.value = 3;
-    sg.gain.value = 0;
-    sub.connect(hp); hp.connect(s1); s1.connect(s2); s2.connect(boom); boom.connect(sg); sg.connect(dest);
+    const bd = c.createBiquadFilter();
+    bd.type = 'lowshelf'; bd.frequency.value = 200; bd.gain.value = MD.body;
+    rec.connect(sn); sn.connect(lp1); lp1.connect(lp2); lp2.connect(gr); gr.connect(bd); bd.connect(rg); rg.connect(dest);
     const set = (t, load, k, tc) => {
       const b = smooth((load - 0.3) / 0.55), fq = MD.lp[0] + (MD.lp[1] - MD.lp[0]) * b + 500 * k, x = tc || 0.06;
       lp1.frequency.setTargetAtTime(fq, t, x); lp2.frequency.setTargetAtTime(fq * 1.15, t, x);
       sn.gain.setTargetAtTime(MD.snarl * b, t, x);
       gr.gain.setTargetAtTime(MD.growl * (0.5 + 0.5 * b), t, x);
       rg.gain.setTargetAtTime(0.75 + 0.4 * b, t, x);
-      sg.gain.setTargetAtTime(MD.sub * subLvl(load), t, x);
+      bd.gain.setTargetAtTime(MD.body, t, x);
     };
-    return { rec, sub, set };
+    return { rec, set };
   }
 
   let ctx = null, G = null, W = null;
@@ -323,17 +293,16 @@ registerProcessor('fx911-eng', Fx911Eng);
     pre.gain.value = 0.5; sat.curve = cv; sat.oversample = '2x';
     master.connect(comp); comp.connect(out); out.connect(pre); pre.connect(sat); sat.connect(an); an.connect(ctx.destination);
     const engBus = ctx.createGain(); engBus.gain.value = 1; engBus.connect(master);
-    G = { master, an, engBus, ch: chain(ctx, engBus), osc: null };
+    G = { master, an, engBus, ch: chain(ctx, engBus), fb: false };
     load(EN);
     const fallback = () => {
-      W = null; S.path = 'timer';
-      G.osc = [[2, 0.22], [4, 0.4], [6, 0.12]].map(([h, a]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 50; g.gain.value = a; o.connect(g); g.connect(G.ch.sub); o.start(); return { o, h }; });
+      W = null; S.path = 'timer'; G.fb = true;
     };
     if (ctx.audioWorklet && window.AudioWorkletNode) {
       S.path = 'worklet…';
       ctx.audioWorklet.addModule(workletURL()).then(() => {
         W = newNode(ctx, EN.buf ? EN : null);
-        W.connect(G.ch.rec, 0); W.connect(G.ch.sub, 1);
+        W.connect(G.ch.rec);
         W.port.onmessage = (ev) => { if (ev.data && ev.data.type === 'stat') { S.grains = ev.data.grains; S.jumps = ev.data.jumps; } };
         S.path = 'worklet';
       }).catch(fallback);
@@ -396,10 +365,10 @@ registerProcessor('fx911-eng', Fx911Eng);
       if (W) {
         const P = W.parameters;
         P.get('f').setTargetAtTime(v.f, t, 0.03); P.get('on').setTargetAtTime(v.on, t, 0.03); P.get('off').setTargetAtTime(v.off, t, 0.03);
-        P.get('sub').setTargetAtTime(1, t, 0.15); P.get('k').setTargetAtTime(MD.lope, t, 0.1);
-      } else if (G.osc) fbRun(t, v);
+        P.get('k').setTargetAtTime(MD.lope, t, 0.1);
+      } else if (G.fb) fbRun(t, v);
       G.ch.set(t, S.load, S.rpm / RED);
-    } else if (W) W.parameters.get('sub').setTargetAtTime(0, t, 0.1);   // 녹음이 아직이면 배음만 나지 않게
+    }
     G.master.gain.setTargetAtTime(VOLS[S.vol] * MD.vol * duck * rest, t, duck < 1 ? 0.08 : 0.3);
     paint();
   }
@@ -560,7 +529,7 @@ registerProcessor('fx911-eng', Fx911Eng);
     get ready() { return !!EN.buf; },
     stat() { if (W) W.port.postMessage({ type: 'stat' }); return { grains: S.grains, jumps: S.jumps, path: S.path }; },
     // 시험용: 소리 없이 한 번에 그려 본다(차에서와 같은 소리 쪽 조각 잇기 · 음색). keys = [[초, 회전수, 밟는 정도 0~1], …] → Float32Array (스피커로 나가지 않는다)
-    //   opt.mode = 'normal' | 'sport' (없으면 지금 모드), opt.sub = false 면 낮은 배음 없이, opt.rate = 표본 수
+    //   opt.mode = 'normal' | 'sport' (없으면 지금 모드), opt.rate = 표본 수
     async render(keys, opt) {
       opt = typeof opt === 'number' ? { rate: opt } : (opt || {});
       const rate = opt.rate || 48000, md = MD;
@@ -569,12 +538,12 @@ registerProcessor('fx911-eng', Fx911Eng);
         const dur = keys[keys.length - 1][0], c = new OfflineAudioContext(1, Math.ceil(dur * rate), rate);
         await c.audioWorklet.addModule(workletURL());
         const node = newNode(c, EN), ch = chain(c, c.destination), P = node.parameters;
-        node.connect(ch.rec, 0); node.connect(ch.sub, 1);
+        node.connect(ch.rec);
         const at = (t) => { let k = 1; while (k < keys.length - 1 && keys[k][0] < t) k++; const a = keys[k - 1], b = keys[k], u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1); return { rpm: a[1] + u * (b[1] - a[1]), load: a[2] + u * (b[2] - a[2]) }; };
         for (let t = 0; t < dur; t += 0.02) {
           const p = at(t), v = voice(EN, p.rpm, p.load);
           P.get('f').setValueAtTime(v.f, t); P.get('on').setValueAtTime(v.on, t); P.get('off').setValueAtTime(v.off, t);
-          P.get('sub').setValueAtTime(opt.sub === false ? 0 : 1, t); P.get('k').setValueAtTime(MD.lope, t);
+          P.get('k').setValueAtTime(MD.lope, t);
           ch.set(t, p.load, p.rpm / RED, 0.02);
         }
         return (await c.startRendering()).getChannelData(0);
