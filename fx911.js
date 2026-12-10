@@ -414,7 +414,7 @@ registerProcessor('fx911-eng', Fx911Eng);
   function place() {
     if (!btn) return;
     const fw = document.querySelector('.fbcorner .fbwrap');
-    if (fw && fw.parentNode && btn.previousElementSibling !== fw) fw.parentNode.insertBefore(btn, fw.nextSibling);
+    if (fw && fw.parentNode && btn.previousElementSibling !== fw) { btn.style.cssText = ''; fw.parentNode.insertBefore(btn, fw.nextSibling); }
     else if (!fw && !btn.isConnected) { btn.style.cssText = 'position:fixed;left:140px;bottom:24px;z-index:990'; document.body.appendChild(btn); }
   }
   function statText() {
