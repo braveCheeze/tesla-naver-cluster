@@ -78,7 +78,9 @@
   const MODES = {
     normal: { key: 'normal', name: '일반', note: '일찍 변속 · 낮고 둥근 소리', cruise: 1, up0: 1500, upMax: 3600, coast: [950, 0.7], kick: 1800,
       lp: [700, 3000], growl: 0, snarl: 3, body: 6, vol: 1 },
-    sport: { key: 'sport', name: '스포츠', note: '높은 회전수까지 · 크고 굵은 소리', cruise: 1.1, up0: 2000, upMax: 4300, coast: [1300, 0.85], kick: 2400,
+    // 스포츠: 단마다 회전수를 높게 끌고 늦게 올려 변속(운전자 '스포츠면 1단 2단 3단 올라갈때 rpm 높아도 늦게 올라가는거') —
+    //   살살 밟아도 약 3,000 · 중간 3,700 · 꾹 4,500 에서 올린다(일반은 1,600 · 2,200 · 3,600). upPow 가 작을수록 덜 밟아도 높게 끈다
+    sport: { key: 'sport', name: '스포츠', note: '늦게 변속 · 높은 회전수까지 · 크고 굵은 소리', cruise: 1.1, up0: 2700, upMax: 4500, upPow: 1.2, coast: [1300, 0.85], kick: 2400,
       lp: [1000, 4800], growl: 3, snarl: 6, body: 8, vol: 1.2 },
   };
   let MD = MODES[Q.get('mode')] || MODES[ls.get('fx911mode')] || MODES.normal;
@@ -397,7 +399,7 @@ registerProcessor('fx911-eng', Fx911Eng);
       // 같은 속도로 달릴 때의 회전수는 cruiseRpm(속도) 둘레(0.8~1.08배) — 속도가 오르면 소리도 높아진다. 정속에서 높은 단에 머물러 rpm 이 높게 들리지 않게 위쪽을 좁게
       //   살살(밟는 정도 0.3~0.5)은 up0(일반 1,500) 둘레에서 올려 변속 — 낮은 데서 천천히 올라가는 '두두두둥~'. 꾹 밟을수록 upMax 까지 끈다
       const cr = cruiseRpm(S.kmh);
-      const up = thr === 0 ? RED + 1000 : Math.min(MD.upMax, Math.max(cr * 1.08, MD.up0 + Math.pow(clamp((thr - 0.3) / 0.7, 0, 1), 2) * (MD.upMax - MD.up0)));
+      const up = thr === 0 ? RED + 1000 : Math.min(MD.upMax, Math.max(cr * 1.08, MD.up0 + Math.pow(clamp((thr - 0.3) / 0.7, 0, 1), MD.upPow || 2) * (MD.upMax - MD.up0)));
       const down = thr === 0 ? Math.max(MD.coast[0], cr * MD.coast[1]) : cr * 0.8;
       const lower = S.gear > 1 && (S.gear > 2 || S.kmh < 12) ? rpmIn(S.gear - 1, S.kmh) : 1e9;
       if (rpm > up && S.gear < TOP) shift(S.gear + 1, wall, false);
