@@ -8818,6 +8818,186 @@
    ]
   },
   {
+   "slot": "jxs_bgy1_day",
+   "kind": "scene",
+   "file": "jxs_bgy1_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_bgy1_day",
+   "kind": "scene",
+   "file": "jxs_bgy1_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_bgy1_day",
+   "kind": "scene",
+   "file": "jxs_bgy1_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_bgy1_nightd",
+   "kind": "scene",
+   "file": "jxs_bgy1_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_bgy1_nightd",
+   "kind": "scene",
+   "file": "jxs_bgy1_nightd__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_bgy2_day",
+   "kind": "scene",
+   "file": "jxs_bgy2_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_bgy2_day",
+   "kind": "scene",
+   "file": "jxs_bgy2_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.95,
+    0.05
+   ]
+  },
+  {
+   "slot": "jxs_bgy2_day",
+   "kind": "scene",
+   "file": "jxs_bgy2_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_bgy2_nightd",
+   "kind": "scene",
+   "file": "jxs_bgy2_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_bgy2_nightd",
+   "kind": "scene",
+   "file": "jxs_bgy2_nightd__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_bgy3_day",
+   "kind": "scene",
+   "file": "jxs_bgy3_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.96,
+    0.04
+   ]
+  },
+  {
+   "slot": "jxs_bgy3_day",
+   "kind": "scene",
+   "file": "jxs_bgy3_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_bgy3_day",
+   "kind": "scene",
+   "file": "jxs_bgy3_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    0.98,
+    0.04
+   ]
+  },
+  {
+   "slot": "jxs_bgy3_nightd",
+   "kind": "scene",
+   "file": "jxs_bgy3_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_bgy3_nightd",
+   "kind": "scene",
+   "file": "jxs_bgy3_nightd__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
    "slot": "jxs_bpl1_day",
    "kind": "scene",
    "file": "jxs_bpl1_day__flare26t__1.webp",
@@ -11171,6 +11351,66 @@
    ]
   },
   {
+   "slot": "jxs_djn1_day",
+   "kind": "scene",
+   "file": "jxs_djn1_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_djn1_day",
+   "kind": "scene",
+   "file": "jxs_djn1_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_djn1_day",
+   "kind": "scene",
+   "file": "jxs_djn1_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_djn1_nightd",
+   "kind": "scene",
+   "file": "jxs_djn1_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_djn1_nightd",
+   "kind": "scene",
+   "file": "jxs_djn1_nightd__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
    "slot": "jxs_drw1_day",
    "kind": "scene",
    "file": "jxs_drw1_day__flare26t__1.webp",
@@ -12992,6 +13232,66 @@
    "jx": [
     1.0,
     0.0
+   ]
+  },
+  {
+   "slot": "jxs_gju2_day",
+   "kind": "scene",
+   "file": "jxs_gju2_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_gju2_day",
+   "kind": "scene",
+   "file": "jxs_gju2_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_gju2_day",
+   "kind": "scene",
+   "file": "jxs_gju2_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_gju2_nightd",
+   "kind": "scene",
+   "file": "jxs_gju2_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_gju2_nightd",
+   "kind": "scene",
+   "file": "jxs_gju2_nightd__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
    ]
   },
   {
@@ -14866,6 +15166,66 @@
    "jx": [
     1.0,
     0.02
+   ]
+  },
+  {
+   "slot": "jxs_hci1_day",
+   "kind": "scene",
+   "file": "jxs_hci1_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_hci1_day",
+   "kind": "scene",
+   "file": "jxs_hci1_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_hci1_day",
+   "kind": "scene",
+   "file": "jxs_hci1_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_hci1_nightd",
+   "kind": "scene",
+   "file": "jxs_hci1_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_hci1_nightd",
+   "kind": "scene",
+   "file": "jxs_hci1_nightd__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
    ]
   },
   {
@@ -23356,6 +23716,66 @@
    ]
   },
   {
+   "slot": "jxs_smj1_day",
+   "kind": "scene",
+   "file": "jxs_smj1_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_smj1_day",
+   "kind": "scene",
+   "file": "jxs_smj1_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_smj1_day",
+   "kind": "scene",
+   "file": "jxs_smj1_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    0.95,
+    0.09
+   ]
+  },
+  {
+   "slot": "jxs_smj1_nightd",
+   "kind": "scene",
+   "file": "jxs_smj1_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.97,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_smj1_nightd",
+   "kind": "scene",
+   "file": "jxs_smj1_nightd__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
    "slot": "jxs_smk1_day",
    "kind": "scene",
    "file": "jxs_smk1_day__flare26t__1.webp",
@@ -24194,6 +24614,66 @@
    "jx": [
     0.97,
     0.0
+   ]
+  },
+  {
+   "slot": "jxs_ssg1_day",
+   "kind": "scene",
+   "file": "jxs_ssg1_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_ssg1_day",
+   "kind": "scene",
+   "file": "jxs_ssg1_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_ssg1_day",
+   "kind": "scene",
+   "file": "jxs_ssg1_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    0.88,
+    0.03
+   ]
+  },
+  {
+   "slot": "jxs_ssg1_nightd",
+   "kind": "scene",
+   "file": "jxs_ssg1_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_ssg1_nightd",
+   "kind": "scene",
+   "file": "jxs_ssg1_nightd__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
    ]
   },
   {
