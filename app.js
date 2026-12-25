@@ -52,7 +52,7 @@
     share: store.get('share') !== '0',
     passStats: store.get('passStats') !== '0',   // v196: 단속 카메라를 지날 때 알림이 됐는지 익명 통계 (설정에서 끌 수 있음, 기본 켬)
     routeShare: store.get('routeShare') !== '0', // v198: 테스터 주행 경로 (주행마다 무작위 번호, 서버 30일 뒤 삭제, 기본 켬)
-    car: ({ my: 'tesla_grey', red: 'tesla_red', white: 'tesla_white' })[store.get('car')] || store.get('car') || 'cute',             // 내 차 아이콘 (설정에서 고름)
+    car: ({ my: 'tesla_grey', red: 'tesla_red', white: 'tesla_white' })[store.get('car')] || store.get('car') || 'sleek',            // 내 차 아이콘 (설정에서 고름)
     headingUp: store.get('hup') !== '0',
     // 멈추면 북쪽 위로: 진행 방향 위 화면은 지도 그림째 돌려서 가게 글자도 눕는다. 3초 넘게 서 있으면 북쪽 위로 돌려 글자를 바로 세운다
     stopNorth: store.get('stopNorth') !== '0',
@@ -84,7 +84,7 @@
   const authHeaders = (h) => (isOp() ? Object.assign({ Authorization: 'Bearer ' + adminToken() }, h) : h);
 
   // ---------- 운영 모니터링: 접속·오류를 길안내 서버에 짧게 남긴다 (위치는 보내지 않음) ----------
-  const APP_VERSION = '2026.11.16-432'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
+  const APP_VERSION = '2026.11.16-433'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
   // ---------- 아이콘 고르기 (2026-11-14 요청: 아이콘을 목록으로 보고 바꾸고 관리 — 내부 관리 페이지 tools/icons.html) ----------
   // 칸(slot) → img/ai/ 의 그림 파일. 기본은 저장소의 img/ai/picks.js(window.TNC_PICKS), 이 브라우저에서 고른 것은 localStorage
   // 'tnc.iconPick' 이 덮는다('-' 는 앱에 그려 둔 기본 그림). 칸: 안내 아이콘 이름(s, l, inr, tunnel …), 주의 표지 sign_<종류>
@@ -939,7 +939,14 @@
   // AI 로 그린 실사 모델 Y (2026-11-14 요청 '테슬라 그 AI 돌려주라': Atlas GPT Image 2.5 Flare, 테슬라 앱 느낌).
   // 분홍 바탕을 빼고 가장자리 색을 되돌린 투명 PNG (tools/build_cars.py → img/car_*.png, 40×56 비율, 앞쪽이 위)
   const carImg = (id) => '<img class="me-arrow car-img car-' + id + '" src="' + APP_BASE + 'img/car_' + id + '.png?v=' + APP_VERSION + '" alt="" draggable="false">';
+  // v433 (운전자 2026-12-26 '저 기본 차모양도 귀엽긴한데 좀 세련된 디자인으로 변경하자'): 위에서 본 날렵한 전기차 — 유리 지붕 · 전조등 · 붉은 미등 띠.
+  //   흰 테두리라 낮·밤 지도 모두에서 또렷하다. 초록이 기본, 꼬마차는 설정에 그대로
+  let carN = 0;
+  const sleekCar = (c) => { const k = 'sc' + (++carN); return `<svg class="me-arrow car-sleek" viewBox="0 0 40 56"><defs><linearGradient id="cb${k}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${c[2]}"/><stop offset=".2" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset=".8" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient><linearGradient id="cg${k}" x1="0" x2=".25" y1="0" y2="1"><stop offset="0" stop-color="#4a5b70"/><stop offset=".3" stop-color="#141b26"/><stop offset="1" stop-color="#0a0e15"/></linearGradient></defs><path d="M9.6 19.2 6.4 20.7q-.9.5-.6 1.5l3.9-.5zM30.4 19.2l3.2 1.5q.9.5.6 1.5l-3.9-.5z" fill="${c[2]}" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/><path d="M20 2.6c5.2 0 8.9 1.5 10.1 5.6.9 3.2.7 7.6.7 11.8 0 4.5.9 9.5 1.1 15.5.2 5.7.2 11.4-1.6 14.6-1.3 2.3-5.5 3.3-10.3 3.3S11 52.4 9.7 50.1c-1.8-3.2-1.8-8.9-1.6-14.6C8.3 29.5 9.2 24.5 9.2 20c0-4.2-.2-8.6.7-11.8C11.1 4.1 14.8 2.6 20 2.6z" fill="url(#cb${k})" stroke="#fff" stroke-width="1.4"/><path d="M14 5.8c-.6 3.3-.9 6.2-1.3 9M26 5.8c.6 3.3.9 6.2 1.3 9" fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".7" stroke-linecap="round"/><path d="M20 15.4c4.2 0 7.3.9 8.2 2.6.5 1-.4 3.3-.4 5.6 0 6 .7 13 .1 19.4-.2 2.4-3.7 3.3-7.9 3.3s-7.7-.9-7.9-3.3c-.6-6.4.1-13.4.1-19.4 0-2.3-.9-4.6-.4-5.6.9-1.7 4-2.6 8.2-2.6z" fill="url(#cg${k})"/><path d="M13.2 23.7c2-.8 4.3-1.1 6.8-1.1s4.8.3 6.8 1.1M13.3 38.8c2 .7 4.2 1 6.7 1s4.7-.3 6.7-1" fill="none" stroke="${c[0]}" stroke-width="1" stroke-linecap="round"/><path d="m14.2 26 5.8-1.6-4.8 13.4h-1.2z" fill="#fff" opacity=".13"/><path d="M11.3 8.3c.7-1.9 1.9-2.9 3.7-3.5-.5 1.5-1.7 2.9-3.7 3.5zM28.7 8.3c-.7-1.9-1.9-2.9-3.7-3.5.5 1.5 1.7 2.9 3.7 3.5z" fill="#fff"/><path d="M10.9 49.3c2.3 1.5 5.5 2 9.1 2s6.8-.5 9.1-2" fill="none" stroke="#ff3b45" stroke-width="1.5" stroke-linecap="round"/></svg>`; };
   const CAR_ICONS = [
+    { id: 'sleek', name: '초록 세단', svg: () => sleekCar(['#06b95a', '#3fe394', '#027a3b']) },
+    { id: 'sleek_black', name: '블랙 세단', svg: () => sleekCar(['#3b434f', '#77828f', '#1c2128']) },
+    { id: 'sleek_blue', name: '블루 세단', svg: () => sleekCar(['#2478f2', '#6fb0ff', '#0f4bb0']) },
     { id: 'cute', name: '초록 꼬마차', svg: () => '<svg class="me-arrow car-cute" viewBox="0 0 40 56">' +
       '<rect x="2.5" y="12" width="6" height="11" rx="3" fill="#232a35"/>' +
       '<rect x="31.5" y="12" width="6" height="11" rx="3" fill="#232a35"/>' +
@@ -979,7 +986,7 @@
   // 아이콘을 바꾸면 그림만 갈아 끼우고 지금 방향으로 바로 돌려 둔다
   function setCarIcon(id) {
     prefs.car = carIcon(id).id;   // ai:… 도 그대로
-    store.set('car', prefs.car === 'cute' ? null : prefs.car);
+    store.set('car', prefs.car === 'sleek' ? null : prefs.car);
     const old = meEl.querySelector('.me-arrow');
     const tmp = document.createElement('div');
     tmp.innerHTML = carIcon(prefs.car).svg('');
@@ -1180,6 +1187,11 @@
   const ALT_LINE = { color: '#8d97a8', weight: 7, opacity: 0.85 }; // 고르지 않은 추천 경로
   // v195: 길안내 중 다른 경로 — 지금 경로(초록·교통 색) 옆에 연한 파란 선 (네이버 길안내처럼)
   const SIDE_ALT = { color: '#7fb0ff', weight: 7, opacity: 0.8 };
+  const DARK_BASE = '타일맵_다크모드/다크모드_타일맵';   // 네이버 다크 스타일의 바탕 그림 층
+  let earlyStyle = null;   // v433: 지난번에 쓴 GL 스타일을 지도 스크립트와 같이 미리 받는다 {url, p}
+  // v433: 지도가 보인 뒤(늦어도 10초)에 급하지 않은 큰 자료(방지턱·분기 이름·터널 …)를 받는다 — 전에는 같이 받느라 지도가 밀렸다
+  let mapShown = () => {};
+  const mapSeen = new Promise((res) => { mapShown = res; setTimeout(res, 10000); });
   const NaverAdapter = {
     setSideAlt(pts, bubble) {
       const N = naver.maps;
@@ -1204,7 +1216,7 @@
       this.cams = new Map();
       this.route = null;
       this.gl = glWanted();
-      this.darkReady = false; this.dark = false; this._tilt = 0;
+      this.darkReady = false; this.dark = false; this._tilt = 0; this._bg = ''; this.zoomStop();
       this.map = new N.Map(el, {
         center: new N.LatLng(c.lat, c.lng), zoom: 17, minZoom: 7, gl: this.gl,
         zoomControl: false, mapTypeControl: false, scaleControl: false,
@@ -1231,13 +1243,15 @@
       //   마지막으로 그린 뒤 배율이 바뀌었으면 그 배율로 다시 그린다
       N.Event.addListener(this.map, 'idle', () => { const z = this.map.getZoom(); if (this._idleZ !== z) { this._idleZ = z; this.routeZoom(); this.drawArrow(); this.drawLeg(); } });
       this.setTraffic(prefs.traffic);
-      // v230: 밤에 GL 지도를 만들면 다크 스타일이 준비될 때까지 지도 그림을 숨긴다(낮 스타일이 먼저 번쩍이지 않게, 최대 12초)
+      // v230: 밤에 GL 지도를 만들면 다크 스타일이 준비될 때까지 지도 그림을 숨긴다(낮 스타일이 먼저 번쩍이지 않게)
+      // v433 (운전자 '다크모드에서 눈안부시게 바로 적용해달라고 했는데'): 느린 통신에서는 12초 뒤 숨김을 풀며 낮 지도가 6초 넘게 환하게 보였다.
+      //   이제 6초가 지나면 뒤집은(어두운) 그림으로 보여 주고, 다크 스타일이 들어오는 순간 뒤집기를 푼다
       if (this.gl && state.night && !state.tnFilter) {
         this.dark = true;
         $('#map').classList.add('night-wait');
-        clearTimeout(this._nwT); this._nwT = setTimeout(() => $('#map').classList.remove('night-wait'), 12000);
+        clearTimeout(this._nwT); this._nwT = setTimeout(() => { if (this.dark && !this.darkOn()) $('#map').classList.add('gldim'); $('#map').classList.remove('night-wait'); }, 6000);
       }
-      if (this.gl) { this.initDark(this.map); this.watchGl(el, this.map); }
+      if (this.gl) { this.initDark(this.map); this.watchGl(el, this.map); this.watchStyle(this.map); }
     },
     // 차 브라우저에서 WebGL 이 끊기면(context lost) 지도가 하얗게 남는다: 바로 그림(래스터) 지도로 다시 만든다
     watchGl(el, map) {
@@ -1266,15 +1280,17 @@
     async initDark(map) {
       try {
         let n = null, url = null;
-        for (let k = 0; k < 40 && this.map === map; k++) { // 스타일은 지도를 만든 뒤 따로 받아 온다 (최대 10초)
+        for (let k = 0; k < 400 && this.map === map; k++) { // 스타일은 지도를 만든 뒤 따로 받아 온다 (v433: 최대 40초 — 느린 통신에서 10초로는 모자라 밤 지도를 못 쓰곤 했다)
           n = map.mapTypes && map.mapTypes.normal;
           url = performance.getEntriesByType('resource').map((x) => x.name).find((u) => /\/style\/deployed\/.+\.json/.test(u));
           if (n && n.mapTypeStyle && url) break;
-          await new Promise((res) => setTimeout(res, 250));
+          await new Promise((res) => setTimeout(res, 100));
         }
         if (this.map !== map || !n || !n.mapTypeStyle) throw new Error('no normal style');
         if (!url) url = 'https://map.pstatic.net/resource/api/v2/style/deployed/fd753228-778c-4242-8b6b-24ca6329458a/PCWeb_Real_conv.json';
-        const full = await (await fetch(url)).json();
+        const pre = earlyStyle && earlyStyle.url === url ? await earlyStyle.p : null;
+        const full = pre || await (await fetch(url)).json();
+        if (store.get('glStyle') !== url) store.set('glStyle', url);   // v433: 다음에 켤 때는 지도 스크립트와 같이 받는다
         // 일반 지도 스타일과 같은 방식: 다크 지도 종류의 모든 묶음을 넣고, 바탕·글자·POI·지하철만 켠다.
         // 나머지(실시간 교통 dctt 등)는 꺼 둔 채로 넣어야 교통 레이어 같은 것이 켤 수 있다
         const cats = (((full.metadata || {})['map-types'] || {}).dbasic || {}).categories || {};
@@ -1298,13 +1314,57 @@
         report('warn', { msg: 'gl dark style: ' + String(e.message || e).slice(0, 120) });
       }
       if (this.map === map) this.setDark(state.night && !state.tnFilter, true);
-      clearTimeout(this._nwT); $('#map').classList.remove('night-wait');   // v230: 다크 스타일로 바꿨거나(못 받으면 어둡게 누른 그림) 이제 보인다
+      // v433: 다크 스타일을 끼운 뒤 그 바탕 그림이 실제로 온 다음에 보인다 (끼우자마자 보이면 0.5초쯤 낮 그림이 번쩍였다). 늦으면 4초
+      if (this.map !== map) return;
+      clearTimeout(this._nwT);
+      for (let k = 0; k < 80 && this.map === map && this.dark && this.darkReady; k++) {
+        try { if (this.darkOn() && map._mapbox.isSourceLoaded('tilemap_dbasic')) break; } catch (e) { /* 스타일이 바뀌는 중 */ }
+        await new Promise((res) => setTimeout(res, 50));
+      }
+      if (this.map !== map) return;
+      // 느린 통신에서는 바꾸라고 한 뒤 실제로 바뀌기까지 6초 넘게 걸린다 — 그때까지는 뒤집은 그림으로 덮어 둔다 (watchStyle 이 푼다)
+      if (this.dark && !this.darkOn()) $('#map').classList.add('gldim');
+      $('#map').classList.remove('night-wait');
+      mapShown();
+    },
+    // v433: 다크 스타일이 지금 지도에 들어가 있나 (낮 스타일에도 이 층이 꺼진 채 들어 있어서 켜져 있는지까지 본다)
+    darkOn() { try { const mb = this.map._mapbox; return this.map.getMapTypeId() === 'tncdark' && !!mb.getLayer(DARK_BASE) && mb.getLayoutProperty(DARK_BASE, 'visibility') !== 'none'; } catch (e) { return false; } },
+    // v433: 스타일이 바뀔 때마다 — 다크가 들어왔으면 뒤집기를 바로 풀고(뒤집힌 다크는 희다), 바탕 밑에 넓은 칸 그림을 깔아 둔다.
+    //   확대·축소하면 새 칸이 올 때까지 빈칸 대신 흐린 지도가 먼저 보이고 그 위로 또렷한 칸이 덮인다 (운전자 '타일? 마다 가져오는 느낌'). 넓은 칸(배율 13)은 한 화면에 1~2장이라 가볍다
+    watchStyle(map) {
+      let n = 0;
+      const hook = () => {
+        if (this.map !== map) return;
+        const mb = map._mapbox;
+        if (!mb || !mb.on) { if (++n < 200) setTimeout(hook, 50); return; }
+        const upd = () => {
+          if (this.map !== map) return;
+          const d = this.darkOn(), bg = d ? '#232528' : '#f8f9fa';
+          if (d) $('#map').classList.remove('gldim');
+          // 아직 안 온 칸이 비치는 바탕색도 지금 들어 있는 스타일에 맞춘다 (낮 스타일을 뒤집어 보이는 동안은 낮 색이라야 어둡다)
+          if (this._bg !== bg) { this._bg = bg; try { map.setOptions('background', bg); } catch (e) { /* 바탕색만 */ } }
+          this.coarse(mb);
+        };
+        mb.on('styledata', upd); mb.on('sourcedata', (e) => { if (/^tilemap_d?basic$/.test(e.sourceId || '') && e.sourceDataType === 'metadata') this.coarse(mb); });
+        upd();
+      };
+      hook();
+    },
+    coarse(mb) {
+      try {
+        const dark = this.darkOn(), base = dark ? DARK_BASE : (mb.getStyle().layers.find((l) => l.type === 'raster' && l.source === 'tilemap_basic') || {}).id;
+        const id = dark ? 'tnc_coarse_d' : 'tnc_coarse', src = mb.getSource(dark ? 'tilemap_dbasic' : 'tilemap_basic');
+        if (!base || mb.getLayer(id) || !src || !src.tiles || !src.tiles.length) return;
+        if (!mb.getSource(id)) mb.addSource(id, { type: 'raster', tiles: src.tiles.slice(), tileSize: 256, minzoom: 0, maxzoom: 13 });
+        mb.addLayer({ id, type: 'raster', source: id, paint: { 'raster-fade-duration': 0 } }, base);
+        mb.setPaintProperty(base, 'raster-fade-duration', 120);
+      } catch (e) { /* 스타일이 바뀌는 중: 다음 번에 */ }
     },
     setDark(on, force) {
       if (!this.gl || !this.map || (!force && on === this.dark)) return;
       this.dark = on;
       if (this.darkReady) { this.map.setMapTypeId(on ? 'tncdark' : 'normal'); this.reattachTraffic(); }
-      $('#map').classList.toggle('gldim', on && !this.darkReady);
+      $('#map').classList.toggle('gldim', on && !this.darkOn() && !$('#map').classList.contains('night-wait'));   // v433: 밤 스타일이 들어올 때까지 뒤집어 어둡게
     },
     // 지도 종류(낮/밤)를 바꾸면 스타일이 통째로 바뀌어 실시간 교통 선이 빠진다: 다시 붙인다 (스타일이 다 바뀔 때까지 몇 번 확인)
     // 다크 지도 안의 실시간 교통 선은 네이버가 켜 주지 않아(직접 만든 지도 종류) 앱이 켜고 끈다
@@ -1346,11 +1406,37 @@
     },
     center(lat, lng, jump) {
       const p = new naver.maps.LatLng(lat, lng);
-      if (jump) this.map.setCenter(p); else this.map.panTo(p);
+      if (jump || this._zraf) this.map.setCenter(p); else this.map.panTo(p);
     },
-    zoomBy(d) { this.map.setZoom(this.map.getZoom() + d, true); },
-    getZoom() { return this.map.getZoom(); },
-    setZoom(z) { this.map.setZoom(z, true); },
+    // v433 (운전자 2026-12-26 '확대나 축소 … + 와 - 눌러서 할때도 잘 안될 때가 있는데'): 네이버의 부드러운 확대는 지도 가운데를 옮기면 그 자리에서 취소된다.
+    //   따라가는 동안 앱이 1초에 30번 가운데를 맞추므로 달리는 중에는 + − 도 두 손가락도 전혀 안 먹었다(시속 60km 에서 17 → 17).
+    //   그래서 GL 지도는 앱이 매 프레임 배율을 직접 옮긴다 — 가운데(내 차)는 그대로, 도중에 가운데가 옮겨져도 이어진다. 잇달아 누르면 목표 배율에 더한다
+    zoomGo(z, tau) {
+      z = Math.max(7, Math.min(20, z));
+      const mb = this.gl && this.map && this.map._mapbox;
+      if (!mb || !mb.setZoom) { this.map.setZoom(z, true); return; }
+      this._zt = z; this._ztau = tau;
+      if (document.hidden) { this.zoomStop(); mb.setZoom(z); return; }
+      if (this._zraf) return;
+      if (state.following && state.fix) { const p = mePos(); this.map.setCenter(new naver.maps.LatLng(p.lat, p.lng)); }   // 내 위치로 돌아가던 움직임은 끝까지 간 것으로 (배율을 바꾸면 끊긴다)
+      this._zlast = performance.now();
+      const step = (now) => {
+        this._zraf = 0;
+        if (!this.map || this.map._mapbox !== mb) return;
+        const dt = Math.min(0.1, Math.max(0.004, (now - this._zlast) / 1000)), cur = mb.getZoom();
+        this._zlast = now;
+        let n = cur + (this._zt - cur) * (1 - Math.exp(-dt / this._ztau));
+        const end = Math.abs(this._zt - n) < 0.004;
+        if (end) n = this._zt;
+        try { mb.setZoom(n); } catch (e) { return; }
+        if (!end) this._zraf = requestAnimationFrame(step);
+      };
+      this._zraf = requestAnimationFrame(step);
+    },
+    zoomStop() { if (this._zraf) cancelAnimationFrame(this._zraf); this._zraf = 0; },
+    zoomBy(d) { if (this.gl) this.zoomGo(Math.round(this.getZoom()) + d, 0.09); else this.map.setZoom(this.map.getZoom() + d, true); },
+    getZoom() { return this._zraf ? this._zt : this.map.getZoom(); },   // 움직이는 중이면 가려는 배율
+    setZoom(z) { if (this.gl) this.zoomGo(z, 0.16); else this.map.setZoom(z, true); },
     // 주행 화면(돌리고 기울인 캔버스)에서는 지도 라이브러리의 손 조작을 끄고 앱이 직접 옮긴다
     // (라이브러리는 화면 좌표를 돌리지 않고 써서 끄는 방향과 지도가 따로 논다)
     setInteract(on) {
@@ -1380,7 +1466,7 @@
       const c = proj.fromOffsetToCoord(new N.Point(o.x + px - sz.width / 2, o.y + py - sz.height / 2));
       return { lat: c.lat(), lng: c.lng() };
     },
-    stop() { if (this.map.stop) this.map.stop(); }, // 진행 중인 이동·확대 애니메이션을 멈춘다
+    stop() { this.zoomStop(); if (this.map.stop) this.map.stop(); }, // 진행 중인 이동·확대 애니메이션을 멈춘다
     // 캔버스 크기가 바뀐 뒤 지도 크기를 맞춘다 (중심 좌표는 유지)
     resize(w, h) {
       const c = this.map.getCenter();
@@ -1992,6 +2078,7 @@
     fallbackStarted = true;
     try {
       await useMap(LeafletAdapter);
+      mapShown();
       // v182 (2026-11-20): v172 에서 키 칸을 없앴는데 띠가 예전 그대로 '설정에서 네이버 키 입력'이었다. 이제 누르면 다시 불러온다(주행 중이 아닐 때)
       setSource('네이버 지도를 불러오지 못했어요 · 누르면 다시 시도', true);
     } catch (e) {
@@ -2051,6 +2138,9 @@
 
   async function bootMap() {
     // 길안내 서버에서 받는다 (v172: 설정의 키 칸은 없앴다)
+    // v433: 밤이면 다크 스타일을 지도 스크립트와 같이 받기 시작한다
+    const gs = store.get('glStyle');
+    if (gs && /^https:\/\/map\.pstatic\.net\/.+\.json/.test(gs) && prefs.gl && state.night) earlyStyle = { url: gs, p: fetch(gs).then((x) => (x.ok ? x.json() : null)).catch(() => null) };
     const key = await fetchMapKey();
     if (!key) { await fallbackMap(null); return; }
     try {
@@ -2068,6 +2158,7 @@
       }
       if (naverFailed) return;
       await useMap(NaverAdapter);
+      if (!NaverAdapter.gl) mapShown();
       setSource('네이버 지도', false);
     } catch (e) {
       if (!naverFailed) await fallbackMap('네이버 지도를 불러오지 못해 기본 지도로 보여요. 통신을 확인하고 위 띠를 눌러 다시 시도해 주세요.');
@@ -7204,10 +7295,10 @@
       say('2킬로미터 앞, ' + text, 1);
     } else if (fast && dg <= 1100 && dg > 700 && !said.k1) {
       said.k1 = true;
-      say('1킬로미터 앞, ' + text, 1);
+      say('1킬로미터 앞, ' + text + (toll ? '' : passSpeech(g)), 1);
     } else if (dg <= 320 && dg > (fast ? 160 : 90) && !said.m300) {
       said.m300 = true;
-      say(spokenDist(Math.round(dg / 100) * 100 || 100) + ' 앞, ' + text + soonSpeech(g), 1);
+      say(spokenDist(Math.round(dg / 100) * 100 || 100) + ' 앞, ' + text + (passSpeech(g) || soonSpeech(g)), 1);
     } else if (dg <= (fast ? 160 : 90) && !said.now) {
       said.now = true; said.m300 = true;
       if (!toll) say(text + soonSpeech(g), 1, true); // 톨게이트는 바로 앞에서 다시 말하지 않는다
@@ -7217,6 +7308,72 @@
   function soonSpeech(g) {
     const ch = g && g.t !== 121 ? soonChain(g) : [];
     return ch.map((x, k) => (k ? ', 다시 ' : ', 이어서 ') + spokenDist(Math.max(10, Math.round(x.gap / 10) * 10)) + ' 앞 ' + x.act).join('');
+  }
+  // v433 (운전자 2026-12-26 '첫번째 우회전 빠져나가고 두번째 우회전 빠져나가는 길 이렇게 있을때 … 헷갈리는 부분이 있는데 네이버지도를 보고'):
+  //   우리가 나갈 오른쪽 출구 바로 앞(600m 안)에 같은 쪽 출구가 하나 더 있으면 그 이름을 대고 지나가라고 한다. 네이버는 그 앞 출구를 지날 때까지
+  //   '이 출구는 지나간다'는 그림(서초IC 양재역 → 사당역, 신갈 13A → 13B, 대소 8A → 8B, 기장 2-1 → 2)을 보여 준다 — 투어 화면 7곳과 맞춰 봤다.
+  //   확실할 때만: 갈림점 자료에 그 갈래의 방면 이름이 있고, 우리 안내 이름과 안 겹치고, 그 사이에 다른 안내(톨게이트 포함)가 없을 때
+  const PASS_EXIT_M = 600, PASS_EXIT_SHOW = 1000;
+  function passExit(g) {
+    if (!g || g.i == null || !jdData.loaded || !nav.route || !nav.cum || !nav.guides) return null;
+    if (g._pxFor === nav.route) return g._px;
+    let out = null;
+    const last = nav.cum.length - 1, k = nav.guides.indexOf(g), T = nav.cum[Math.min(g.i, last)];
+    if (k >= 0 && kindSide(turnKind(g)) === 'r' && (JUNC_FORK.has(g.t) || JUNC_RAMP.has(g.t)) && !JUNC_ENTRY.has(g.t)) {
+      const sp = juncSplitAt(g), rel = (r, b, h) => ((bearing(r, b.pts[b.pts.length - 1]) - h + 540) % 360) - 180;
+      const right = (r, go) => r.br.every((b, i) => i === go || rel(r, b, r.h) < rel(r, r.br[go], r.h));   // 우리 갈래가 맨 오른쪽
+      if (sp && sp.d <= 150 && right(sp.r, sp.go)) {
+        const prev = k ? nav.cum[Math.min(nav.guides[k - 1].i, last)] : 0;
+        const from = Math.max(0, sp.at - PASS_EXIT_M, k ? prev + 120 : 0), to = sp.at - 60, seen = new Set([sp.r]);
+        const mine = new Set((String(g.s || '').match(/'([^']+)'/) || ['', ''])[1].split(',').map((x) => x.trim()));
+        for (let s = from; s < to + 300; s += 300) {
+          for (const r of jdNear(routePointAt(Math.min(s, to)))) {
+            if (seen.has(r)) continue;
+            seen.add(r);
+            const on = routeSegNear(r, 25);
+            if (!on || on.at < from || on.at > to) continue;
+            const rb = routeBearingAt(Math.max(0, on.at - 30), on.at);
+            if (rb === null || angleDiff(rb, r.h) > 40) continue;
+            let go = -1;
+            for (let lv = 2; lv >= 0 && go < 0; lv--) {
+              if (!r.br.every((b) => b.pts[lv])) continue;
+              const h = r.br.map((b) => { const q = routeSegNear(b.pts[lv], 18); return !!q && q.at > on.at + 20; });
+              if (h.filter(Boolean).length === 1) go = h.indexOf(true);
+            }
+            if (go < 0) continue;
+            const off = r.br.filter((b, i) => i !== go && rel(r, b, r.h) - rel(r, r.br[go], r.h) > 4);
+            const names = off.length ? jdNames(off[0].dest).filter((x) => !/회차/.test(x)).slice(0, 2) : [];
+            if (!names.length || names.some((x) => mine.has(x))) continue;
+            if (!out || on.at > out.at) out = { at: on.at, names, own: sp.at };   // 둘이면 우리 출구에 가까운 쪽
+          }
+        }
+      }
+    }
+    if (out) out.word = JUNC_RAMP.has(g.t) ? '출구' : '오른쪽 길';
+    g._px = out; g._pxFor = nav.route;
+    return out;
+  }
+  function renderPassExit(g, on) {
+    const el = $('#passRow'), x = on && nav.dg != null && nav.dg <= PASS_EXIT_SHOW ? passExit(g) : null;
+    el.hidden = !x;
+    // 앞 출구가 남은 동안은 나갈 출구 그림을 흐리게 하고 '지나고 나서 이 출구'를 얹는다 — 그대로 두면 먼저 나오는 출구에서 빠지게 된다
+    const card = $('#juncCard'), wait = !!x && x.at - nav.along >= -10;
+    card.classList.toggle('px-wait', wait);
+    if (wait) card.dataset.px = '지나고 나서 이 ' + (x.word === '출구' ? '출구' : '길');
+    if (!x) return;
+    const after = !wait, d = x.at - nav.along;
+    el.classList.toggle('now', after);
+    $('#passDist').textContent = after ? '' : fmtDist(Math.max(10, d));
+const nm = x.names.join(' · ');
+    $('#passText').innerHTML = after ? '<b>이번 ' + x.word + (x.word === '출구' ? '</b>예요' : '</b>이에요')
+      : '<b>' + esc(nm.length <= 7 ? nm : x.names[0]) + '</b> ' + (x.word === '출구' ? '출구는' : '쪽은') + ' 지나가세요';
+  }
+  // 음성: 앞 출구를 아직 안 지났을 때만. 테슬라(녹음 조각)는 그 조각이 있을 때만 붙인다 — 없는 말을 붙이면 안내 전체가 경고음이 된다
+  function passSpeech(g) {
+    const x = nav.along != null ? passExit(g) : null;
+    if (!x || nav.along > x.at - 40) return '';
+    const t = '. 먼저 나오는 ' + NM(x.names[0] + ' 방면') + ' ' + x.word + (x.word === '출구' ? '는' : '은') + ' 지나가고, 그다음 ' + x.word + '입니다';
+    return !vcUse() || vcPlan(t) ? t : '';
   }
   // 하이패스(톨게이트) 카드: 경로 위 다음 톨게이트가 2km 안이면 이름·남은 거리·통행료를 보여 준다
   // ---------- 분기점 그림 (2026-11-14 요청: 다른 내비의 IC·분기점 확대 그림처럼) ----------
@@ -12035,6 +12192,7 @@
     renderTurnArrow();
     renderRest();
     renderParkGoal();
+    renderPassExit(g, true);   // v433
     // v118 (2026-11-15 주행 중 요청 '터널을 위로 올려 주고, 직진 그다음 터널이면 그냥 터널까지 몇 km 남았는지'):
     //   지금 안내가 직진(직진·직진 지하차도·직진 고가)인데 터널 안이거나 그 전에 터널이 있으면, 안내 줄을 터널로
     //   ('터널 출구까지 680m' + 지나온 만큼 초록 막대 / '남한터널까지 1.2km'). 작은 터널 줄은 숨긴다. 회전·갈림길은 그대로.
@@ -13494,6 +13652,7 @@
     if (Math.abs(det) < 1e-9) return null;
     return { x: (e * d - b * f) / det + o[0], y: (a * f - e * c) / det + o[1] };
   }
+  const PINCH_GAIN = 1.25;
   const pinchDist = () => { const [p, q] = [...gesture.pointers.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
   function onMapDown(e) {
     if (e.target.closest && e.target.closest(NOT_MAP)) return;
@@ -13518,6 +13677,7 @@
         try { if (mapA.setLibZoom) mapA.setLibZoom(false); if (mapA.setDrag) mapA.setDrag(false); } catch (err) { /* 무시 */ }
       }
       gesture.pinch = pinchDist(); userMapGesture();
+      gesture.pinch0 = gesture.pinch; gesture.zoom0 = mapA ? mapA.getZoom() : 17;
     }
   }
   // 길게 누르기: 그 자리 정보 카드 (손가락이 10px 넘게 움직이거나 두 손가락이면 취소)
@@ -13534,7 +13694,11 @@
     if (gesture.pointers.size >= 2) {
       // 앱이 확대할 때(주행 화면·따라가는 중): 두 손가락 간격이 1.22배 벌어지거나 줄면 내 차를 가운데 둔 채 한 단계씩
       // (v174: 1.35배는 테슬라 화면에서 손가락을 꽤 벌려야 해서 안 되는 것처럼 느껴졌다)
-      if (gesture.own && gesture.pinch && mapA) {
+      // v433: GL 지도는 단계 없이 손가락을 그대로 따라간다 (두 배 벌리면 한 단계 남짓)
+      if (gesture.own && gesture.pinch0 > 8 && glOn() && mapA.zoomGo) {
+        mapA.zoomGo(gesture.zoom0 + PINCH_GAIN * Math.log2(Math.max(8, pinchDist()) / gesture.pinch0), 0.03);
+        userMapGesture();
+      } else if (gesture.own && gesture.pinch && mapA) {
         const d = pinchDist(), r = d / gesture.pinch;
         if (r > 1.22 || r < 0.82) { mapA.zoomBy(r > 1 ? 1 : -1); gesture.pinch = d; userMapGesture(); }
       }
@@ -13563,6 +13727,8 @@
     cancelLongPress();
     if (gesture.two) {
       // 두 손가락을 다 떼면 라이브러리 끌기를 되돌리고, 따라가던 중이었으면 바로 내 위치·진행 방향으로 (5초 기다리지 않는다)
+      // v433: 정수 배율 바로 옆에서 뗐으면 거기 맞춘다 (바탕 그림이 가장 또렷한 배율)
+      if (gesture.own && glOn() && mapA.zoomGo) { const z = mapA.getZoom(), q = Math.round(z); if (z !== q && Math.abs(z - q) < 0.15) mapA.zoomGo(q, 0.09); }
       if (gesture.own && mapA && mapA.setDrag) { try { mapA.setDrag(true); } catch (err) { /* 무시 */ } }
       syncZoomGestures();
       if (gesture.own && gesture.wasFollowing && !nav.preview) { if (!state.following) setFollowing(true); return; }
@@ -15468,19 +15634,14 @@
   setInterval(tickClock, 1000);
   bootMap();
   loadCameras();
-  loadBumps();
-  loadParking();
-  loadRest();
+  mapSeen.then(() => { loadTunnels(); loadJuncDest(); loadBumps(); loadParking(); loadRest(); loadToured(); });   // v433 (급한 카메라·차로·표지는 바로)
   loadSigns();
   loadLanes();
   loadForks();
   loadColorLines();
-  loadJuncDest();      // v249
   loadJx2Fit();        // v263
   loadSchoolTimes();   // v204
   loadHipass();
-  loadTunnels();
-  loadToured();        // v432
   startGps();
   if (store.get('diag') === '1' || params.has('diag')) setDiag(true);
   if (params.has('demo')) startDemo();
@@ -15521,7 +15682,7 @@
       view, layoutView, zoomCtl, autoZoom, motion, alertLog, checkForUpdate, version: APP_VERSION,
       sunElevation, isNightAt, setNightMode, mapNight, openSearch, favs, setFav, idleUpdate, upd, openTray, closeTray, endCompare, selectAlt, pickDest, updateUrl, resumeFrom, renderCam, renderUpdBtn, bumps, bumpState, bumpsNear, evalBumps, arrowSays,
       saveTripNow, restoreTripNow, trafficColor, highwaySpans, turnKind, tollState, hipass, setHipassData, loadHipass, hipassKey, hipassNums, hipassLayout, laneNums, laneStripHtml, tunnels, setTunnelData, loadTunnels, ensureRouteTunnels, tunnelAhead, renderTunnel, juncInfo, juncSvg, renderJunction, ico, icoBase, pickImg, iconPicks: ICON_PICKS, tollParts, arrowSpan, routeStyle: ROUTE_STYLE, routeW, routeWeight, arrowPx, ROUTE_CASING, trafficPal, roundRoute, setCarIcon, carIcons: CAR_ICONS, parking, parkState, setParkingData, loadParking, evalParking, rest, setRestData, loadRest, ensureRouteRest, renderRest, placeBase, findParking, renderTurnArrow,
-      lanesData, laneState, setLaneData, loadLanes, laneGuide, laneArrowSvg, laneOk, laneTipFor, laneCell,
+      lanesData, laneState, setLaneData, loadLanes, laneGuide, passExit, passSpeech, NaverAdapter, laneArrowSvg, laneOk, laneTipFor, laneCell,
       forksData, setForkData, loadForks, ensureRouteForks, forkLane,
       clData, setColorLines, loadColorLines, ensureRouteColorLines, colorLineAhead,
       signs, signState, setSignData, loadSigns, evalSigns, SIGN_TYPES, road, localOnRoute, routeNamesAt, sameStreet, bumpRoad, signRoad,

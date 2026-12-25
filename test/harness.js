@@ -1088,6 +1088,43 @@
       r.textOff === '아직 점검 전인 길이에요' && r.soon === -1 && near(r.later) && r.saved === 4;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
+  // S212 (v433): 나갈 출구 바로 앞의 다른 출구 — 서초IC (양재역 출구 342m 뒤 사당역 출구, 네이버 투어 화면과 같음)
+  async function s212() {
+    const t = T(), r = {}, el = document.getElementById('passRow'), F = 'route-seocho-exit2.json';
+    const pic = () => { const c = document.getElementById('juncCard'); return !c.hidden && c.getClientRects().length > 0; };
+    const row = () => (el.hidden ? '' : el.textContent.replace(/\s+/g, ' ').trim());
+    try {
+      await waitFor(() => t.jdData.loaded, 15000);
+      const fx = await (await realFetch(harnessDir + 'fixtures/' + F, { cache: 'no-store' })).json();
+      const k = fx.guide.findIndex((g) => /^서초IC/.test(g.s));
+      await showJx(F, k, 1300); r.far = row();
+      await showJx(F, k, 560); r.before = row(); r.picBefore = pic(); r.wait = document.getElementById('juncCard').classList.contains('px-wait') && document.getElementById('juncCard').dataset.px;
+      const g = t.nav.next, x = t.passExit(g); r.gap = Math.round(x.own - x.at);
+      r.say = t.passSpeech(g).replace(/\u2063/g, '');
+      await showJx(F, k, 250); r.after = row(); r.picAfter = pic() && !document.getElementById('juncCard').classList.contains('px-wait'); r.sayAfter = t.passSpeech(t.nav.next);
+      r.others = t.nav.guides.filter((q) => q !== t.nav.next && t.passExit(q)).length;   // 다른 안내에는 안 뜬다
+    } finally { t.endNav(); await resetApp(); softReset(); }
+    r.gone = el.hidden || !document.getElementById('navPanel').getClientRects().length;
+    const ok = r.far === '' && /^양재역 출구는 지나가세요 ?\d+m$/.test(r.before) && r.picBefore && r.wait === '지나고 나서 이 출구' && r.gap > 300 && r.gap < 380 &&
+      r.say === '. 먼저 나오는 양재역 방면 출구는 지나가고, 그다음 출구입니다' && r.after === '이번 출구예요' && r.picAfter && r.sayAfter === '' && r.others === 0 && r.gone;
+    return { pass: !!ok, detail: JSON.stringify(r) };
+  }
+  // S213 (v433): 달리는 중(1초에 30번 가운데를 맞추는 중)에도 + − 와 배율 바꾸기가 끝까지 간다. 가운데를 맞추면 지도 자신의 확대는 취소된다(네이버 GL 과 같게)
+  async function s213() {
+    const t = T(), r = {};
+    let z = 17, own = 0;
+    const mb = { getZoom: () => z, setZoom: (v) => { z = v; own++; } };
+    const m = Object.assign(Object.create(t.NaverAdapter), { gl: true, _zraf: 0, map: { _mapbox: mb, getZoom: () => z, setZoom: () => { r.lib = true; } } });
+    m.zoomBy(1); await waitFor(() => z === 18, 2500); r.plus = z;
+    m.zoomBy(-1); m.zoomBy(-1); m.zoomBy(-1); r.goal = document.hidden ? 15 : m.getZoom(); await waitFor(() => z === 15, 3000); r.three = z;
+    m.zoomGo(15.6, 0.03); await waitFor(() => z === 15.6, 2000); r.pinch = z;
+    m.zoomBy(1); await waitFor(() => z === 17, 2500); r.whole = z;   // 어중간한 배율에서 누르면 정수 배율로
+    m.setZoom(99); await waitFor(() => z === 20, 4000); r.max = z;
+    m.zoomBy(-1); m.zoomStop(); const at = z; await sleep(200); r.stopped = z === at;
+    r.smooth = document.hidden || own > 20;
+    const ok = r.plus === 18 && r.goal === 15 && r.three === 15 && r.pinch === 15.6 && r.whole === 17 && r.max === 20 && r.stopped && r.smooth && !r.lib;
+    return { pass: !!ok, detail: JSON.stringify(r) };
+  }
   // S210 (v431): 속도계·시계·날씨는 기본 숨김, 설정에서 하나씩 켜고 끈다
   async function s210() {
     const t = T(), r = {}, app = document.getElementById('app'), keep = { speedo: t.prefs.speedo, clock: t.prefs.clock, weather: t.prefs.weather, last: t.weather.last };
@@ -3092,6 +3129,8 @@
     { id: 'S181', name: "S181 docked bottom bar and the v282 layout (driver photos 2026-11-28: '간격을 좀 띄어주고', '가운데 떠있는걸 독바처럼 좀 내리는게', '잘못된 정보 신고를 제보로 빨간색', '의견을 오른쪽으로', '얘 UI가 너무 공간을 크게 차지', turn arrow '확대를 해도 이정도 느낌으로만'): while guiding at 804x638 the bottom bar spans the full width at the very bottom (40 px, numbers, place, 안내 종료 in one row); the map credit, trip card, GPS and 의견 sit above it; 의견 is 10 px left of the trip card, bottom-aligned, right of the left column; the left column ends at least 24 px above the bar; the chips are 8 px under the top buttons when those show; the report button reads '제보' on red; the card rows are compact (destination <= 34 px, 이어서 <= 32 px); above zoom 17 the turn arrow keeps its zoom-17 screen length; after the end the bar is the small pill again", fn: s181 },
     { id: 'S204', name: "S204 driver recordings 2026-12-21 (v380): going north on 분당수서간도시고속화도로 into 백현지하도로 the surface rear camera #22313 (60, on the side road where Naver's check turned right) is not given — the same route named 분당수서로 (on the surface) still gets it; a route that leaves the 양재대로 60 section before its end camera never opens the section (no card, no '구간단속 시작'), a reroute off the section road closes it at once, and a route that dodges onto a side road and rejoins before the end camera keeps it open", fn: s204 },
     { id: 'S203', name: "S203 cameras the Naver app alerts but route-section names or level flags used to drop (v365, Seoul tour 2026-12-17, emulator badges vs our route list): (a) a surface camera standing BEFORE an underpass entry guide is kept (남부순환로 50, entry 39 m ahead), one after the guide is still dropped; (b) a camera whose road is the route section itself and is an underground road is kept after the entry (서부간선지하도로 80); (c) on a stretch with no section name a bridge-level signal camera on the route line (<= 6 m, same direction) is kept (여의동로 50), 10 m to the side it is dropped; (d) within 80 m after a section that starts at a viaduct entry guide a camera of the previous road is not dropped for its name (한남대로 60, 10.5 m to the side), 130 m after it is, and so is one after a section start with no entry guide; (e) a slow signal camera 25 m before the end of a fast-road section whose next section is the camera's road is kept (사가정로 50 after the 동부간선도로 exit), 300 m before the end or with another road name it is dropped", fn: s203 },
+    { id: 'S213', name: "S213 zoom works while driving (v433, driver 2026-12-26 '확대나 축소 … + 와 - 눌러서 할때도 잘 안될 때가 있는데'): on the vector map the app moves the zoom itself each frame, so centring on the car 30 times a second no longer cancels it; quick presses add up, a pinch may rest between levels, + from there goes to a whole level, limits hold", fn: s213 },
+    { id: 'S212', name: "S212 two exits in a row (v433, driver 2026-12-26 '첫번째 우회전 빠져나가고 두번째 우회전 빠져나가는 길 … 헷갈리는'): 서초IC — '양재역 출구는 지나가세요' with the distance and a dimmed junction picture marked '지나고 나서 이 출구' until that exit is passed, then '이번 출구예요' with the clear picture; the spoken line says the same only before it; other guides on the route stay without it", fn: s212 },
     { id: 'S211', name: "S211 a road not yet checked against Naver gets a short notice (v432, driver 2026-12-26 '검사가 안된 지역을 가는거면 한번 안내창 … 처음 가는 길, 데이터 쌓는중'): silent on a toured road, shown after 400 m on an untoured one and on the untoured opposite direction, once per area on this device, not twice within 20 minutes, not when slow; '데이터 쌓는 중' only while routes are really collected; the shipped file decodes to its cell count", fn: s211 },
     { id: 'S210', name: "S210 speedometer, clock and weather are off by default and switched in settings (v431, driver 2026-12-26 '왼쪽 아래 속도계는 안보이게 해주라 디폴트를 … 옵션들어가서 토글로 on off 가능으로 날씨랑 시계도 마찬가지'): with nothing stored none of the three shows; each settings switch shows and hides its own item and is remembered; the weather takes the clock's place when the clock is off; '내 속도 / 제한' on the camera card is not touched", fn: s210 },
     { id: 'S202', name: "S202 a mobile spot on a Seoul city expressway carries the road's limit (v351, driver 제보 2026-12-14 on 강변북로 eastbound: the 서울경찰청 '청담대교→구리' mobile spot was 30, so the car at 80 km/h was told 30; every fixed camera on that stretch is 80): the two 강변북로 spots and the two 올림픽대로 spots are 80, and no mobile spot snapped to 강변북로·올림픽대로 has a limit under 60", fn: s202 },
@@ -3719,10 +3758,10 @@
       r.aiCar = im.tagName === 'IMG' && /img\/ai\/car_my__flare__1\.webp/.test(im.getAttribute('src')) ? await loads(im.src) : 'no';
       r.aiSaved = localStorage.getItem('tnc.car') === 'ai:car_my__flare__1.webp';
     } finally {
-      if (prev) t.setCarIcon(prev); else t.setCarIcon('cute');
+      if (prev) t.setCarIcon(prev); else t.setCarIcon('sleek');
     }
     const ok = r.repo >= 12 && r.signPick && r.signImg === '192x192' && r.tunnelImg === '192x192' && r.guideDefault &&
-      /^11 signs\/\d+ guide\/6 cars$/.test(r.catalog) && r.noMap && r.aiCar === '200x280' && r.aiSaved;
+      /^11 signs\/\d+ guide\/9 cars$/.test(r.catalog) && r.noMap && r.aiCar === '200x280' && r.aiSaved;
     return { pass: !!ok, detail: Object.keys(r).map((k) => k + '=' + r[k]).join(', ') };
   }
 
@@ -4712,12 +4751,13 @@
       r.aiImg = im.tagName === 'IMG' && /car-tesla_grey/.test(im.getAttribute('class')) && /rotate\(/.test(im.style.transform);
       await waitFor(() => im.complete, 3000);
       r.aiLoaded = im.complete && im.naturalWidth === 200 && im.naturalHeight === 280;
-      t.setCarIcon('cute');
-      r.back = /car-cute/.test(arrow().getAttribute('class')) && localStorage.getItem('tnc.car') === null;
+      t.setCarIcon('cute'); r.cute = /car-cute/.test(arrow().getAttribute('class')) && localStorage.getItem('tnc.car') === 'cute';
+      t.setCarIcon('sleek');   // v433 기본: 날렵한 초록 세단
+      r.back = r.cute && /car-sleek/.test(arrow().getAttribute('class')) && localStorage.getItem('tnc.car') === null;
     } finally {
-      if (prev) t.setCarIcon(prev); else t.setCarIcon('cute');
+      if (prev) t.setCarIcon(prev); else t.setCarIcon('sleek');
     }
-    const ok = r.swapped && r.saved && r.rotated && r.back && r.options === 'cute,tesla_grey,tesla_red,tesla_white,arrow,arrow3d' &&
+    const ok = r.swapped && r.saved && r.rotated && r.back && r.options === 'sleek,sleek_black,sleek_blue,cute,tesla_grey,tesla_red,tesla_white,arrow,arrow3d' &&
       r.aiImg && r.aiLoaded;
     return { pass: !!ok, detail: Object.keys(r).map((k) => k + '=' + r[k]).join(', ') };
   }
