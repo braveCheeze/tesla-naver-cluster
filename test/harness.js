@@ -1050,6 +1050,44 @@
         '; old layout switch removed, always Tesla ' + (okOff ? '✓' : '✗'),
     };
   }
+  // S211 (v432): 처음 가는 길 안내
+  async function s211() {
+    const t = T(), N = t.toured, r = {}, K = 'tnc.newRoad', KN = 'tnc.routeNote';
+    const keep = { map: N.map, loaded: N.loaded, seen: N.seen, shownAt: N.shownAt, share: t.prefs.routeShare, ls: localStorage.getItem(K), note: localStorage.getItem(KN) };
+    const el = document.getElementById('newRoad'), sub = document.getElementById('newRoadSub');
+    const A = { lat: 36.42, lng: 128.62 };
+    // from 에서 북쪽(또는 h)으로 m 미터, 뜬 곳까지의 거리(없으면 -1)
+    const run = (from, h, m, kmh) => { let at = -1; const st = (kmh || 60) / 3.6; for (let s = 0; s <= m; s += st) { feed(dest(from, h, s), st, h); if (at < 0 && !el.hidden) at = Math.round(s); } return at; };
+    const fresh = () => { N.run = 0; N.last = null; t.hideNewRoad(); clock += 60000; };
+    try {
+      softReset();
+      const j = await (await fetch('../data/toured.json')).json();
+      t.setToured(j); r.file = N.map.size === j.n && j.n > 10000;
+      N.inTest = true; N.seen = []; N.shownAt = -1e15; t.prefs.routeShare = true; localStorage.setItem(KN, '1');
+      N.map = new Map(); N.loaded = true;
+      for (let s = -100; s < 1300; s += 15) { const p = dest(A, 0, s); N.map.set(t.touredCell(p.lat, p.lng), 1); }   // 북쪽으로만 맞춰 본 길
+      r.toured = run(A, 0, 1000);
+      fresh(); r.opposite = run(dest(A, 0, 1200), 180, 1000); r.text = sub.textContent;
+      const b = el.getBoundingClientRect(), app = document.getElementById('app').getBoundingClientRect();
+      r.place = b.right <= app.right - 20 && b.left > app.left + app.width / 2 && b.top < app.top + 60;
+      fresh(); clock += 3600000; r.again = run(dest(A, 0, 1200), 180, 1000);
+      const B = { lat: 36.62, lng: 128.82 }, C = { lat: 36.72, lng: 128.92 }, D = { lat: 36.82, lng: 129.02 };
+      fresh(); r.slow = run(B, 90, 900, 20);
+      fresh(); t.prefs.routeShare = false; r.off = run(B, 90, 900); r.textOff = sub.textContent;
+      fresh(); r.soon = run(C, 90, 900);
+      fresh(); clock += 21 * 60000; r.later = run(D, 90, 900);
+      r.saved = (localStorage.getItem(K) || '').split(',').length;
+    } finally {
+      t.hideNewRoad();
+      N.inTest = false; N.map = keep.map; N.loaded = keep.loaded; N.seen = keep.seen; N.shownAt = keep.shownAt; N.run = 0; N.last = null; t.prefs.routeShare = keep.share;
+      [[K, keep.ls], [KN, keep.note]].forEach(([k, v]) => { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); });
+      softReset();
+    }
+    const near = (x) => x >= 380 && x <= 480;
+    const ok = r.file && r.toured === -1 && near(r.opposite) && r.text === '점검 전 · 데이터 쌓는 중' && r.place && r.again === -1 && r.slow === -1 && near(r.off) &&
+      r.textOff === '아직 점검 전인 길이에요' && r.soon === -1 && near(r.later) && r.saved === 4;
+    return { pass: !!ok, detail: JSON.stringify(r) };
+  }
   // S210 (v431): 속도계·시계·날씨는 기본 숨김, 설정에서 하나씩 켜고 끈다
   async function s210() {
     const t = T(), r = {}, app = document.getElementById('app'), keep = { speedo: t.prefs.speedo, clock: t.prefs.clock, weather: t.prefs.weather, last: t.weather.last };
@@ -3054,6 +3092,7 @@
     { id: 'S181', name: "S181 docked bottom bar and the v282 layout (driver photos 2026-11-28: '간격을 좀 띄어주고', '가운데 떠있는걸 독바처럼 좀 내리는게', '잘못된 정보 신고를 제보로 빨간색', '의견을 오른쪽으로', '얘 UI가 너무 공간을 크게 차지', turn arrow '확대를 해도 이정도 느낌으로만'): while guiding at 804x638 the bottom bar spans the full width at the very bottom (40 px, numbers, place, 안내 종료 in one row); the map credit, trip card, GPS and 의견 sit above it; 의견 is 10 px left of the trip card, bottom-aligned, right of the left column; the left column ends at least 24 px above the bar; the chips are 8 px under the top buttons when those show; the report button reads '제보' on red; the card rows are compact (destination <= 34 px, 이어서 <= 32 px); above zoom 17 the turn arrow keeps its zoom-17 screen length; after the end the bar is the small pill again", fn: s181 },
     { id: 'S204', name: "S204 driver recordings 2026-12-21 (v380): going north on 분당수서간도시고속화도로 into 백현지하도로 the surface rear camera #22313 (60, on the side road where Naver's check turned right) is not given — the same route named 분당수서로 (on the surface) still gets it; a route that leaves the 양재대로 60 section before its end camera never opens the section (no card, no '구간단속 시작'), a reroute off the section road closes it at once, and a route that dodges onto a side road and rejoins before the end camera keeps it open", fn: s204 },
     { id: 'S203', name: "S203 cameras the Naver app alerts but route-section names or level flags used to drop (v365, Seoul tour 2026-12-17, emulator badges vs our route list): (a) a surface camera standing BEFORE an underpass entry guide is kept (남부순환로 50, entry 39 m ahead), one after the guide is still dropped; (b) a camera whose road is the route section itself and is an underground road is kept after the entry (서부간선지하도로 80); (c) on a stretch with no section name a bridge-level signal camera on the route line (<= 6 m, same direction) is kept (여의동로 50), 10 m to the side it is dropped; (d) within 80 m after a section that starts at a viaduct entry guide a camera of the previous road is not dropped for its name (한남대로 60, 10.5 m to the side), 130 m after it is, and so is one after a section start with no entry guide; (e) a slow signal camera 25 m before the end of a fast-road section whose next section is the camera's road is kept (사가정로 50 after the 동부간선도로 exit), 300 m before the end or with another road name it is dropped", fn: s203 },
+    { id: 'S211', name: "S211 a road not yet checked against Naver gets a short notice (v432, driver 2026-12-26 '검사가 안된 지역을 가는거면 한번 안내창 … 처음 가는 길, 데이터 쌓는중'): silent on a toured road, shown after 400 m on an untoured one and on the untoured opposite direction, once per area on this device, not twice within 20 minutes, not when slow; '데이터 쌓는 중' only while routes are really collected; the shipped file decodes to its cell count", fn: s211 },
     { id: 'S210', name: "S210 speedometer, clock and weather are off by default and switched in settings (v431, driver 2026-12-26 '왼쪽 아래 속도계는 안보이게 해주라 디폴트를 … 옵션들어가서 토글로 on off 가능으로 날씨랑 시계도 마찬가지'): with nothing stored none of the three shows; each settings switch shows and hides its own item and is remembered; the weather takes the clock's place when the clock is off; '내 속도 / 제한' on the camera card is not touched", fn: s210 },
     { id: 'S202', name: "S202 a mobile spot on a Seoul city expressway carries the road's limit (v351, driver 제보 2026-12-14 on 강변북로 eastbound: the 서울경찰청 '청담대교→구리' mobile spot was 30, so the car at 80 km/h was told 30; every fixed camera on that stretch is 80): the two 강변북로 spots and the two 올림픽대로 spots are 80, and no mobile spot snapped to 강변북로·올림픽대로 has a limit under 60", fn: s202 },
     { id: 'S201', name: "S201 a rest area the route cannot get into is not shown (v349, driver '내가 가는 방향에서는 휴게소를 갈 수 없는 상황도 있는데 그게 헷갈리네, 자꾸 나오니까'; 중부 → 하남분기점 → 서울외곽 판교 방향 joins after the 서하남행복드림쉼터 entry): with a block point (a road joining after the entry, data/rest.json blocks) on the route before the rest area it is left out; the same rest area on a route that does not pass the block point (or passes it the other way) stays; a block point on a road leaving before the entry (an IC exit, passed up to 1.5 km after the rest area) also drops it; with a known entry, the route must pass that entry the same way (a rest area on the left like one-building 함안휴게소 stays, an entry 80 m off the route drops it); with no entry known the old left-side rule stays; the real data carries blocks for 서하남행복드림쉼터", fn: s201 },
