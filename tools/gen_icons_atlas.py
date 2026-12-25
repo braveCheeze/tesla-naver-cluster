@@ -2320,6 +2320,19 @@ for _k in [k for k in JX2 if k.endswith('_night')]:
     JX2[_k] = (JX2[_k][0], _NIGHT_HEAD + JX2[_k][1], JX2[_k][2])
 
 
+# v434 (운전자 2026-12-26 '하지말라는거보다 더 좋은 방법 없나 … 그림으로 설명해도 좋을텐데'): 첫 출구를 지나 두 번째 출구로 나가는 그림 하나를 어디서나 쓴다.
+#   밑그림 tools/jx_pass_base.py (네이버 서초IC · 신갈 · 안산분기점의 '첫 출구 앞' 그림과 같은 구도), 이름은 앱이 얹는다
+_PASS2 = ('An expressway seen from high above with TWO exits one after the other on the right. In the foreground FOUR lanes: two grey through lanes '
+          'on the left with white straight arrows running straight to the horizon, then ONE green lane, then at the far right ONE grey exit lane. The grey '
+          'exit lane is the FIRST exit: it curves away to the right in the foreground, behind a small white-hatched gore, and leaves at the right edge. '
+          'The green lane is the route: it runs STRAIGHT past that first exit, keeps going, and only further ahead, behind a second small white-hatched gore, '
+          'curves to the right and leaves at the right edge ABOVE and behind the first exit, with a wide green grass area between the two exits. The green '
+          'lane never touches the first exit lane. The arrow on the green lane is a white straight arrow; the arrow on the first exit lane is a white RIGHT-TURN '
+          'arrow (↱) exactly as drawn: a short shaft pointing up the lane and a head pointing to the right. Two separate blank sign boards of the same size, each on its own pole. ')
+JUNC_PASS2 = {'junc_pass2_day': (('ref/junc_pass2.png',), JXT_EDIT % ('', _GREEN_B) + _PASS2, JX_DAY),   # --icons junc_pass2_day (낮을 고른 뒤 junc_pass2_night)
+              'junc_pass2_night': (('ai/junc_pass2_day__sunburst26t__3.png',), _NIGHTD, JX_NIGHT)}
+
+
 def _gpt25(model):
     return (model, 0.005, lambda p, imgs, wide=False: {'prompt': p, 'images': imgs, 'size': '1536x1024' if wide else '1024x1024',
                                                        'quality': 'medium', 'background': 'opaque', 'output_format': 'png', 'n': 1})
@@ -2528,6 +2541,8 @@ def main():
         JOBS.update(JX2)   # 2판 (v256, 정사각형 → 앱이 4:3)
     if 'jxs' in a.icons.split(',') or any(i.startswith('jxs_') for i in a.icons.split(',')):
         JOBS.update(JXS)   # v298 곳마다 그림
+    if 'junc_pass2' in a.icons:
+        JOBS.update(JUNC_PASS2)   # v434 두 번째 출구
     if 'junc3' in a.icons.split(','):
         JOBS.update(JUNC3)   # 분기점 그림 14장: 길게 이어진 화살표·은은한 파란 빛
     models = [m for m in (a.models or 'flare,sunburst,flare26,sunburst26').split(',') if m in MODELS]

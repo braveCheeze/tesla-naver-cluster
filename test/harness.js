@@ -1098,15 +1098,19 @@
       const fx = await (await realFetch(harnessDir + 'fixtures/' + F, { cache: 'no-store' })).json();
       const k = fx.guide.findIndex((g) => /^서초IC/.test(g.s));
       await showJx(F, k, 1300); r.far = row();
-      await showJx(F, k, 560); r.before = row(); r.picBefore = pic(); r.wait = document.getElementById('juncCard').classList.contains('px-wait') && document.getElementById('juncCard').dataset.px;
+      await showJx(F, k, 560); r.before = row(); r.picBefore = pic() && document.getElementById('passPic').getClientRects().length > 0 && !document.getElementById('juncSvg').getClientRects().length;
+      r.boards = ['ppMine', 'ppFirst', 'ppLane2', 'ppLane1'].map((id) => document.getElementById(id).innerText.replace(/\s+/g, '/')).join(' | ');
+      const pp = document.getElementById('passPic').getBoundingClientRect();
+      r.fits = ['ppMine', 'ppFirst'].every((id) => [...document.getElementById(id).children].every((e) => e.getBoundingClientRect().width <= pp.width * 0.27));
+      const im = document.querySelector('#passPic .d'); await waitFor(() => im.complete, 4000); r.img = im.naturalWidth + 'x' + im.naturalHeight;
       const g = t.nav.next, x = t.passExit(g); r.gap = Math.round(x.own - x.at);
       r.say = t.passSpeech(g).replace(/\u2063/g, '');
-      await showJx(F, k, 250); r.after = row(); r.picAfter = pic() && !document.getElementById('juncCard').classList.contains('px-wait'); r.sayAfter = t.passSpeech(t.nav.next);
+      await showJx(F, k, 250); r.after = row(); r.picAfter = pic() && !document.getElementById('passPic').getClientRects().length && document.getElementById('juncSvg').getClientRects().length > 0; r.sayAfter = t.passSpeech(t.nav.next);
       r.others = t.nav.guides.filter((q) => q !== t.nav.next && t.passExit(q)).length;   // 다른 안내에는 안 뜬다
     } finally { t.endNav(); await resetApp(); softReset(); }
     r.gone = el.hidden || !document.getElementById('navPanel').getClientRects().length;
-    const ok = r.far === '' && /^양재역 출구는 지나가세요 ?\d+m$/.test(r.before) && r.picBefore && r.wait === '지나고 나서 이 출구' && r.gap > 300 && r.gap < 380 &&
-      r.say === '. 먼저 나오는 양재역 방면 출구는 지나가고, 그다음 출구입니다' && r.after === '이번 출구예요' && r.picAfter && r.sayAfter === '' && r.others === 0 && r.gone;
+    const ok = r.far === '' && r.before === '2두 번째 출구로 나가세요' && r.picBefore && r.boards === '사당역/예술의전당 | 양재역 | 사당역 | 양재역' && r.fits && r.img === '720x540' && r.gap > 300 && r.gap < 380 &&
+      r.say === '. 양재역 방면 출구 다음, 두 번째 출구입니다' && r.after === '이번 출구 · 맨 오른쪽 차로' && r.picAfter && r.sayAfter === '' && r.others === 0 && r.gone;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
   // S213 (v433): 달리는 중(1초에 30번 가운데를 맞추는 중)에도 + − 와 배율 바꾸기가 끝까지 간다. 가운데를 맞추면 지도 자신의 확대는 취소된다(네이버 GL 과 같게)
@@ -3130,7 +3134,7 @@
     { id: 'S204', name: "S204 driver recordings 2026-12-21 (v380): going north on 분당수서간도시고속화도로 into 백현지하도로 the surface rear camera #22313 (60, on the side road where Naver's check turned right) is not given — the same route named 분당수서로 (on the surface) still gets it; a route that leaves the 양재대로 60 section before its end camera never opens the section (no card, no '구간단속 시작'), a reroute off the section road closes it at once, and a route that dodges onto a side road and rejoins before the end camera keeps it open", fn: s204 },
     { id: 'S203', name: "S203 cameras the Naver app alerts but route-section names or level flags used to drop (v365, Seoul tour 2026-12-17, emulator badges vs our route list): (a) a surface camera standing BEFORE an underpass entry guide is kept (남부순환로 50, entry 39 m ahead), one after the guide is still dropped; (b) a camera whose road is the route section itself and is an underground road is kept after the entry (서부간선지하도로 80); (c) on a stretch with no section name a bridge-level signal camera on the route line (<= 6 m, same direction) is kept (여의동로 50), 10 m to the side it is dropped; (d) within 80 m after a section that starts at a viaduct entry guide a camera of the previous road is not dropped for its name (한남대로 60, 10.5 m to the side), 130 m after it is, and so is one after a section start with no entry guide; (e) a slow signal camera 25 m before the end of a fast-road section whose next section is the camera's road is kept (사가정로 50 after the 동부간선도로 exit), 300 m before the end or with another road name it is dropped", fn: s203 },
     { id: 'S213', name: "S213 zoom works while driving (v433, driver 2026-12-26 '확대나 축소 … + 와 - 눌러서 할때도 잘 안될 때가 있는데'): on the vector map the app moves the zoom itself each frame, so centring on the car 30 times a second no longer cancels it; quick presses add up, a pinch may rest between levels, + from there goes to a whole level, limits hold", fn: s213 },
-    { id: 'S212', name: "S212 two exits in a row (v433, driver 2026-12-26 '첫번째 우회전 빠져나가고 두번째 우회전 빠져나가는 길 … 헷갈리는'): 서초IC — '양재역 출구는 지나가세요' with the distance and a dimmed junction picture marked '지나고 나서 이 출구' until that exit is passed, then '이번 출구예요' with the clear picture; the spoken line says the same only before it; other guides on the route stay without it", fn: s212 },
+    { id: 'S212', name: "S212 two exits in a row (v434, driver 2026-12-26 '첫번째 우회전 빠져나가고 두번째 우회전 … 헷갈리는', '하지말라는거보다 더 좋은 방법 없나 … 그림으로 설명'): 서초IC — '두 번째 출구로 나가세요' with one picture showing both exits (green past the first, names on boards and lanes) until the first is passed, then '이번 출구 · 맨 오른쪽 차로' with the real exit picture; the spoken line matches; other guides stay without it", fn: s212 },
     { id: 'S211', name: "S211 a road not yet checked against Naver gets a short notice (v432, driver 2026-12-26 '검사가 안된 지역을 가는거면 한번 안내창 … 처음 가는 길, 데이터 쌓는중'): silent on a toured road, shown after 400 m on an untoured one and on the untoured opposite direction, once per area on this device, not twice within 20 minutes, not when slow; '데이터 쌓는 중' only while routes are really collected; the shipped file decodes to its cell count", fn: s211 },
     { id: 'S210', name: "S210 speedometer, clock and weather are off by default and switched in settings (v431, driver 2026-12-26 '왼쪽 아래 속도계는 안보이게 해주라 디폴트를 … 옵션들어가서 토글로 on off 가능으로 날씨랑 시계도 마찬가지'): with nothing stored none of the three shows; each settings switch shows and hides its own item and is remembered; the weather takes the clock's place when the clock is off; '내 속도 / 제한' on the camera card is not touched", fn: s210 },
     { id: 'S202', name: "S202 a mobile spot on a Seoul city expressway carries the road's limit (v351, driver 제보 2026-12-14 on 강변북로 eastbound: the 서울경찰청 '청담대교→구리' mobile spot was 30, so the car at 80 km/h was told 30; every fixed camera on that stretch is 80): the two 강변북로 spots and the two 올림픽대로 spots are 80, and no mobile spot snapped to 강변북로·올림픽대로 has a limit under 60", fn: s202 },
@@ -10799,7 +10803,7 @@
       await waitFor(() => t.jdData.loaded && t.forksData.loaded && t.clData.loaded, 10000, 100);
       r.sh = await at('route-seohanam-ic-n.json', /서하남IC에서 '강동, 서하남'/, 330);
       r.pi = await at('route-pangyo-ic-s.json', /판교IC에서 '분당, 판교'/, 330);
-      r.sn = await at('route-paldang-hanamic-s.json', /성남IC에서 '성남, 광주'/, 330);
+      r.sn = await at('route-paldang-hanamic-s.json', /성남IC에서 '성남, 광주'/, 200);   // v434: 앞 출구(2A 판교, 228m 앞)를 지난 뒤 — 그 전에는 '두 번째 출구' 그림
       r.gh = await at('route-giheung-ic-s.json', /기흥IC에서 '기흥'/, 330);
     } finally {
       t.setNightMode('auto'); await resetApp(); softReset();
@@ -10988,7 +10992,7 @@
     const unJxs = stashJxs();   // v298: 판교분기점은 곳마다 그림(jxs_1020 · S192)이 먼저 — 여기서는 2판 모양(x43)을 본다
     try {
       await waitFor(() => t.jdData.loaded && t.forksData.loaded && t.clData.loaded, 10000, 100);
-      r.a = await at('route-paldang-hanamic-s.json', /성남IC에서 '성남, 광주'/, 330);
+      r.a = await at('route-paldang-hanamic-s.json', /성남IC에서 '성남, 광주'/, 200);   // v434: 앞 출구(2A 판교, 228m 앞)를 지난 뒤 — 그 전에는 '두 번째 출구' 그림
       r.b = await at('route-seoultg-n.json', /판교분기점에서 '일산, 구리'/, 330);
       // v285 (운전자 '내가 가고자 하는 방향만 색상을 칠해줘'): 같은 자리에서 일산 쪽으로 가는 경로 — 녹색 일산 차로 하나만, 구리 둘은 회색.
       //   서울TG 경로를 판교분기점 둘째 갈림(67번 점) 앞까지 그대로, 그 뒤 녹색 유도선 끝(일산)을 지나 북북서로 (합성 경로)

@@ -84,7 +84,7 @@
   const authHeaders = (h) => (isOp() ? Object.assign({ Authorization: 'Bearer ' + adminToken() }, h) : h);
 
   // ---------- 운영 모니터링: 접속·오류를 길안내 서버에 짧게 남긴다 (위치는 보내지 않음) ----------
-  const APP_VERSION = '2026.11.16-433'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
+  const APP_VERSION = '2026.11.16-434'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
   // ---------- 아이콘 고르기 (2026-11-14 요청: 아이콘을 목록으로 보고 바꾸고 관리 — 내부 관리 페이지 tools/icons.html) ----------
   // 칸(slot) → img/ai/ 의 그림 파일. 기본은 저장소의 img/ai/picks.js(window.TNC_PICKS), 이 브라우저에서 고른 것은 localStorage
   // 'tnc.iconPick' 이 덮는다('-' 는 앱에 그려 둔 기본 그림). 칸: 안내 아이콘 이름(s, l, inr, tunnel …), 주의 표지 sign_<종류>
@@ -7314,6 +7314,8 @@
   //   '이 출구는 지나간다'는 그림(서초IC 양재역 → 사당역, 신갈 13A → 13B, 대소 8A → 8B, 기장 2-1 → 2)을 보여 준다 — 투어 화면 7곳과 맞춰 봤다.
   //   확실할 때만: 갈림점 자료에 그 갈래의 방면 이름이 있고, 우리 안내 이름과 안 겹치고, 그 사이에 다른 안내(톨게이트 포함)가 없을 때
   const PASS_EXIT_M = 600, PASS_EXIT_SHOW = 1000;
+  // 앞 출구의 이름이 실제 표지판과 다른 곳 (네이버 투어 화면의 판 글자) — 그림의 판 이름이 길에서 보는 판과 같게
+  const PASS_SIGN = [{ at: [36.941015, 127.468401], n: ['대전'] }, { at: [37.345262, 126.856716], n: ['목포'] }];   // 대소분기점 8A · 안산분기점 6A
   function passExit(g) {
     if (!g || g.i == null || !jdData.loaded || !nav.route || !nav.cum || !nav.guides) return null;
     if (g._pxFor === nav.route) return g._px;
@@ -7324,7 +7326,7 @@
       const right = (r, go) => r.br.every((b, i) => i === go || rel(r, b, r.h) < rel(r, r.br[go], r.h));   // 우리 갈래가 맨 오른쪽
       if (sp && sp.d <= 150 && right(sp.r, sp.go)) {
         const prev = k ? nav.cum[Math.min(nav.guides[k - 1].i, last)] : 0;
-        const from = Math.max(0, sp.at - PASS_EXIT_M, k ? prev + 120 : 0), to = sp.at - 60, seen = new Set([sp.r]);
+        const from = Math.max(0, sp.at - PASS_EXIT_SHOW - 100, k ? prev + 120 : 0), to = sp.at - 60, seen = new Set([sp.r]), all = [];
         const mine = new Set((String(g.s || '').match(/'([^']+)'/) || ['', ''])[1].split(',').map((x) => x.trim()));
         for (let s = from; s < to + 300; s += 300) {
           for (const r of jdNear(routePointAt(Math.min(s, to)))) {
@@ -7343,36 +7345,59 @@
             if (go < 0) continue;
             const off = r.br.filter((b, i) => i !== go && rel(r, b, r.h) - rel(r, r.br[go], r.h) > 4);
             const names = off.length ? jdNames(off[0].dest).filter((x) => !/회차/.test(x)).slice(0, 2) : [];
-            if (!names.length || names.some((x) => mine.has(x))) continue;
-            if (!out || on.at > out.at) out = { at: on.at, names, own: sp.at };   // 둘이면 우리 출구에 가까운 쪽
+            if (off.length) all.push({ at: on.at, ok: !!names.length });   // 먼저 나오는 오른쪽 길 모두 (몇 번째 출구인지 세는 데)
+            if (!names.length || names.some((x) => mine.has(x)) || sp.at - on.at > PASS_EXIT_M) continue;
+            if (!out || on.at > out.at) out = { at: on.at, names, own: sp.at, list: all };   // 둘이면 우리 출구에 가까운 쪽
           }
         }
       }
     }
-    if (out) out.word = JUNC_RAMP.has(g.t) ? '출구' : '오른쪽 길';
+    if (out) {
+      const q = routePointAt(out.at), sg = PASS_SIGN.find((r) => haversine(q, { lat: r.at[0], lng: r.at[1] }) < 120);
+      if (sg) out.names = sg.n;
+      out.word = JUNC_RAMP.has(g.t) ? '출구' : '오른쪽 길';
+      out.mine = (String(g.s || '').match(/'([^']+)'/) || ['', ''])[1].split(',').map((x) => x.trim()).filter(Boolean).slice(0, 2);
+      out.all = (out.list || []).sort((p, q) => p.at - q.at).filter((x, i, l) => !i || x.at - l[i - 1].at > 60);   // 같은 갈림이 자료에 두 번 있으면 하나로
+    }
     g._px = out; g._pxFor = nav.route;
     return out;
   }
+  // 지금 자리에서 우리 출구가 몇 번째인가 (먼저 나오는 오른쪽 길 가운데 이름을 모르는 것이 있으면 세지 않는다)
+  const PASS_ORD = ['', '', '두 번째', '세 번째', '네 번째'];
+  function passOrd(x) {
+    const left = x.all.filter((q) => q.at > nav.along - 10);
+    return left.every((q) => q.ok) ? PASS_ORD[left.length + 1] || '' : '';
+  }
+  // v434 (운전자 2026-12-26 '맨 오른쪽 차로 이용 … 그림으로 설명해도 좋을텐데 … 하지말라는거보다 더 좋은 방법 없나'): '지나가세요' 대신 할 일을 말한다 —
+  //   앞 출구가 남은 동안은 '두 번째 출구'와 출구 둘이 함께 보이는 그림(초록 = 갈 길, 네이버 서초IC·신갈·안산 그림과 같은 구도), 지나면 '이번 출구 · 맨 오른쪽 차로'.
+  //   앞 출구가 남았을 때 맨 오른쪽 차로는 앞 출구로 빠지는 차로일 수 있어 그때는 차로를 말하지 않는다
   function renderPassExit(g, on) {
     const el = $('#passRow'), x = on && nav.dg != null && nav.dg <= PASS_EXIT_SHOW ? passExit(g) : null;
     el.hidden = !x;
-    // 앞 출구가 남은 동안은 나갈 출구 그림을 흐리게 하고 '지나고 나서 이 출구'를 얹는다 — 그대로 두면 먼저 나오는 출구에서 빠지게 된다
-    const card = $('#juncCard'), wait = !!x && x.at - nav.along >= -10;
-    card.classList.toggle('px-wait', wait);
-    if (wait) card.dataset.px = '지나고 나서 이 ' + (x.word === '출구' ? '출구' : '길');
+    const card = $('#juncCard'), wait = !!x && x.at - nav.along >= -10, ord = wait ? passOrd(x) : '';
+    const pic = wait && x.all.filter((q) => q.at > nav.along - 10).length === 1;
+    card.classList.toggle('px-wait', pic);
     if (!x) return;
-    const after = !wait, d = x.at - nav.along;
-    el.classList.toggle('now', after);
-    $('#passDist').textContent = after ? '' : fmtDist(Math.max(10, d));
-const nm = x.names.join(' · ');
-    $('#passText').innerHTML = after ? '<b>이번 ' + x.word + (x.word === '출구' ? '</b>예요' : '</b>이에요')
-      : '<b>' + esc(nm.length <= 7 ? nm : x.names[0]) + '</b> ' + (x.word === '출구' ? '출구는' : '쪽은') + ' 지나가세요';
+    el.classList.toggle('now', !wait);
+    const key = [wait, ord, pic, x.at, g.i, g.s].join();
+    if (el._k === key) return;
+    el._k = key;
+    $('#passNum').textContent = ord ? String(PASS_ORD.indexOf(ord)) : '';
+    el.classList.toggle('num', !!ord);
+    $('#passText').innerHTML = !wait ? '<b>이번 ' + x.word + '</b> · 맨 오른쪽 차로'
+      : ord ? '<b>' + ord + ' ' + x.word + '</b>로 나가세요' : '<b>' + esc(x.names[0]) + '</b> 다음 ' + x.word + '로 나가세요';
+    if (!pic) return;
+    const two = (l) => (l.join('').length <= 10 ? l : l.slice(0, 1)), fs = (l) => Math.min(l.length > 1 ? 5.3 : 6.4, 25 / Math.max(...l.map((t) => t.length))).toFixed(2) + 'cqw';
+    const mine = two(x.mine.length ? x.mine : [x.word]), first = two(x.names);
+    [['#ppMine', mine], ['#ppFirst', first]].forEach(([q, l]) => { const b = $(q); b.innerHTML = l.map((t) => '<span>' + esc(t) + '</span>').join(''); b.style.fontSize = fs(l); });
+    [['#ppLane2', mine[0]], ['#ppLane1', first[0]]].forEach(([q, t]) => { const b = $(q); b.textContent = t; b.style.fontSize = Math.min(5.4, 19 / t.length).toFixed(2) + 'cqw'; });
+    const pp = $('#passPic');
+    if (!pp.dataset.on) { pp.dataset.on = '1'; pp.querySelectorAll('img').forEach((im) => { im.src = APP_BASE + im.dataset.src + '?v=' + APP_VERSION; }); }
   }
-  // 음성: 앞 출구를 아직 안 지났을 때만. 테슬라(녹음 조각)는 그 조각이 있을 때만 붙인다 — 없는 말을 붙이면 안내 전체가 경고음이 된다
   function passSpeech(g) {
     const x = nav.along != null ? passExit(g) : null;
     if (!x || nav.along > x.at - 40) return '';
-    const t = '. 먼저 나오는 ' + NM(x.names[0] + ' 방면') + ' ' + x.word + (x.word === '출구' ? '는' : '은') + ' 지나가고, 그다음 ' + x.word + '입니다';
+    const o = passOrd(x), t = '. ' + NM(x.names[0] + ' 방면 ' + x.word) + ' 다음, ' + (o ? o + ' ' : '') + x.word + '입니다';
     return !vcUse() || vcPlan(t) ? t : '';
   }
   // 하이패스(톨게이트) 카드: 경로 위 다음 톨게이트가 2km 안이면 이름·남은 거리·통행료를 보여 준다
@@ -10189,7 +10214,8 @@ const nm = x.names.join(' · ');
     // v298 (부모 세션 · keys 네이버 신갈분기점 2435 '↑ 58m 원주' · 257 '85m 원주'): 그림을 띄운 분기점을 지나 250m 안에서 연결로가 다시 갈리면(다음 안내)
     //   네이버처럼 앞 그림을 그대로 둔다 (카드·차로 칸만 바뀐다). 그다음 안내부터는 예전대로
     if (g && juncState.g && juncState.g !== g && !el.hidden && jxHoldPrev(juncState.g, g)) { el._d = nav.dg; return; }
-    let j = g && nav.dg != null && nav.dg <= JUNC_SHOW ? juncInfo(g) : null;
+    const px = g && nav.dg != null && nav.dg > JUNC_SHOW && nav.dg <= PASS_EXIT_SHOW ? passExit(g) : null;   // v434: 앞 출구가 있으면 그 출구 350m 앞부터 그림을 띄운다
+    let j = g && nav.dg != null && (nav.dg <= JUNC_SHOW || (px && px.at - nav.along <= 350)) ? juncInfo(g) : null;
     // AI 그림(낮·밤)이 없는 종류는 그림 칸을 띄우지 않는다 (v245: 모든 종류 — 예전엔 고가·지하차도·옆길만)
     if (j && !juncWanted(g, j)) j = null;   // v253: 네이버가 그림을 안 띄우는 곳
     const jxs = jxShape2(j, g) || jxShape(j, g);   // v256: 2판 그림이 있으면 2판

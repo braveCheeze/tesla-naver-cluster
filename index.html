@@ -1452,19 +1452,27 @@
   /* ================= 터널 (2026-11-14 요청: 터널 몇 m 남았는지) =================
      네이버 길찾기에는 터널 안내가 없어 OpenStreetMap 터널 도로로 찾는다. 3km 앞부터 '남한터널 진입 · 길이 1.2km',
      터널 안에서는 '출구까지 799m'와 지나온 만큼 밑에 초록 막대. 그다음 칸과 같은 모양(아이콘 + 굵은 거리) */
-  .passrow { display: flex; align-items: center; gap: 9px; padding: 8px 14px; background: #fff3e0; color: #8a4b00; font-size: 17px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
-  #juncCard.px-wait { position: relative; }
-  #juncCard.px-wait > * { opacity: .38; }
-  #juncCard.px-wait::after { content: attr(data-px); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 7px 13px; border-radius: 16px; background: rgba(20, 24, 30, .88); color: #ffc674; font-size: 16px; font-weight: 800; white-space: nowrap; z-index: 5; }
+  .passrow { display: flex; align-items: center; gap: 9px; padding: 8px 14px; background: #e3f8ec; color: #047a3a; font-size: 17px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  /* v434 두 번째 출구 그림: 앞 출구가 남은 동안 나갈 출구 그림 대신. 판·차로 이름은 앱이 얹는다 (자리는 4:3 그림의 %) */
+  #passPic { display: none; position: relative; aspect-ratio: 4 / 3; container-type: inline-size; }
+  #juncCard.px-wait > * { display: none; }
+  #juncCard.px-wait > #passPic { display: block; }
+  #passPic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #passPic .n, body:has(#map.night) #passPic .d { display: none; }
+  body:has(#map.night) #passPic .n { display: block; }
+  .pp-b { position: absolute; top: 6.6%; width: 28%; height: 17.2%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; white-space: nowrap; }
+  #ppMine { left: 34.4%; }
+  #ppFirst { left: 70%; background: rgba(78, 84, 92, .93); color: #cfd4da; outline: 1px solid #aeb4bb; }
+  .pp-n { position: absolute; top: 2.4%; width: 8cqw; height: 8cqw; border-radius: 50%; display: grid; place-items: center; font-size: 5.6cqw; font-weight: 800; color: #fff; background: #5a626c; border: .6cqw solid #fff; box-sizing: border-box; font-style: normal; }
+  .pp-l { position: absolute; top: 93.6%; transform: translate(-50%, -50%); color: #fff; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; text-shadow: 0 0 .8cqw rgba(0, 0, 0, .55); }
+  #ppLane1 { opacity: .85; }
   .passrow svg { width: 24px; height: 24px; flex: none; }
-  .passrow .pr-n, .passrow.now .pr-x, .passrow.now path:first-of-type { display: none; }
-  .passrow.now .pr-n { display: inline; }
+  .passrow .pr-c { flex: none; width: 24px; height: 24px; border-radius: 50%; display: none; place-items: center; background: #03a94d; color: #fff; font-size: 16px; font-weight: 800; font-style: normal; }
+  .passrow.num .pr-c { display: grid; }
+  .passrow.num svg { display: none; }
   .passrow #passText { flex: 1; min-width: 0; }
   .passrow b { font-weight: 800; }
-  .passrow #passDist { flex: none; font-size: 19px; }
-  .passrow.now { background: #e3f8ec; color: #047a3a; }
-  body:has(#map.night) .passrow { background: #3a2c17; color: #ffc674; }
-  body:has(#map.night) .passrow.now { background: #12351f; color: #5fe39a; }
+  body:has(#map.night) .passrow { background: #12351f; color: #5fe39a; }
   .tunnelrow {
     position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 14px;
     border-top: 1px solid rgba(255,255,255,.08); font-variant-numeric: tabular-nums;
@@ -2475,7 +2483,7 @@
                갈 차로는 줄기와 이번 방향 가지가 파랗게. 직진이면 오른쪽에 남은 거리 -->
           <div id="laneRow" class="lanerow" hidden></div>
           <!-- 분기점 그림: 고속도로 진출입·갈림길 600m 앞부터 (v248, 예전 800m) (가야 할 쪽 파랗게, 위에 방면, 밑에 안내 지점·남은 거리) -->
-          <div id="juncCard" class="junccard" hidden><div id="juncSvg" class="jc-svg"></div><div id="juncLabel" class="jc-label"></div><div id="juncLabel2" class="jc-label jc-other"></div><div id="juncLabel3" class="jc-label jc-other" hidden></div><div class="jc-head"><b id="juncPlace"></b></div></div>
+          <div id="juncCard" class="junccard" hidden><div id="passPic" aria-hidden="true"><img class="d" data-src="img/pass2_day.webp" alt="" draggable="false"><img class="n" data-src="img/pass2_night.webp" alt="" draggable="false"><div id="ppMine" class="pp-b"></div><div id="ppFirst" class="pp-b"></div><i class="pp-n" style="left:31%;background:#03a94d">2</i><i class="pp-n" style="left:66.6%">1</i><span id="ppLane2" class="pp-l" style="left:57%"></span><span id="ppLane1" class="pp-l" style="left:81%"></span></div><div id="juncSvg" class="jc-svg"></div><div id="juncLabel" class="jc-label"></div><div id="juncLabel2" class="jc-label jc-other"></div><div id="juncLabel3" class="jc-label jc-other" hidden></div><div class="jc-head"><b id="juncPlace"></b></div></div>
           <div id="camCard" class="camcard" hidden>
             <div class="cam-sign"><i class="cam-ico" aria-hidden="true"></i><span id="camLimit">60</span></div>
             <div class="cam-info">
@@ -2587,7 +2595,7 @@
         <span id="turnBadge" class="turnbadge" hidden>비보호</span>
       </div>
       <!-- v433 (운전자 '첫번째 우회전 … 두번째 우회전 … 헷갈리는'): 나갈 출구 바로 앞의 다른 출구 -->
-      <div id="passRow" class="passrow" hidden aria-label="앞 출구는 지나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 22V3M8 2.5 4.5 7M8 2.5 11.5 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path class="pr-x" d="M9 18c4 0 5-3 9-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" opacity=".4"/><path class="pr-x" d="m16 5 5 5m0-5-5 5" stroke="#e5484d" stroke-width="2.6" stroke-linecap="round"/><path class="pr-n" d="M6 22V13c0-5 4-6 12-6M14 3l4.5 4L14 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="passText"></span><b id="passDist"></b></div>
+      <div id="passRow" class="passrow" hidden aria-label="이어지는 출구 안내"><i id="passNum" class="pr-c"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V13c0-5 4-6 12-6M14 3l4.5 4L14 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="passText"></span></div>
       <div id="nextTurn" class="nextturn" hidden aria-label="그다음 안내"><span id="nextLead" class="nextlead" hidden>이어서</span><span id="nextIcon" class="nexticon"></span><span id="nextDist"></span><span id="nextAfter" class="nextafter"></span><span id="nextChain" class="nextchain" hidden></span></div>
       <!-- v162 (2026-11-19 운전자 '녹색 분홍색 안내선'): 고속도로 분기점·나들목 바닥 색깔 유도선. 갈라지기 1km 앞부터 '분홍색 유도선 따라가기' -->
       <div id="colorRow" class="colorrow" hidden aria-label="노면 색깔 유도선"><span class="cl-sw" aria-hidden="true"><i></i></span><b id="colorDist"></b><span id="colorText" class="cl-text"></span></div>
@@ -2854,8 +2862,8 @@
 </div>
 
 <!-- 버전을 붙여 새 index.html 이 예전 app.js(브라우저 캐시)와 섞여 로딩되지 않게 한다. 배포 때마다 올린다. -->
-<script src="icons.js?v=2026.11.16-433"></script>
-<script src="img/ai/picks.js?v=2026.11.16-433"></script>
-<script src="app.js?v=2026.11.16-433"></script>
+<script src="icons.js?v=2026.11.16-434"></script>
+<script src="img/ai/picks.js?v=2026.11.16-434"></script>
+<script src="app.js?v=2026.11.16-434"></script>
 </body>
 </html>
