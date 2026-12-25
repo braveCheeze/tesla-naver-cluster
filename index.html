@@ -878,6 +878,7 @@
   #app.tesla .date { font-size: 16px; font-weight: 800; }
   #app.tesla .timebox { top: 22px; right: 38px; }
   #app.tesla .weather { top: 96px; right: 38px; font-size: 15px; font-weight: 700; }
+  #app.tesla:not(.show-clock) .weather { top: 22px; }   /* v431: 시계를 숨기면 날씨가 맨 위로 */
   #app.tesla .weather b { font-size: 19px; color: var(--ov-fg); }
   /* 날씨: 기온 바로 뒤에 아이콘. 테슬라 모드에서는 "구름 조금" 같은 글자 대신 아이콘만 크게 */
   .wxi .wxicon { margin: 0 2px 0 6px; }
@@ -1191,19 +1192,27 @@
   /* ================= 화면이 넓을 때 왼쪽 속도계 (2026-11-14 요청) =================
      테슬라 브라우저를 크게 펼치면(실측 1307×747) 차 화면의 속도계가 가려진다. 그때만 왼쪽(나침반 위)에 속도계를 띄운다.
      보통 크기(804×638)에서는 차 속도계가 보이므로 그대로 숨김 */
-  @media (min-width: 1000px) {
-    #app.tesla .speedbox {
-      display: block; position: absolute; left: 28px; bottom: 172px; z-index: 990; margin: 0; pointer-events: none;
-      color: var(--ov-fg); text-shadow: var(--ov-halo);
-    }
-    #app.tesla .speedbox .speedrow { gap: 14px; align-items: center; }
-    #app.tesla #speed { font-size: 88px; font-weight: 800; line-height: .9; }
-    #app.tesla #speed.over { color: var(--ov-bad); }
-    #app.tesla #speed.stale { color: var(--ov-sub); opacity: .7; }
-    #app.tesla .speedbox .limit { width: 60px; height: 60px; border-width: 6px; font-size: 24px; text-shadow: none; box-shadow: 0 3px 10px rgba(0, 0, 0, .3); }
-    /* 단위는 숫자 바로 오른쪽 아래쪽에 ('54 km/h', 2026-11-14 요청: 숫자 밑이 아니라 옆에) */
-    #app.tesla .speedbox .unit { align-self: flex-end; margin: 0 0 6px -8px; font-size: 22px; font-weight: 800; color: var(--ov-fg); }
+  /* v431 (운전자 2026-12-26 '왼쪽 아래 속도계는 안보이게 … 디폴트를, 옵션 들어가서 토글로 on off 가능으로'): 기본은 숨김.
+     설정 '속도계'를 켜면(#app.show-speed) 화면 폭과 상관없이 보인다. 1000px 보다 좁으면 숫자를 작게 */
+  #app.tesla.show-speed .speedbox {
+    display: block; position: absolute; left: 28px; bottom: 172px; z-index: 990; margin: 0; pointer-events: none;
+    color: var(--ov-fg); text-shadow: var(--ov-halo);
   }
+  #app.tesla.show-speed .speedbox .speedrow { gap: 14px; align-items: center; }
+  #app.tesla.show-speed #speed { font-size: 88px; font-weight: 800; line-height: .9; }
+  #app.tesla.show-speed #speed.over { color: var(--ov-bad); }
+  #app.tesla.show-speed #speed.stale { color: var(--ov-sub); opacity: .7; }
+  #app.tesla.show-speed .speedbox .limit { width: 60px; height: 60px; border-width: 6px; font-size: 24px; text-shadow: none; box-shadow: 0 3px 10px rgba(0, 0, 0, .3); }
+  /* 단위는 숫자 바로 오른쪽 아래쪽에 ('54 km/h', 2026-11-14 요청: 숫자 밑이 아니라 옆에) */
+  #app.tesla.show-speed .speedbox .unit { align-self: flex-end; margin: 0 0 6px -8px; font-size: 22px; font-weight: 800; color: var(--ov-fg); }
+  @media (max-width: 999px) {
+    #app.tesla.show-speed #speed { font-size: 60px; }
+    #app.tesla.show-speed .speedbox { left: 16px; }
+    #app.tesla.show-speed .speedbox .unit { font-size: 17px; margin-bottom: 3px; }
+    #app.tesla.show-speed .speedbox .limit { width: 48px; height: 48px; border-width: 5px; font-size: 19px; }
+  }
+  /* v431 시계·날짜도 기본은 숨김 (설정 '시계·날짜'). 시계가 없으면 날씨가 그 자리(맨 위)로 */
+  #app.tesla:not(.show-clock) #clock, #app.tesla:not(.show-clock) #dateText { display: none; }
   /* ================= 주행 기록 글자만 검정 (2026-11-14 요청) =================
      주행 거리·주행 시간·평균 속도·최고 속도만 검정 글자에 얇은 흰 테두리. 밤(어두운 지도)에는 검정이 안 보이므로 흰 글자 그대로 */
   /* v206: 주행 기록은 유리 카드 안 (아래 v206 묶음) — 글자 테두리 대신 카드 색 */
@@ -2043,10 +2052,8 @@
   /* 높이는 조금만 늘린다(152 → 약 162px): 넓은 화면(1307×747) 길안내 중 '잘못된 정보 신고' 버튼 밑과 속도 숫자 사이가 10px 넘게 남도록 */
   #app.tesla .trip { padding: 10px 18px 10px 14px; gap: 7px 36px; grid-template-columns: repeat(2, minmax(84px, max-content)); }
   #app.tesla .trip > .heading { padding-bottom: 6px; border-bottom: 1px solid var(--nv-line); }
-  @media (min-width: 1000px) {
-    #app.tesla .speedbox { bottom: calc(24px + var(--trip-h, 162px) + 18px); transition: opacity .25s ease; }
-    #app.tesla.speed-covered .speedbox, #app.tesla.trip-covered .speedbox { opacity: 0; }
-  }
+  #app.tesla.show-speed .speedbox { transition: opacity .25s ease; }
+  #app.tesla.show-speed.speed-covered .speedbox, #app.tesla.show-speed.trip-covered .speedbox { opacity: 0; }
 
   /* ================= v263 운전자 피드백 (2026-11-26 밤 주행 v262, 부모 세션 정리) =================
      - 안내 카드: 남은 거리·시간·도착·안내 종료는 아래 가운데 띠로 (왼쪽 칸이 짧아져 분기점 그림·단속 카드와 겹치지 않게)
@@ -2207,9 +2214,6 @@
   #app.tesla.fb-open .fbcorner { z-index: 1120; }
   #app.tesla.fb-covered .fbcorner { opacity: 0; }
   #app.tesla.fb-covered .fbcorner .fbbtn { pointer-events: none; }
-  @media (min-width: 1000px) {
-    #app.tesla .speedbox { bottom: calc(24px + 50px + 18px); }
-  }
 
   /* ===================== v282 (운전자 2026-11-28 사진들) =====================
      '저 가운데 떠있는걸 독바처럼 좀 내리는게' — 길안내 중 아래 띠는 네이버처럼 화면 맨 밑에 붙은 한 줄(높이 --dock-h).
@@ -2289,8 +2293,8 @@
   #app.tesla .fbpanel:not([hidden]) { left: calc(100% + 10px); right: auto; bottom: 0; width: calc(4 * 66px + 3 * 6px + 16px); }
   #app.tesla .fbcorner .fbp-row { flex-wrap: wrap; }
   @keyframes fbpIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-  /* 넓은 화면의 큰 속도는 두 버튼 위로 */
-  @media (min-width: 1000px) { #app.tesla .speedbox { bottom: calc(var(--trip-b) + 50px + 16px); } }
+  /* 큰 속도(설정 '속도계')는 두 버튼 위로 */
+  #app.tesla.show-speed .speedbox { bottom: calc(var(--trip-b) + 50px + 16px); }
 
   /* v288 목적지 300m 안에서 블록을 도는 경로를 받았을 때: 아래 가운데 '목적지 근처예요 · 안내 종료' (누르면 도착으로 끝낸다) */
   .nearend {
@@ -2703,7 +2707,13 @@
       <label class="tgl"><span>분기점 표시</span><input type="checkbox" id="optJunction"><i aria-hidden="true"></i></label>
       <label class="tgl"><span>차로 안내(회전·직진)</span><input type="checkbox" id="optLanes"><i aria-hidden="true"></i></label>
       <label class="tgl"><span>고속도로 휴게소</span><input type="checkbox" id="optRest"><i aria-hidden="true"></i></label>
-      <label class="tgl"><span>날씨 표시</span><input type="checkbox" id="optWeather"><i aria-hidden="true"></i></label>
+    </section>
+
+    <section class="set-group" aria-label="화면 표시">
+      <h3>화면 표시</h3>
+      <label class="tgl"><span>속도계</span><input type="checkbox" id="optSpeedo"><i aria-hidden="true"></i></label>
+      <label class="tgl"><span>시계·날짜</span><input type="checkbox" id="optClock"><i aria-hidden="true"></i></label>
+      <label class="tgl"><span>날씨</span><input type="checkbox" id="optWeather"><i aria-hidden="true"></i></label>
     </section>
 
     <section class="set-group" aria-label="지도">
@@ -2804,8 +2814,8 @@
 </div>
 
 <!-- 버전을 붙여 새 index.html 이 예전 app.js(브라우저 캐시)와 섞여 로딩되지 않게 한다. 배포 때마다 올린다. -->
-<script src="icons.js?v=2026.11.16-430"></script>
-<script src="img/ai/picks.js?v=2026.11.16-430"></script>
-<script src="app.js?v=2026.11.16-430"></script>
+<script src="icons.js?v=2026.11.16-431"></script>
+<script src="img/ai/picks.js?v=2026.11.16-431"></script>
+<script src="app.js?v=2026.11.16-431"></script>
 </body>
 </html>

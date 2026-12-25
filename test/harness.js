@@ -1009,9 +1009,16 @@
     };
   }
 
+  // v431: 속도계·시계는 기본이 숨김 — 켠 모습을 보는 시험은 켜고 보고 되돌린다
+  function showAll(on) {
+    const t = T(), was = { speedo: t.prefs.speedo, clock: t.prefs.clock };
+    t.prefs.speedo = on; t.prefs.clock = on; t.applyShow();
+    return () => { Object.assign(t.prefs, was); t.applyShow(); };
+  }
   // S16: 테슬라 모드 — 계기판 칸이 사라지고 지도가 꽉 차며, 속도는 숨기고 시계·날짜는 지도 위 글자로
   async function s16() {
     const t = T(), box = TESLA_ONLY, prev = t.prefs.tesla;
+    const showBack = showAll(true);
     const set = (on) => { box.checked = on; box.dispatchEvent(new Event('change')); };
     const snap = () => {
       const cl = document.querySelector('.timebox'), map = document.getElementById('map'); // 테슬라 모드에서는 시계 등이 지도 위에 따로 뜬다
@@ -1031,9 +1038,10 @@
       off = { gone: !document.getElementById('optTesla') };   // 예전 계기판 화면과 전환 스위치는 없앴다 (2026-11-14)
     } finally {
       set(prev);
+      showBack();
     }
-    // 속도는 차 화면에 나오므로 테슬라 모드에서는 숨김. 단, 화면이 넓으면(1000px 이상: 브라우저를 크게 펼쳐 차 속도계가 가려짐) 왼쪽에 보인다
-    const wantSpeed = innerWidth >= 1000;
+    // v431: 설정 '속도계'를 켜면 화면 폭과 상관없이 보인다 (기본은 숨김 — S210)
+    const wantSpeed = true;
     const okOn = on.pos === 'absolute' && on.mapW >= on.appW - 2 && on.speedShown === wantSpeed && /월 \d+일/.test(on.date) && on.clockShown;
     const okOff = off.gone && document.getElementById('app').classList.contains('tesla');
     return {
@@ -1041,6 +1049,42 @@
       detail: 'on: map ' + on.mapW + '/' + on.appW + ' px, cluster ' + on.pos + ', speed ' + (on.speedShown ? 'shown' : 'hidden') + ' (want ' + (wantSpeed ? 'shown, wide' : 'hidden') + '), date "' + on.date + '"' + (okOn ? '✓' : '✗') +
         '; old layout switch removed, always Tesla ' + (okOff ? '✓' : '✗'),
     };
+  }
+  // S210 (v431): 속도계·시계·날씨는 기본 숨김, 설정에서 하나씩 켜고 끈다
+  async function s210() {
+    const t = T(), r = {}, app = document.getElementById('app'), keep = { speedo: t.prefs.speedo, clock: t.prefs.clock, weather: t.prefs.weather, last: t.weather.last };
+    const K = (k) => 'tnc.' + k, stored = {};
+    const seen = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none'; };
+    const all = () => [seen('#speed'), seen('#clock'), seen('#dateText'), seen('#weather')].map((x) => (x ? 1 : 0)).join('');
+    const flip = (id, on) => { const e = document.getElementById(id); e.checked = on; e.dispatchEvent(new Event('change')); };
+    const ids = { speedo: 'optSpeedo', clock: 'optClock', weather: 'optWeather' };
+    ['speedo', 'clock', 'weather'].forEach((k) => { stored[k] = localStorage.getItem(K(k)); });
+    try {
+      // 저장된 값이 없을 때 시작 값 (앱이 켜질 때 읽는 식 그대로)
+      const src = await (await fetch('../app.js')).text();
+      r.defOff = ['speedo', 'clock', 'weather'].every((k) => src.includes(k + ": store.get('" + k + "') === '1'"));
+      t.weather.last = { temp: 3, code: 1, pp: 10 };
+      Object.values(ids).forEach((id) => flip(id, false)); t.renderWeather();
+      r.off = all();
+      flip(ids.speedo, true); r.speedo = all(); r.savedS = localStorage.getItem(K('speedo'));
+      flip(ids.speedo, false); r.clearS = localStorage.getItem(K('speedo'));
+      flip(ids.clock, true); r.clock = all(); r.savedC = localStorage.getItem(K('clock'));
+      flip(ids.weather, true); t.renderWeather(); r.both = all(); r.savedW = localStorage.getItem(K('weather'));
+      const cb = document.getElementById('dateText').getBoundingClientRect(), w1 = document.getElementById('weather').getBoundingClientRect();
+      r.under = w1.top >= cb.bottom - 2;
+      flip(ids.clock, false); r.weather = all();
+      const w2 = document.getElementById('weather').getBoundingClientRect();
+      r.up = w2.top < w1.top - 40 && w2.top - app.getBoundingClientRect().top < 40;
+      flip(ids.weather, false); r.end = all();
+    } finally {
+      t.weather.last = keep.last;
+      Object.assign(t.prefs, { speedo: keep.speedo, clock: keep.clock, weather: keep.weather });
+      Object.keys(stored).forEach((k) => { if (stored[k] == null) localStorage.removeItem(K(k)); else localStorage.setItem(K(k), stored[k]); });
+      t.applyShow(); t.renderWeather();
+    }
+    const ok = r.defOff && r.off === '0000' && r.speedo === '1000' && r.savedS === '1' && r.clearS === null && r.clock === '0110' && r.savedC === '1' &&
+      r.both === '0111' && r.savedW === '1' && r.under && r.weather === '0001' && r.up && r.end === '0000';
+    return { pass: !!ok, detail: JSON.stringify(r) };
   }
   const C_A = () => CAM_ISO_A;
 
@@ -1345,6 +1389,7 @@
   //      경로 막대 오른쪽 끝(얇게, 가장자리에서 조금 띄워서), 단속 경고는 길안내 패널 바로 밑, 버튼은 70% 크기(40px)
   async function s24() {
     const t = T(), box = TESLA_ONLY, prev = t.prefs.tesla;
+    const showBack = showAll(true);
     const set = (on) => { box.checked = on; box.dispatchEvent(new Event('change')); };
     let r = {};
     try {
@@ -1387,9 +1432,8 @@
         // 길안내 패널 맨 위에 목적지 줄(아이콘 + 이름 + 밑줄), 그 밑에 회전 안내
         destRow: (() => { const d = document.querySelector('.navdest').getBoundingClientRect(), tn = document.querySelector('.turn').getBoundingClientRect();
           return text('#navDestName') === R.dest.name && d.top >= np.top - 1 && d.bottom <= tn.top + 1 && !!document.querySelector('.navdest .nd-icon svg'); })(),
-        // 화면이 넓으면(1000px 이상, 테슬라 브라우저를 크게 펼친 1307×747) 왼쪽 나침반 위에 속도계, 보통 크기(804)에서는 숨김
+        // 속도계를 켜면 왼쪽 아래 (v431: 기본은 숨김, 켜면 화면 폭과 상관없이)
         speedWhenWide: (() => { const sb = document.querySelector('.speedbox'), on = sb.getClientRects().length > 0 && getComputedStyle(sb).display !== 'none';
-          if (innerWidth < 1000) return !on;
           // v284: '의견'이 오른쪽(주행 기록 카드 왼쪽)으로 옮겨 — 속도계는 왼쪽 아래, 맨 밑 아래 띠 위, '의견'과 가로로 겹치지 않게
           const r = sb.getBoundingClientRect(), fb = document.querySelector('.fbcorner').getBoundingClientRect(), nb = document.getElementById('navBar').getBoundingClientRect();
           return on && r.left < app.left + 60 && r.bottom <= nb.top - 4 && r.bottom <= fb.top - 4; })(),   // v286: '의견'·'제보'는 왼쪽 아래 — 큰 속도는 그 위
@@ -1399,6 +1443,7 @@
     } finally {
       t.endNav();
       set(prev);
+      showBack();
     }
     const bad = Object.keys(r).filter((k) => !r[k]);
     return { pass: bad.length === 0, detail: Object.keys(r).map((k) => k + (r[k] ? '✓' : '✗')).join(', ') };
@@ -3009,6 +3054,7 @@
     { id: 'S181', name: "S181 docked bottom bar and the v282 layout (driver photos 2026-11-28: '간격을 좀 띄어주고', '가운데 떠있는걸 독바처럼 좀 내리는게', '잘못된 정보 신고를 제보로 빨간색', '의견을 오른쪽으로', '얘 UI가 너무 공간을 크게 차지', turn arrow '확대를 해도 이정도 느낌으로만'): while guiding at 804x638 the bottom bar spans the full width at the very bottom (40 px, numbers, place, 안내 종료 in one row); the map credit, trip card, GPS and 의견 sit above it; 의견 is 10 px left of the trip card, bottom-aligned, right of the left column; the left column ends at least 24 px above the bar; the chips are 8 px under the top buttons when those show; the report button reads '제보' on red; the card rows are compact (destination <= 34 px, 이어서 <= 32 px); above zoom 17 the turn arrow keeps its zoom-17 screen length; after the end the bar is the small pill again", fn: s181 },
     { id: 'S204', name: "S204 driver recordings 2026-12-21 (v380): going north on 분당수서간도시고속화도로 into 백현지하도로 the surface rear camera #22313 (60, on the side road where Naver's check turned right) is not given — the same route named 분당수서로 (on the surface) still gets it; a route that leaves the 양재대로 60 section before its end camera never opens the section (no card, no '구간단속 시작'), a reroute off the section road closes it at once, and a route that dodges onto a side road and rejoins before the end camera keeps it open", fn: s204 },
     { id: 'S203', name: "S203 cameras the Naver app alerts but route-section names or level flags used to drop (v365, Seoul tour 2026-12-17, emulator badges vs our route list): (a) a surface camera standing BEFORE an underpass entry guide is kept (남부순환로 50, entry 39 m ahead), one after the guide is still dropped; (b) a camera whose road is the route section itself and is an underground road is kept after the entry (서부간선지하도로 80); (c) on a stretch with no section name a bridge-level signal camera on the route line (<= 6 m, same direction) is kept (여의동로 50), 10 m to the side it is dropped; (d) within 80 m after a section that starts at a viaduct entry guide a camera of the previous road is not dropped for its name (한남대로 60, 10.5 m to the side), 130 m after it is, and so is one after a section start with no entry guide; (e) a slow signal camera 25 m before the end of a fast-road section whose next section is the camera's road is kept (사가정로 50 after the 동부간선도로 exit), 300 m before the end or with another road name it is dropped", fn: s203 },
+    { id: 'S210', name: "S210 speedometer, clock and weather are off by default and switched in settings (v431, driver 2026-12-26 '왼쪽 아래 속도계는 안보이게 해주라 디폴트를 … 옵션들어가서 토글로 on off 가능으로 날씨랑 시계도 마찬가지'): with nothing stored none of the three shows; each settings switch shows and hides its own item and is remembered; the weather takes the clock's place when the clock is off; '내 속도 / 제한' on the camera card is not touched", fn: s210 },
     { id: 'S202', name: "S202 a mobile spot on a Seoul city expressway carries the road's limit (v351, driver 제보 2026-12-14 on 강변북로 eastbound: the 서울경찰청 '청담대교→구리' mobile spot was 30, so the car at 80 km/h was told 30; every fixed camera on that stretch is 80): the two 강변북로 spots and the two 올림픽대로 spots are 80, and no mobile spot snapped to 강변북로·올림픽대로 has a limit under 60", fn: s202 },
     { id: 'S201', name: "S201 a rest area the route cannot get into is not shown (v349, driver '내가 가는 방향에서는 휴게소를 갈 수 없는 상황도 있는데 그게 헷갈리네, 자꾸 나오니까'; 중부 → 하남분기점 → 서울외곽 판교 방향 joins after the 서하남행복드림쉼터 entry): with a block point (a road joining after the entry, data/rest.json blocks) on the route before the rest area it is left out; the same rest area on a route that does not pass the block point (or passes it the other way) stays; a block point on a road leaving before the entry (an IC exit, passed up to 1.5 km after the rest area) also drops it; with a known entry, the route must pass that entry the same way (a rest area on the left like one-building 함안휴게소 stays, an entry 80 m off the route drops it); with no entry known the old left-side rule stays; the real data carries blocks for 서하남행복드림쉼터", fn: s201 },
     { id: 'S200', name: "S200 engine sound is a test-address extra (v342, driver '911 효과음 … 가끔 팝콘 터지게', '라우터 따로 빼서 테스트환경 주소 만들고'): the normal address never loads fx911.js (no script, no pill, no '엔진' button or card, no window.__fx911); the test address 911/ only forwards to ?fx=911 and fx911.js is there", fn: s200 },
@@ -7312,6 +7358,7 @@
     const t = T(), r = {}, app = document.getElementById('app');
     const trip = document.querySelector('.trip'), head = trip && trip.querySelector('.heading'), sb = document.querySelector('.speedbox');
     const sign = document.getElementById('signCard'), keep = sign ? { hidden: sign.hidden, style: sign.getAttribute('style') } : null;
+    const showBack = showAll(true);
     try {
       feed({ lat: NAV_ORIGIN.lat, lng: NAV_ORIGIN.lng }, 12, 0);
       t.checkTripCover();
@@ -7337,6 +7384,7 @@
       }
     } finally {
       if (sign && keep) { sign.hidden = keep.hidden; if (keep.style == null) sign.removeAttribute('style'); else sign.setAttribute('style', keep.style); }
+      showBack();
       t.checkTripCover();
     }
     r.after = { speed: app.classList.contains('speed-covered'), trip: app.classList.contains('fb-covered') };
