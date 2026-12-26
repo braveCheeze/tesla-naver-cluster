@@ -1137,6 +1137,50 @@
     } finally { t.endNav(); await resetApp(); softReset(); }
     return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
   }
+  // S223 (v447): 낮 화면이 있는 남은 자리 셋째 묶음 (부산 · 대구 · 울산 · 세종 · 청주 · 인천 · 경기) — 그 자리의 네이버 화면을 따라 그린 그림 스물한 장
+  async function s223() {
+    const t = T(), r = {}, q = (x) => document.querySelector(x);
+    const L = [["mr49", "route-hannam-bridge-gimpo.json", "한남대교남단에서 '김포공항' 방면으로 왼쪽 방향", 2, ["", "8888종합운동장김포공항반포한강공원잠원한강공원150m"], "", "", "mr49", [], 50],
+      ["mr50", "route-seoulju-jc.json", "서울주분기점에서 '대구' 방면", 5, ["대구", "밀양울산"], "5-1A5-1B(서)울주분기점", "b", "mr50", [], 95],
+      ["mr51", "route-gwangan-overpass.json", "'광안리, 해운대, 신선대부두' 방면", 3, ["", "광안대교해운대동래BEXCO벡스코"], "", "", "mr51", [], 60],
+      ["mr52", "route-gangsangchon-jc.json", "강상촌분기점에서 '세종, 청주IC' 방면", 3, ["시청버스터미널", "세종청주IC"], "A강상촌분기점", "p", "mr52", [], 95],
+      ["mr53", "route-garak-ic.json", "가락IC에서 '서부산' 방면", 4, ["서부산", "창원"], "", "bg", "mr53", [], 95],
+      ["mr54", "route-geumsan-ic.json", "'미단시티(예단포), 영종하늘도시' 방면", 6, ["제1여객터미널제2여객터미널", "미단시티(예단포)영종하늘도시"], "3금산", "b", "mr54", [], 95],
+      ["mr55", "route-baeksa.json", "'양평, 이천, 백사' 방면", 4, ["", "370서울곤지암양평이천백사"], "11백사", "b", "mr55", [], 95],
+      ["mr56", "route-sanggu.json", "상구교차로에서 '포항' 방면", 2, ["포항", "부산울산"], "상구", "", "mr56", [], 95],
+      ["mr57", "route-yangchon-jc.json", "'보은, 공군사관학교' 방면", 3, ["", "1725361시청세종청주IC보은"], "양촌분기점", "p", "mr57", [], 95],
+      ["mr58", "route-yeonseong-ic.json", "'신천동, 시흥시청' 방면", 4, ["", "신천동시흥시청"], "3연성", "b", "mr58", [], 95],
+      ["mr59b", "route-daecheon-ramp.json", "대천램프에서 직진", 3, ["", "777765벡스코대천공원기장부산,울산고속도로"], "", "b", "mr59", [], 60],
+      ["mr59", "route-daecheon-ramp.json", "'벡스코(BEXCO)' 방면", 3, ["", "777765벡스코대천공원기장부산,울산고속도로"], "", "b", "mr59", [], 60],
+      ["mr60", "route-yuram-ic.json", "율암IC에서 오른쪽 고속도로 출구", 4, ["", "하이패스300m전자카드,현금300m하이패스전자카드,현금"], "범물방향|대구혁신도시방향", "gb", "mr60", [], 95],
+      ["mr61", "route-yuram-x.json", "율암교차로에서 '서평택IC, 조암IC' 방면", 3, ["", "3982824315153안중발안수원팔탄서평택IC조암IC"], "", "b", "mr61", ["포승조암"], 95],
+      ["mr62", "route-paltan-jc.json", "팔탄분기점에서 '봉담' 방면", 2, ["마도", "봉담"], "29-1A팔탄분기점|29-1B팔탄분기점", "p", "mr62", [], 95],
+      ["mr63", "route-hwamul-ic.json", "'서울, 인천대교' 방면", 3, ["제2여객터미널", "서울인천대교"], "", "p", "mr63", [], 95],
+      ["mr64", "route-hoedong.json", "'화명동' 방면으로 오른쪽", 5, ["서울구서IC", "정관철마"], "회동교차로", "", "mr64", [], 95],
+      ["mr65", "route-hoedong.json", "'화명동' 방면으로 왼쪽", 2, ["", "11화명동윤산터널부산역번영로"], "", "", "mr65", [], 95],
+      ["mr66", "route-sejong-gongju.json", "'공주' 방면으로 지하차도 오른쪽 옆길", 4, ["", "1대전시청.시의회공주북유성대로행복대로세종로"], "", "p", "mr66", [], 95],
+      ["mr67", "route-incheon-2nd-ring.json", "'수도권제2순환, 고속도로(인천·김포)' 방면으로 왼쪽", 4, ["", "400수도권제2순환고속도로(인천·김포)(1차로 이용)월미도옹진군청(2,3,4차로 이용)"], "", "p", "mr67", [], 95],
+      ["mr68", "route-geomjeong.json", "'장성, 해보, 동함평IC' 방면", 3, ["", "23242412고창영광지도함평장성해보동함평IC"], "↑ 서해안고속도로|검정오거리", "p", "mr68", [], 95],
+      ["mr69", "route-nooji-jc.json", "'인천국제공항고속도로, 인천국제공항, 청라' 방면", 5, ["판교중동", "인천공항청라"], "21노오지분기점", "p", "mr69", ["서운분기점(서울.인천)", "계양"], 95]];
+    const bad = [];
+    try {
+      await waitFor(() => t.jdData.loaded, 15000);
+      for (const [id, f, s, lanes, bd, tab, col, pic, xb, bf] of L) {
+        await showJx(f, s, bf);
+        const el = q('#juncCard'), im = q('#juncSvg img.jv-day'), nt = q('#juncSvg img.jv-night');
+        const nm = (e) => { if (!e || !e.getClientRects().length) return ''; const d = e.querySelector('svg.jx-diag'); return [...(d ? d.querySelectorAll('text') : e.querySelectorAll('.sg-row b'))].map((b) => b.textContent.replace(/ /g, '')).join(''); };
+        const boards = [q('#juncLabel'), q('#juncLabel2')].filter((e) => nm(e)).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(nm);
+        const o = { vis: !el.hidden && el.getClientRects().length > 0, day: im ? im.getAttribute('src').split('/').pop().split('?')[0] : '', night: nt ? nt.getAttribute('src').split('/').pop().split('?')[0] : '',
+          lanes: document.querySelectorAll('#juncSvg .jx-lane:not(.jv-night)').length, boards: boards.length === 1 ? ['', ...boards] : boards, tab: [...document.querySelectorAll('#juncSvg .jx-tab')].map((e) => e.textContent).join('|'),
+          xb: [...document.querySelectorAll('#juncSvg .jx-xb')].map(nm) };
+        const c = col ? '_' + col + '.webp' : '.webp';
+        const ok = o.vis && o.day.indexOf('jxs_' + pic + '_day__') === 0 && o.night.indexOf('jxs_' + pic + '_nightd__') === 0 && (col ? o.day.endsWith(c) && o.night.endsWith(c) : !/_[bp]\.webp$/.test(o.day)) &&
+          o.lanes === lanes && JSON.stringify(o.boards) === JSON.stringify(bd) && o.tab === tab && JSON.stringify(o.xb) === JSON.stringify(xb);
+        r[id] = ok ? 'ok' : o; if (!ok) bad.push(id);
+      }
+    } finally { t.endNav(); await resetApp(); softReset(); }
+    return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
+  }
   // S222 (v446): 낮 화면이 있는 남은 자리 둘째 묶음 — 그 자리의 네이버 화면을 따라 그린 그림 스무 장
   async function s222() {
     const t = T(), r = {}, q = (x) => document.querySelector(x);
@@ -3196,6 +3240,7 @@
     { id: 'S214', name: "S214 a place's picture shows only at the guide it was drawn for (v438, driver 2026-12-26 '모든 분기점이나 알려주는 그림이 맞는지도 대조해줘야 해'): checked against 63,000 Naver frames from the tours — ten pictures were showing at another guide of the same spot, with the wrong lanes painted. 반포대교북단 '과천, 반포대교' side road shows jxs_gbo1 but '안양, 과천' at the same spot does not (v441: it shows its own jxs_agc1); 목동 with '목동아파트' left turn right after does not show jxs_mda1 (v441: its own jxs_mda2); 판교분기점 mainline exit keeps jxs_1020 and the new '일산, 평촌' left branch shows jxs_pgl1 with both number tabs", fn: s214 },
     { id: 'S215', name: "S215 seven places on the driver's own roads show the picture traced from Naver at that place (v439, driver 2026-12-26 '35곳부터 그려 줘'): 양재IC ×2, 서용인분기점 ×2, 하남IC ×2, 기흥IC — day and night picture in Naver's lane colour, lane names, both sign boards, exit-number tab, road-number badges upright; 양재IC's 양재-lane picture is not used when the route goes on to 과천", fn: s215 },
     { id: 'S219', name: "S219 the nine other places on the driver's own roads and 송파IC '송파' show the picture traced from Naver at that place (v443, driver 2026-12-26 '지금 돌려'): 성남IC, 판교IC, 팔당대교IC, 하남IC, 하남분기점 ×2, 신갈분기점, 평촌IC, 여수사거리 — day and night picture in Naver's lane colour, lane names, sign boards (drawn arrow boards, two small extra boards, four ↓), exit tabs; 송파IC has no picture when the route does not go on to 위례", fn: s219 },
+    { id: 'S223', name: "S223 twenty-one more places (Busan, Daegu, Ulsan, Sejong, Cheongju, Incheon, Gyeonggi) show the picture traced from Naver at that very place (v447, driver 2026-12-26 '이어서 해 줘') — day and night picture in Naver's lane colour (가락IC, 율암IC in two colours), lane names, sign boards, exit strips", fn: s223 },
     { id: 'S222', name: "S222 twenty more places show the picture traced from Naver at that very place (v446, driver 2026-12-26 '이어서 해 줘'): 한남IC, 어린이대공원 exit, 이촌, 전호IC, 김포IC, 목감IC ×2, 조남분기점 ×2, 가양대교남단, 서운분기점 ×2, 서인천IC, 루원지하차도, 서하남, 송내IC ×2, 쌍동분기점 (one picture for its two guides, as Naver), 여주분기점 ×2 — day and night picture in Naver's lane colour, lane names, sign boards, exit strips", fn: s222 },
     { id: 'S220', name: "S220 eleven more places show the picture traced from Naver at that very place (v444, driver 2026-12-26 '이어서 해 줘'): 판교IC ×2 (the lane depends on the guide after it), 성수대교분기점, 성수대교남단, 성수대교북단 ×2, 반포대교남단, 여의하류IC, 한남IC, 분당수서 ×2 — day and night picture in Naver's lane colour, lane names, sign boards", fn: s220 },
     { id: 'S213', name: "S213 zoom works while driving (v433, driver 2026-12-26 '확대나 축소 … + 와 - 눌러서 할때도 잘 안될 때가 있는데'): on the vector map the app moves the zoom itself each frame, so centring on the car 30 times a second no longer cancels it; quick presses add up, a pinch may rest between levels, + from there goes to a whole level, limits hold", fn: s213 },
@@ -3352,7 +3397,7 @@
     const P = dest(TRIP_ORIGIN, 0, 300);
     t.setParkingData({ count: 1, scale: 1e5, d: [Math.round(P.lat * 1e5), Math.round(P.lng * 1e5)] });
     const card = () => visible('#parkCard');
-    const marks = () => { const m = t.getMap(); return m && m.parks ? m.parks.size : -1; };
+    const marks = () => { const m = t.getMap(); return m ? (m.parks ? m.parks.size : 0) : -1; };
     try {
       t.prefs.parking = true;
       // 시속 60km 로 옆(15m)을 지나간다: 조용히
@@ -3873,7 +3918,7 @@
     const d = [];
     let la = 0, ln = 0;
     cams.forEach((c) => { const a = Math.round(c.lat * 1e5), b = Math.round(c.lng * 1e5); d.push(a - la, b - ln); la = a; ln = b; });
-    const marks = () => { const m = t.getMap(); return m && m.parks ? m.parks.size : -1; };
+    const marks = () => { const m = t.getMap(); return m ? (m.parks ? m.parks.size : 0) : -1; };
     try {
       t.prefs.parking = true;
       t.setParkingData({ count: cams.length, scale: 1e5, d });
