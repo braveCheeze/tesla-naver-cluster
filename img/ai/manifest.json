@@ -18252,6 +18252,246 @@
    ]
   },
   {
+   "slot": "jxs_mr70_day",
+   "kind": "scene",
+   "file": "jxs_mr70_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.02
+   ]
+  },
+  {
+   "slot": "jxs_mr70_night",
+   "kind": "scene",
+   "file": "jxs_mr70_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.98,
+    0.02
+   ]
+  },
+  {
+   "slot": "jxs_mr71_day",
+   "kind": "scene",
+   "file": "jxs_mr71_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    0.92,
+    0.05
+   ]
+  },
+  {
+   "slot": "jxs_mr71_night",
+   "kind": "scene",
+   "file": "jxs_mr71_nightd__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.91,
+    0.05
+   ]
+  },
+  {
+   "slot": "jxs_mr72_day",
+   "kind": "scene",
+   "file": "jxs_mr72_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr72_night",
+   "kind": "scene",
+   "file": "jxs_mr72_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr73_day",
+   "kind": "scene",
+   "file": "jxs_mr73_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr73_night",
+   "kind": "scene",
+   "file": "jxs_mr73_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr74_day",
+   "kind": "scene",
+   "file": "jxs_mr74_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr74_night",
+   "kind": "scene",
+   "file": "jxs_mr74_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr75_day",
+   "kind": "scene",
+   "file": "jxs_mr75_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr75_night",
+   "kind": "scene",
+   "file": "jxs_mr75_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr76_day",
+   "kind": "scene",
+   "file": "jxs_mr76_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr76_night",
+   "kind": "scene",
+   "file": "jxs_mr76_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.98,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr77_day",
+   "kind": "scene",
+   "file": "jxs_mr77_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr77_night",
+   "kind": "scene",
+   "file": "jxs_mr77_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr78_day",
+   "kind": "scene",
+   "file": "jxs_mr78_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr78_night",
+   "kind": "scene",
+   "file": "jxs_mr78_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr79_day",
+   "kind": "scene",
+   "file": "jxs_mr79_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr79_night",
+   "kind": "scene",
+   "file": "jxs_mr79_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
    "slot": "jxs_msa1_day",
    "kind": "scene",
    "file": "jxs_msa1_day__flare26t__1.webp",
