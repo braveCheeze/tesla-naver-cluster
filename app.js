@@ -84,7 +84,7 @@
   const authHeaders = (h) => (isOp() ? Object.assign({ Authorization: 'Bearer ' + adminToken() }, h) : h);
 
   // ---------- 운영 모니터링: 접속·오류를 길안내 서버에 짧게 남긴다 (위치는 보내지 않음) ----------
-  const APP_VERSION = '2026.11.16-442'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
+  const APP_VERSION = '2026.11.16-443'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
   // ---------- 아이콘 고르기 (2026-11-14 요청: 아이콘을 목록으로 보고 바꾸고 관리 — 내부 관리 페이지 tools/icons.html) ----------
   // 칸(slot) → img/ai/ 의 그림 파일. 기본은 저장소의 img/ai/picks.js(window.TNC_PICKS), 이 브라우저에서 고른 것은 localStorage
   // 'tnc.iconPick' 이 덮는다('-' 는 앱에 그려 둔 기본 그림). 칸: 안내 아이콘 이름(s, l, inr, tunnel …), 주의 표지 sign_<종류>
@@ -7479,7 +7479,7 @@
     // v325 (운전자가 네이버 7번 신갈분기점 표지 둘을 동그라미 — '① 서울 ↓↓↓' · '⑤⓪ 인천 원주 ↗'): 곳마다 그림 표지(leadOnly)는 방패·이름을 한 묶음(.sg-top)으로 —
     //   판이 좁으면 jxFit 이 묶음을 위에, 화살표를 아래 구석에 놓는다 (.sg-stack). ↓ 표지는 네이버처럼 화살표 셋 (쌓을 때만 보인다)
     //   v355 'd2': 화살표 둘 (네이버 서부간선지하도로 — 두 차로 위에 ↓ 하나씩)
-    const dn = down === true ? 3 : down === 'd2' ? 2 : 1;
+    const dn = down === true ? 3 : down === 'd4' ? 4 : down === 'd2' ? 2 : 1;   // v443 'd4': 넷 (네이버 신갈분기점 '대전 ↓↓↓↓')
     if (leadOnly) return '<span class="sg-top">' + lead + nm + '</span><span class="sg-arrow' + (dn > 1 ? ' sg-d3' : '') + '">' + arw.repeat(dn) + '</span>';
     return lead + nm + '<span class="sg-arrow">' + arw + '</span>';
   }
@@ -7801,8 +7801,18 @@
   JX2_LANES.jxs_gyd2 = [[0.11, 0.89, 0, 0.12, -25], [0.24, 0.91, 0, 0.12, -14], [0.395, 0.91, 0, 0.12, -4], [0.55, 0.91, 0, 0.12, 6], [0.69, 0.89, 0, 0.12, 15], [0.825, 0.89, 1, 0.12, 22]];
   JX2_LANES.jxs_chd2 = [[0.3, 0.887, 0, 0.3, -8], [0.755, 0.858, 1, 0.26, 4]];
   JX2_LANES.jxs_hes2 = [[0.24, 0.84, 0, 0.15, -15], [0.46, 0.84, 1, 0.15, -3], [0.695, 0.86, 0, 0.15, 8]];
+  JX2_LANES.jxs_mr08 = [[0.104, 0.872, 0, 0.13, -24], [0.3, 0.872, 0, 0.13, -12], [0.483, 0.872, 0, 0.13, 0], [0.67, 0.872, 0, 0.13, 12], [0.896, 0.906, 1, 0.14, 38]];
+  JX2_LANES.jxs_mr09 = [[0.238, 0.794, 0, 0.2, -12], [0.508, 0.856, 1, 0.24, 0], [0.78, 0.794, 0, 0.22, 14]];
+  JX2_LANES.jxs_mr10 = [[0.104, 0.902, 0, 0.15, -20], [0.294, 0.902, 0, 0.15, -11], [0.49, 0.902, 0, 0.15, 0], [0.7, 0.902, 1, 0.14, 14], [0.894, 0.902, 1, 0.14, 25]];
+  JX2_LANES.jxs_mr11 = [[0.344, 0.9, 0, 0.2, 0], [0.67, 0.856, 1, 0.18, 6]];
+  JX2_LANES.jxs_mr12 = [[0.32, 0.842, 0, 0.21, -7], [0.716, 0.842, 1, 0.2, 8]];
+  JX2_LANES.jxs_mr13 = [[0.17, 0.886, 0, 0.13, -26], [0.35, 0.886, 0, 0.13, -12], [0.504, 0.886, 0, 0.13, 0], [0.67, 0.886, 1, 0.13, 14], [0.836, 0.886, 1, 0.13, 28]];
+  JX2_LANES.jxs_mr14 = [[0.082, 0.888, 0, 0.11, -30], [0.254, 0.888, 0, 0.12, -20], [0.43, 0.888, 0, 0.12, -10], [0.612, 0.888, 0, 0.12, 0], [0.814, 0.888, 1, 0.13, 6]];
+  JX2_LANES.jxs_mr15 = [[0.112, 0.884, 0, 0.13, -26], [0.26, 0.884, 0, 0.12, -14], [0.406, 0.884, 0, 0.12, 0], [0.554, 0.884, 0, 0.12, 10], [0.74, 0.884, 1, 0.12, 24], [0.896, 0.884, 1, 0.12, 36]];
+  JX2_LANES.jxs_mr16 = [[0.496, 0.856, 1, 0.26, 0]];
+  JX2_LANES.jxs_mr17 = [[0.178, 0.86, 0, 0.14, -18], [0.378, 0.898, 0, 0.14, -9], [0.588, 0.86, 0, 0.12, 6], [0.808, 0.886, 1, 0.14, 24]];
   const JX2_NGO = { jxs_jbu1: 1, jxs_ysm1: 1, jxs_jaj1: 1, jxs_smb1: 1, jxs_ngr1: 2, jxs_oln1: 1, jxs_bpn1: 1, jxs_whn1: 1, jxs_djb1: 2, jxs_bpl1: 1, jxs_ysr1: 2, jxs_yjd1: 1, jxs_yji1: 1, jxs_yji2: 1, jxs_scj1: 1, jxs_sdg1: 1, jxs_oru1: 1, jxs_chd1: 1, jxs_olb1: 1, jxs_sye1: 1, jxs_ycg1: 1, jxs_hcw1: 3, jxs_nsp1: 1, jxs_nyg1: 2, jxs_jrm1: 2, jxs_heg1: 1, jxs_jsg1: 1, jxs_gyq1: 1, jxs_gyq2: 1, jxs_wgy1: 1, jxs_yjc1: 1, jxs_gyq3: 1, jxs_gnb1: 1, jxs_yhb1: 1, jxs_cgj1: 1, jxs_jsb1: 1, jxs_gyn2: 1, jxs_sci1: 1, jxs_npg1: 1, jxs_sgj1: 1, jxs_jjb1: 1, jxs_grb1: 1, jxs_msi1: 1, jxs_bsa1: 1, jxs_bsa2: 1, jxs_gpk1: 1, jxs_jyr2: 1, jxs_mhb1: 1, jxs_dgy1: 2, jxs_mhx1: 1, jxs_gpx1: 1, jxs_ysb1: 2, jxs_ycn1: 1, jxs_nps1: 1, jxs_ghj2: 1, jxs_shg1: 1, jxs_djk1: 1, jxs_yhr2: 1, jxs_yhr3: 1, jxs_kpg1: 1, jxs_ssj3: 1, jxs_dyg1: 1, jxs_njg1: 2, jxs_gil2: 2, jxs_ssb2: 1, jxs_yca1: 1, jxs_kpg2: 1, jxs_usj1: 1, jxs_usj2: 1, jxs_mjk1: 1, jxs_dst1: 1, jxs_yjj1: 1, jxs_glj1: 2, jxs_gli1: 1, jxs_gli2: 1, jxs_bgn1: 1, jxs_bgn2: 1, jxs_msa1: 1, jxs_sjg1: 1, jxs_sjg2: 1, jxs_hwg1: 1, jxs_hwg2: 1, jxs_uns1: 1, jxs_npo1: 1, jxs_dgh1: 1, jxs_sus1: 1, jxs_sus2: 1, jxs_pht1: 1, jxs_jyu1: 1, jxs_jyu2: 1, jxs_hjd1: 1, jxs_hjd2: 1, jxs_mpg1: 1, jxs_dhp1: 1, jxs_hob1: 1, jxs_hob2: 1, jxs_dms1: 2, jxs_dms2: 1, jxs_sng1: 1, jxs_grg1: 1, jxs_scx1: 1, jxs_sgx1: 1, jxs_dsx1: 1, jxs_snx1: 1, jxs_asx1: 1, jxs_gjx1: 1, jxs_snx2: 1, jxs_gjx2: 1, jxs_sjj1: 1, jxs_hni2: 2, jxs_sgk1: 2, jxs_dyy1: 1, jxs_grk1: 1, jxs_gcn1: 1, jxs_gpo2: 1, jxs_bgy1: 1, jxs_bgy2: 1, jxs_bgy3: 1, jxs_hci1: 1, jxs_djn1: 1, jxs_smj1: 2, jxs_ssg1: 1, jxs_gju2: 1, jxs_grn1: 1, jxs_grn2: 1, jxs_ims1: 1, jxs_hni1: 1, jxs_gju1: 1, jxs_gpo1: 1, jxs_sas1: 2, jxs_gsn1: 1, jxs_hgs1: 1, jxs_dsj1: 1, jxs_ysy1: 1, jxs_chu1: 1, jxs_yus1: 1, jxs_yud1: 1, jxs_yjg1: 1, jxs_gak1: 1, jxs_hnj1: 3, jxs_gjr1: 1, jxs_chs1: 2, jxs_cho1: 1, jxs_gjc1: 1, jxs_gjj1: 1, jxs_gjg1: 1, jxs_yug1: 2, jxs_hgn1: 1, jxs_gyk1: 1, jxs_gyh1: 1, jxs_bsy1: 1, jxs_yhm1: 1, jxs_gbo1: 3, jxs_sai1: 1, jxs_wrt1: 1, jxs_skj1: 1, jxs_shw1: 1, jxs_tbg1: 2, jxs_ssd1: 1, jxs_ssu1: 1, jxs_sjh1: 1, jxs_ssl1: 1, jxs_ysu1: 1, jxs_yhy1: 1, jxs_yhd1: 1, jxs_geu1: 2, jxs_wgs1: 1, jxs_ghw1: 1, jxs_dbj1: 1, jxs_ssk1: 1, jxs_gkp1: 1, jxs_ngy1: 2, jxs_yjs1: 3, jxs_dbe1: 1, jxs_ghj1: 1, jxs_wbt1: 2, jxs_dbg1: 1, jxs_hjs1: 2, jxs_yhp1: 1, jxs_sbu1: 2, jxs_csg1: 1, jxs_yhg1: 1, jxs_mwh1: 1, jxs_yhk1: 1, jxs_kws1: 2, jxs_wre1: 1, jxs_wg11: 1, jxs_wrr1: 1, jxs_jrg1: 1, jxs_sdo1: 1, jxs_sdm1: 1, jxs_swd1: 1, jxs_swl1: 1, jxs_snb1: 2, jxs_hwb1: 1, jxs_jys1: 1, jxs_swb1: 4, jxs_drw1: 1, jxs_mda1: 1, jxs_nbs1: 1, jxs_ssi1: 1, jxs_ssw1: 1, jxs_hjk1: 1, jxs_osn1: 2, jxs_brs1: 1, jxs_ssb1: 1, jxs_jyr1: 1, jxs_asb1: 1, jxs_ktx1: 2, jxs_cjb1: 2, jxs_wga1: 1, jxs_cjs1: 2, jxs_nmi1: 2, jxs_gyd1: 1, jxs_gbk1: 1, jxs_gle1: 1, jxs_ghi1: 1, jxs_pgi1: 1, jxs_sdh1: 1, jxs_gks1: 1, jxs_brc1: 2, jxs_sdi1: 1, jxs_bru1: 1, jxs_hyh1: 2, jxs_smk1: 2, jxs_cdb1: 2, jxs_sjr1: 1, jxs_heo1: 1, jxs_nas1: 1, jxs_yij1: 1, jxs_yjb1: 1, jxs_hes1: 2, jxs_cri1: 1, jxs_bdm1: 1, jxs_gyn1: 1, jxs_gyb1: 1, jxs_bdg1: 1, jxs_ys31: 1, jxs_ss31: 1, jxs_dso1: 1, jxs_ssj1: 3, jxs_sb1: 1, jxs_md1: 1, jxs_jm1: 1, jxs_ci1: 1, jxs_bd1: 2, jxs_wc3: 1, jxs_ds1: 2, jxs_gd1: 1, jxs_ss1: 1, jxs_ss2: 1, jxs_sj1: 2, jxs_ys2: 1, jxs_sh1: 2, jxs_sg1: 3, jxs_sp1: 1, jxs_s151: 2, jxs_s159: 4, jxs_s339: 2, jxs_n222: 2, jxs_1060k: 4, jxs_s538: 1, jxs_s564: 1, jxs_tc1: 1, jxs_tc2: 1, jxs_ys1: 1, jxs_1060: 3, jxs_1020: 3, jxs_1020k: 4, jxs_303: 2, jxs_839: 2, jxs_1021: 2, jxs_pgl1: 2, jxs_pgn1: 2, jxs_mr01: 1, jxs_mr02: 1, jxs_mr03: 1, jxs_mr04: 1, jxs_mr05: 1, jxs_mr06: 1, jxs_mr07: 2, jxs_pgb1: 1,
-    jxs_agc1: 1, jxs_jhp1: 1, jxs_njh1: 1, jxs_mpc1: 1, jxs_jad1: 1, jxs_mda2: 1, jxs_gyd2: 1, jxs_chd2: 1, jxs_hes2: 1 };   // 경로 차로 수 (그림 밖으로 잘린 차로 포함)
+    jxs_agc1: 1, jxs_jhp1: 1, jxs_njh1: 1, jxs_mpc1: 1, jxs_jad1: 1, jxs_mda2: 1, jxs_gyd2: 1, jxs_chd2: 1, jxs_hes2: 1, jxs_mr08: 1, jxs_mr09: 1, jxs_mr10: 2, jxs_mr11: 1, jxs_mr12: 1, jxs_mr13: 2, jxs_mr14: 1, jxs_mr15: 2, jxs_mr16: 1, jxs_mr17: 1 };   // 경로 차로 수 (그림 밖으로 잘린 차로 포함)
   const jxHas2 = (s) => !!(ICON_PICKS[s + '_day'] && ICON_PICKS[s + '_night']);   // 그 그림의 낮·밤 그림이 다 있는가 (picks 이름 'jxs_<곳>_day' · '_night')
   const jxSpotStay = (s) => !!JX2_LANES[s] && JX2_LANES[s][0][2] === 1;   // 경로가 본선(맨 왼쪽 차로부터 칠한 그림 — 1020k)
   // v260 (부모 세션, 네이버 서하남교차로): 갈림길은 대칭 Y 가 아니다 — 한 무리는 곧게, 다른 무리가 멀리서 비킨다. OSM 갈래 끝이 들어오는
@@ -9059,6 +9069,43 @@
       br: { 0: { pic: 'jxs_hes2', lanes: [['녹번역'], ['세검정로'], ['독립문', '홍제역']], cols: { b: 'b', g: 'b', p: 'b' },
         sign: { l: [['세검', '정로'], 0, 'x'], r: [['내부순환로', '독립문', '홍제역'], 0, 's'] } } },   // v441: 작은 판(33×38px)은 글자만 — 화살표까지 넣으면 글자가 판 테두리 밖으로 나갔다 (네이버 작은 판도 글자 + 깨알 그림)
       boards: { l: [0.502, 0.18, 0.6, 0.335], r: [0.607, 0.073, 0.813, 0.4] }, tab: 'none', vy: 0.29, lrow: 0.85, fsk: 2 },
+    { id: 'mr08', gn: ['\'성남, 광주'], gp: true, green: true, at: [37.43015, 127.123378], h: 180, why: "네이버 성남IC '성남, 광주' 223 m 앞 (2026-12-26m 낮, 제1순환 남행): 일산 넷 곧게, 초록 1(성남 광주)이 바로 옆 차로로 곧게 가다 끝에서 오른쪽으로, 그 오른쪽 빗금 섬과 판교 쪽 나가는 길, 왼쪽 큰 방음벽, 판 둘 '2B 성남 광주 ↗' · '2A 판교 ↗'",
+      br: { 0: { pic: 'jxs_mr08', lanes: [['일산'], ['일산'], ['일산'], ['일산'], ['성남', '광주']], at: [0, 0, 0, 0, [0.9, 0.925, 1]], cols: { b: 'g', g: 'g', p: 'g' },
+        sign: { l: [['성남', '광주'], 0, 'ur', 'nf'], r: [['판교'], 0, 'ur'] } } },
+      boards: { l: [0.446, 0.15, 0.632, 0.34], r: [0.632, 0.15, 0.816, 0.34] }, tabx: [['2B', '성남', 'l'], ['2A', '성남', 'r']], vy: 0.345, lrow: 0.875, fsk: 1.2 },
+    { id: 'mr09', gn: ['\'송파\' 방면'], nx: ['\'위례\''], gp: true, green: true, at: [37.476577, 127.130979], h: 231, why: "네이버 송파IC '송파' 오른쪽 도로 주행 170 m 앞, 뒤이어 '위례' 왼쪽 방향으로 가는 길 (2026-12-26m 낮): 위례 하나 곧게, 분홍 1(송파 위례중앙로)이 빗금 오른쪽으로 굽고 장지역 하나가 그 옆, 양쪽 높은 방음벽, 판 둘 '위례 ↖' · '3 송파 ↗'",
+      br: { 0: { pic: 'jxs_mr09', lanes: [['위례'], ['송파', '위례중앙로'], ['장지역']], cols: { b: 'p', g: 'p', p: 'p' },
+        sign: { l: [['위례'], 0, 'ur'], r: [['[o3]송파'], 0, 'ur'] } } },
+      boards: { l: [0.296, 0.086, 0.537, 0.334], r: [0.537, 0.086, 0.783, 0.334] }, tab: 'x', gside: 'r', vy: 0.34, lrow: 0.83, fsk: 1.3 },
+    { id: 'mr10', gn: ['\'분당, 판교'], gp: true, green: true, at: [37.404042, 127.096258], h: 140, why: "네이버 판교IC '분당, 판교' 344 m 앞 (2026-12-26m 낮, 경부 하행): 버스차로 하나와 대전 부산 셋 곧게, 나무 띠 끝 노란 경고판 · 빗금 섬 오른쪽으로 하늘색 2(분당 판교)가 S 자로 굽어 나감, 가로지르는 다리, 판 하나 '47 판교 / 분당 57 · 판교 23 ↗'",
+      br: { 0: { pic: 'jxs_mr10', lanes: [['대전', '부산'], ['대전', '부산'], ['대전', '부산'], ['분당', '판교'], ['분당', '판교']], cols: { b: 'bb', g: 'bb', p: 'bb' },
+        sign: { r: [['[57]분당', '[23]판교'], 0, 'ur'] } } },
+      boards: { l: null, r: [0.642, 0.149, 0.887, 0.368] }, tabx: ['47', '판교'], vy: 0.37, lrow: 0.9, fsk: 1.2 },
+    { id: 'mr11', gn: ['양평\''], gp: true, green: true, at: [37.547016, 127.238869], h: 45, why: "네이버 팔당대교IC '청운골생태마을, 소나기마을, 양평' 196 m 앞 (2026-12-26m 낮): 구리 남양주 하나 곧게 가다 왼쪽으로, 왼쪽 노란 빗금 띠, 경고판 · 빗금 섬 오른쪽으로 하늘색 1(양평)이 굽어 나감, 뒤 산 · 갈색 건물, 판 하나 (갈림 그림: ↖ 구리 남양주 · → 양평)",
+      br: { 0: { pic: 'jxs_mr11', lanes: [['구리', '남양주'], ['양평']], cols: { b: 'b', g: 'b', p: 'b' } } },
+      boards: { l: null, r: [0.278, 0.02, 0.521, 0.188] }, diag: 'pdy1', tab: 'none', vy: 0.345, lrow: 0.89, fsk: 1.3 },
+    { id: 'mr12', gn: ['\'서울, 판교'], gp: true, green: true, at: [37.527675, 127.221199], h: 223, why: "네이버 하남IC '서울, 판교' 오른쪽 도로 주행 245 m 앞 (2026-12-26m 낮): 대전 호법 하나는 왼쪽으로, 하늘색 1(서울 판교)은 오른쪽으로 굽어 나감, 가운데 작은 빗금 섬, 양쪽 풀밭 · 가드레일, 뒤 숲 산, 판 둘 '35 대전 호법 ↖' · '서울 100 판교 ↗'",
+      br: { 0: { pic: 'jxs_mr12', lanes: [['대전', '호법'], ['서울', '판교']], cols: { b: 'b', g: 'b', p: 'b' },
+        sign: { l: [['[e35]대전', '호법'], 0, 'ur'], r: [['서울#e100', '판교'], 0, 'ur'] } } },
+      boards: { l: [0.3, 0.094, 0.54, 0.365], r: [0.54, 0.094, 0.788, 0.365] }, tab: 'x', vy: 0.37, lrow: 0.842, fsk: 1.15 },
+    { id: 'mr13', gn: ['\'중부고속도로, 대전'], gp: true, green: true, at: [37.52766, 127.194859], h: 23, why: "네이버 하남분기점 '중부고속도로, 대전, 하남' 357 m 앞 (2026-12-26m 낮): 구리 상일 셋 곧게, 사다리꼴 흰 선 오른쪽으로 분홍 2(대전 광주)가 갈라짐, 왼쪽 맞은편 길 · 아파트, 오른쪽 풀밭 · 회색 방음벽 · 고층 건물, 판 둘 '100 구리 상일 ↖' · '대전 35 하남 ↗', 위 띠 '5 하남분기점'",
+      br: { 0: { pic: 'jxs_mr13', lanes: [['구리', '상일'], ['구리', '상일'], ['구리', '상일'], ['대전', '광주'], ['대전', '광주']], cols: { b: 'pp', g: 'pp', p: 'pp' },
+        sign: { l: [['[e100]구리', '상일'], 0, 'ur'], r: [['대전#e35', '하남'], 0, 'ur'] } } },
+      boards: { l: [0.306, 0.152, 0.518, 0.384], r: [0.518, 0.152, 0.716, 0.384] }, tabx: [['5', '하남분기점', 'r']], tabR: true, vy: 0.385, lrow: 0.886, fsk: 1.2 },
+    { id: 'mr14', gn: ['\'원주, 인천'], gp: true, green: true, at: [37.295056, 127.103514], h: 180, why: "네이버 신갈분기점 '원주, 인천' 377 m 앞 (2026-12-26m 낮, 경부 하행): 대전 넷 곧게(첫째 오른쪽 파란 버스차로 선), 초록 1(원주)이 경고판 · 빗금 섬 오른쪽으로 S 자로 굽음, 나지막한 다리가 가로지름, 판 둘 '1 대전 ↓↓↓↓' · '50 원주 인천 ↗', 위 띠 '45A 45B 신갈분기점'",
+      br: { 0: { pic: 'jxs_mr14', lanes: [['대전'], ['대전'], ['대전'], ['대전'], ['원주']], cols: { b: 'g', g: 'g', p: 'g' },
+        sign: { l: [['[e1]대전'], 0, 'd4'], r: [['[e50]원주', '인천'], 0, 'ur'] } } },
+      boards: { l: [0.278, 0.132, 0.718, 0.33], r: [0.732, 0.132, 0.99, 0.33] }, tabx: [['45A·45B', '신갈분기점', 'r']], tabR: true, vy: 0.335, lrow: 0.888, fsk: 1.2 },
+    { id: 'mr15', gn: ['판교, 서하남'], gp: true, green: true, at: [37.53178, 127.201161], h: 273, why: "네이버 하남분기점 '수도권제1순환선, 판교, 서하남' 371 m 앞 (2026-12-26m 낮): 구리 상일 넷 곧게, 사다리꼴 흰 선 오른쪽으로 분홍 2(판교 서하남)가 방음벽을 끼고 굽음, 양쪽 회색 방음벽, 왼쪽 숲 산, 오른쪽 아파트, 판 둘 '100 구리 상일 ↖' · '판교 100 서하남 ↗'",
+      br: { 0: { pic: 'jxs_mr15', lanes: [['구리', '상일'], ['구리', '상일'], ['구리', '상일'], ['구리', '상일'], ['판교', '서하남'], ['판교', '서하남']], cols: { b: 'pp', g: 'pp', p: 'pp' },
+        sign: { l: [['[e100]구리', '상일'], 0, 'ur'], r: [['판교#e100', '서하남'], 0, 'ur'] } } },
+      boards: { l: [0.304, 0.108, 0.574, 0.406], r: [0.574, 0.108, 0.852, 0.406] }, tab: 'x', vy: 0.41, lrow: 0.884, fsk: 1.15 },
+    { id: 'mr16', gn: ['\'판교\' 방면'], gp: true, blue: true, at: [37.380927, 126.968827], h: 113, why: "네이버 평촌IC '판교' 왼쪽 고속도로 진입 56 m 앞 (2026-12-26m 낮): 고가 기둥(노랑 검정 줄무늬) 옆으로 하늘색 1(판교)이 곧게 가다 고가 옆 오르막길로 들어감, 오른쪽 빈 길 · 보도섬 · 풀 언덕, 파란 판 하나 (위 초록 띠 '↑ 성남·판교 | 갈산동행정복지센터 →', 아래 '평촌대로240번길 〉')",
+      br: { 0: { pic: 'jxs_mr16', lanes: [['판교']], cols: { b: 'b', g: 'b', p: 'b' } } },
+      boards: { l: [0.314, 0.082, 0.78, 0.294], r: null }, diag: 'pci1', tab: 'none', vy: 0.3, lrow: 0.875, fsk: 0.95 },
+    { id: 'mr17', gn: ['분당구청\''], gp: true, green: true, at: [37.427398, 127.126664], h: 88, why: "네이버 여수사거리 '서울, 성남, 분당구청' 오른쪽 방향 185 m 앞 (2026-12-26n 낮): 광주 · 서울 성남 · 광주 셋 곧게, 경고판 · 빗금 섬 오른쪽으로 하늘색 1(용인 분당)이 굽어 나감, 오른쪽 노랑 검정 낮은 벽, 큰 판(갈림 그림: ↑ 3 광주 · ← 3 서울 성남 · → 385 분당구청 성남시청) 하나와 멀리 작은 판 둘 '↑ 이천 광주' · '서울 3 가천대학교 성남 ↗' (그 위 작은 파란 판은 네이버 화면에서 읽히지 않아 뺌)",
+      br: { 0: { pic: 'jxs_mr17', lanes: [['광주'], ['서울', '성남'], ['광주'], ['용인', '분당']], cols: { b: 'b', g: 'b', p: 'b' } } },
+      boards: { l: null, r: [0.654, 0.294, 0.902, 0.498] }, diag: 'ysg1', tab: 'none', xb: [[[0.47, 0.17, 0.584, 0.284], [['이천', '광주'], 0, 's']], [[0.594, 0.17, 0.72, 0.286], [['서울', '성남'], 0, 'ur']]], vy: 0.5, lrow: 0.875, fsk: 1.2 },
   ];
   // v311: 고속도로 갈림 자료(junc_dest)가 없는 일반도로·도시고속도로 자리(탄천IC)는 안내 지점(경로 점)과 그 앞 경로 방향으로 (JX_SPOT gp)
   function jxSpotGuideRow(g) {
@@ -9115,7 +9162,20 @@
     const sh = (x, y, n) => '<rect x="' + (x - 21) + '" y="' + (y - 11.5) + '" width="42" height="23" rx="11.5" fill="#2a6fd6" stroke="#fff" stroke-width="2"/><text x="' + x + '" y="' + (y + 6) + '" font-size="17">' + n + '</text>';
     const tx = (x, y, a, b) => '<text x="' + x + '" y="' + y + '">' + a + '</text><text x="' + x + '" y="' + (y + 29) + '">' + b + '</text>';
     const pl = (x, y, s) => '<rect x="' + (x - s.length * 13.5 - 6) + '" y="' + (y - 26) + '" width="' + (s.length * 27 + 12) + '" height="34" rx="2" fill="#0b7a43" stroke="#fff" stroke-width="1.8"/><text x="' + x + '" y="' + y + '">' + s + '</text>';   // v441 초록 이름표
-    return { snx1: '<svg class="jx-diag" viewBox="0 0 364 209" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="13"><path d="M196 194V96"/><path d="M196 120q24-4 24 15t-24 19H126" stroke-width="11"/><path d="M196 174H262" stroke-width="11"/></g>' +
+    return {
+      // v443 네이버 팔당대교IC 초록 판 (왼쪽 위로 구리 남양주 · 오른쪽으로 양평). 번호 칸은 네이버 화면에서 또렷이 읽히지 않아 넣지 않았다
+      pdy1: '<svg class="jx-diag" viewBox="0 0 330 168" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M150 164V128L130 104" stroke-width="13"/><path d="M150 150Q152 128 178 128H206" stroke-width="11"/></g>' +
+      '<g fill="#fff"><path d="M110 82l34 6-22 22z"/><path d="M203 112l28 16-28 16z"/></g><g fill="#fff" font-size="44" font-weight="700" text-anchor="middle"><text x="58" y="40">구리</text><text x="58" y="86" textLength="108" lengthAdjust="spacingAndGlyphs">남양주</text><text x="282" y="143">양평</text></g></svg>',
+      // v443 네이버 평촌IC 파란 판 (위 초록 띠: 곧게 성남·판교 · 오른쪽 갈산동행정복지센터, 아래 평촌대로240번길)
+      pci1: '<svg class="jx-diag" viewBox="0 0 466 159" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H466V60H0z" fill="#0b7a43"/><path d="M0 60H466M231 0V60" stroke="#fff" stroke-width="3" fill="none"/>' +
+      '<g fill="#fff"><path d="M28 9l16 19h-9v22h-14V28h-9z"/><path d="M459 30l-17-14v8h-14v12h14v8z"/><path d="M412 88l16 23-16 23h-9l13-23-13-23z"/></g><g fill="#fff" font-weight="700" text-anchor="middle"><text x="137" y="41" font-size="31" textLength="150">성남·판교</text><text x="329" y="40" font-size="27" textLength="180" lengthAdjust="spacingAndGlyphs">갈산동행정복지센터</text>' +
+      '<text x="222" y="125" font-size="40" textLength="300">평촌대로240번길</text></g></svg>',
+      // v443 네이버 여수사거리 초록 판 (곧게 3 광주 · 고리를 돌아 왼쪽 3 서울 성남 · 오른쪽 385 분당구청 성남시청)
+      ysg1: '<svg class="jx-diag" viewBox="0 0 400 253" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M172 218V62" stroke-width="18"/><path d="M172 106Q226 88 230 126 230 162 172 162H122" stroke-width="13"/><path d="M172 200Q178 178 206 178H236" stroke-width="13"/></g>' +
+      '<g fill="#fff"><path d="M152 66l20-34 20 34z"/><path d="M124 146l-28 16 28 16z"/><path d="M234 162l28 16-28 16z"/></g><rect x="284" y="66" width="74" height="38" rx="3" fill="#f3c32c"/><text x="321" y="95" font-size="29" font-weight="700" text-anchor="middle" fill="#222">385</text>' +
+      '<g fill="#fff" font-size="31" font-weight="700" text-anchor="middle">' + sh(30, 28, '3') + '<text x="96" y="39">광주</text>' + sh(30, 86, '3') + '<text x="46" y="146">서울</text><text x="46" y="196">성남</text></g>' +
+      '<g fill="#fff" font-size="30" font-weight="700" text-anchor="middle"><text x="330" y="156" textLength="122" lengthAdjust="spacingAndGlyphs">분당구청</text><text x="330" y="206" textLength="122" lengthAdjust="spacingAndGlyphs">성남시청</text></g></svg>',
+      snx1: '<svg class="jx-diag" viewBox="0 0 364 209" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="13"><path d="M196 194V96"/><path d="M196 120q24-4 24 15t-24 19H126" stroke-width="11"/><path d="M196 174H262" stroke-width="11"/></g>' +
       '<g fill="#fff"><path d="M182 98l14-24 14 24z"/><path d="M128 140l-26 14 26 14z"/><path d="M260 160l26 14-26 14z"/></g><g fill="#fff" font-size="29" font-weight="700" text-anchor="middle">' +
       tx(196, 32, '수원', '안중') + tx(50, 147, '당진', '삽교호') + tx(322, 147, '성환', '둔포') + sh(196, 107, '43') + sh(150, 154, '34') + sh(236, 174, '34') + '</g></svg>',
       snx2: '<svg class="jx-diag" viewBox="0 0 260 209" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="14"><path d="M210 196V106"/><path d="M210 134q28-4 28 16t-28 18H122" stroke-width="12"/></g>' +
@@ -9182,7 +9242,7 @@
   //   at: 안내 지점(경로 점), h: 그 앞 경로 방향
   const JX_NOPIC = [
     { at: [37.307116, 127.105801], h: 170, why: "네이버 보정교차로삼거리 '신갈' 오른쪽 도로 주행 337·174m — 카드만, 확대 그림 없음" },
-    { at: [37.476577, 127.130979], h: 231, why: "네이버 송파IC 연결로 안 '송파' 오른쪽 도로 주행 131·104m — 확대 그림 없음" },
+    { at: [37.476577, 127.130979], h: 231, nxn: ["'위례'"], why: "네이버 송파IC 연결로 안 '송파' 오른쪽 도로 주행 131·104m — 확대 그림 없음. nxn (v443): 뒤이어 '위례' 로 가는 길에서는 네이버가 그림을 띄운다 (2026-12-26m 170·58m — JX_SPOT mr09)" },
     // v327 (운전자 '자주 가는 곳부터' — 예전 파란 그림이 뜨던 곳, 네이버 에뮬레이터 2026-12-05 같은 경로 −299 m 부터): 네이버는 그림 없이 카드만
     { at: [37.427363, 127.125701], h: 264, why: "네이버 성남IC '일산, 판교' 왼쪽 도로 주행 (운전 6회) — 확대 그림 없음" },
     { at: [37.267589, 127.102244], h: 138, why: "네이버 수원신갈IC '서울, 신갈분기점' 왼쪽 도로 주행 (운전 5회) — 확대 그림 없음" },
@@ -9818,7 +9878,8 @@
     // v366 gn: 같은 자리에 안내가 둘이고 네이버가 한쪽에만 그림을 띄우는 곳 (양화대교북단 — '일산' 오른쪽 도로 주행은 카드만, '한남대교' 왼쪽 도로 주행은 그림.
     //   잠실대교북단 — '영동대교, 올림픽대교' 오른쪽 방향은 그림, 21m 뒤 '자양강변길(뚝방길)' 오른쪽 방향은 카드만): 줄에 적은 방면 낱말이 안내에 있을 때만 끈다
     const gs0 = String(g.s || '');
-    return JX_NOPIC.some((c) => haversine(p, { lat: c.at[0], lng: c.at[1] }) <= 60 && angleDiff(c.h, h) <= 45 && (!c.gn || c.gn.some((w) => gs0.indexOf(w) >= 0)));
+    const gi = nav.guides ? nav.guides.indexOf(g) : -1, ng = gi >= 0 ? nav.guides[gi + 1] : null, ns0 = ng ? String(ng.s || '') : '';   // v443 nxn: 다음 안내에 그 낱말이 있으면 그림이 있는 곳
+    return JX_NOPIC.some((c) => haversine(p, { lat: c.at[0], lng: c.at[1] }) <= 60 && angleDiff(c.h, h) <= 45 && (!c.gn || c.gn.some((w) => gs0.indexOf(w) >= 0)) && (!c.nxn || !c.nxn.some((w) => ns0.indexOf(w) >= 0)));
   }
   // v253 (jx 비교표 4번, 서울TG→판교분기점: 네이버 오른쪽 갈래 '일산 안양' 녹색 1 + '구리 성남' 분홍 2): 갈 차로가 둘인 그림(2+2)에서
   //   경로가 들어간 갈래가 900m 안에서 다시 둘로 갈리면(OSM) 왼쪽 갈 차로에 왼쪽 갈래, 오른쪽 갈 차로에 오른쪽 갈래의 방면과 색깔 유도선 색을 쓴다.
@@ -10147,7 +10208,7 @@
         // v298 곳마다 그림: 표지는 그 그림에 있는 자리에만 (판교분기점은 출구 위 한 장 '수도권제1순환 고속도로'), 글자는 네이버대로
         const onR = goSide === 'r', rb = onR ? jxSp.bd.r : jxSp.bd.l, ob = onR ? jxSp.bd.l : jxSp.bd.r;
         const rs = jxSp.sign && jxSp.sign[onR ? 'r' : 'l'], os = jxSp.sign && jxSp.sign[onR ? 'l' : 'r'];
-        const signOf = (x) => juncSignHtml(x[0], x[2] === 's', x[1], x[2] === 'dr' || x[2] === 'ur' || x[2] === 'h' || x[2] === 'd1' || x[2] === 'd2' || x[2] === 'x' ? x[2] : x[2] === 'd', true);   // v336 'd1' · v339 'x': 화살표 없음 (네이버 성산대교북단 '일산 | 월드컵경기장' — 판 끝이 뾰족한 화살표): ↓ 하나 (네이버 판교IC '분당, 수지')
+        const signOf = (x) => juncSignHtml(x[0], x[2] === 's', x[1], x[2] === 'dr' || x[2] === 'ur' || x[2] === 'h' || x[2] === 'd1' || x[2] === 'd2' || x[2] === 'd4' || x[2] === 'x' ? x[2] : x[2] === 'd', true);   // v336 'd1' · v339 'x': 화살표 없음 (네이버 성산대교북단 '일산 | 월드컵경기장' — 판 끝이 뾰족한 화살표): ↓ 하나 (네이버 판교IC '분당, 수지')
         // v311: 밤 그림의 표지판 자리가 낮 그림과 다르면(boardsN) 밤에만 그 자리로 (CSS .bdn)
         const rbN = jxSp.bdN && (onR ? jxSp.bdN.r : jxSp.bdN.l), obN = jxSp.bdN && (onR ? jxSp.bdN.l : jxSp.bdN.r);
         const bdnVars = (b) => (b ? ';--nl:' + (b[0] - 0.006) * 100 + '%;--nt:' + (b[1] - 0.006) * 100 + '%;--nw:' + (b[2] - b[0] + 0.012) * 100 + '%;--nh:' + (b[3] - b[1] + 0.012) * 100 + '%' : '');

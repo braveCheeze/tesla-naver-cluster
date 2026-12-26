@@ -16764,6 +16764,246 @@
    ]
   },
   {
+   "slot": "jxs_mr08_day",
+   "kind": "scene",
+   "file": "jxs_mr08_day__flare26t__9.webp",
+   "model": "flare26t",
+   "n": 9,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr08_night",
+   "kind": "scene",
+   "file": "jxs_mr08_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr09_day",
+   "kind": "scene",
+   "file": "jxs_mr09_day__flare26t__9.webp",
+   "model": "flare26t",
+   "n": 9,
+   "pink": 0,
+   "jx": [
+    0.98,
+    0.02
+   ]
+  },
+  {
+   "slot": "jxs_mr09_night",
+   "kind": "scene",
+   "file": "jxs_mr09_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.98,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr10_day",
+   "kind": "scene",
+   "file": "jxs_mr10_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr10_night",
+   "kind": "scene",
+   "file": "jxs_mr10_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr11_day",
+   "kind": "scene",
+   "file": "jxs_mr11_day__flare26t__9.webp",
+   "model": "flare26t",
+   "n": 9,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr11_night",
+   "kind": "scene",
+   "file": "jxs_mr11_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.98,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr12_day",
+   "kind": "scene",
+   "file": "jxs_mr12_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr12_night",
+   "kind": "scene",
+   "file": "jxs_mr12_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr13_day",
+   "kind": "scene",
+   "file": "jxs_mr13_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr13_night",
+   "kind": "scene",
+   "file": "jxs_mr13_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr14_day",
+   "kind": "scene",
+   "file": "jxs_mr14_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr14_night",
+   "kind": "scene",
+   "file": "jxs_mr14_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr15_day",
+   "kind": "scene",
+   "file": "jxs_mr15_day__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.02
+   ]
+  },
+  {
+   "slot": "jxs_mr15_night",
+   "kind": "scene",
+   "file": "jxs_mr15_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.02
+   ]
+  },
+  {
+   "slot": "jxs_mr16_day",
+   "kind": "scene",
+   "file": "jxs_mr16_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr16_night",
+   "kind": "scene",
+   "file": "jxs_mr16_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_mr17_day",
+   "kind": "scene",
+   "file": "jxs_mr17_day__flare26t__9.webp",
+   "model": "flare26t",
+   "n": 9,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
+   "slot": "jxs_mr17_night",
+   "kind": "scene",
+   "file": "jxs_mr17_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.01
+   ]
+  },
+  {
    "slot": "jxs_msa1_day",
    "kind": "scene",
    "file": "jxs_msa1_day__flare26t__1.webp",
