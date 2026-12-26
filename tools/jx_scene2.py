@@ -1,4 +1,9 @@
-"""네이버식 분기점 그림 2판 (jx2) 밑그림 · 검사 · 색 바꾸기 (v256, 2026-11-25 부모 세션 점검표 — 운전자가 네이버 성남IC 확대 그림과
+"""곳마다 갈림 그림(jxs_<곳>)의 밑그림 · 검사 · 색 바꾸기.
+v437 고정 규칙 (운전자 2026-12-26 '초기 기존 파란색 길 이런것도 없애주고 … 기존 방식은 버려줘'): 앱은 그 자리의 네이버 화면을 따라 그린 곳마다 그림만 쓴다.
+아래 설명의 모양별 공용 그림(jx2_x41 · s41 · f22 …)은 앱 · 그림 목록 · 밑그림 파일에서 모두 없앴다. 이 파일에는 곳마다 밑그림이 같이 쓰는
+그리기 · 칠 찾기 함수 때문에 그 모양 정의가 남아 있을 뿐이고, main() 은 곳마다 밑그림(ref/jxs_<곳>.png)만 그린다. 새 곳은 tools/jx_trace.py (네이버 화면 따라 그리기).
+
+(아래는 v256 때 설명) 네이버식 분기점 그림 2판 (jx2) 밑그림 · 검사 · 색 바꾸기 (v256, 2026-11-25 부모 세션 점검표 — 운전자가 네이버 성남IC 확대 그림과
 우리 그림을 나란히 보내며 '봐바 이거 안돼, 그대로 쓰는 건 아니지만 비슷하게 좀 만들어 줘')
 
 앱이 보여 주는 것은 AI 그림뿐이다(README v245 고정 규칙). 이 파일은 AI 에게 넘길 구도 밑그림만 그린다. 1판(jx_scene.py, 3:2 낮은 띠)과 다른 점:
@@ -1141,7 +1146,9 @@ for _n, _t in _T.TRACE.items():
 def main():
     os.makedirs(REF, exist_ok=True)
     for name in SHAPES:
-        p = os.path.join(REF, ('%s.png' if name.startswith('jxs_') else 'jx2_%s.png') % name)
+        if not name.startswith('jxs_'):
+            continue   # v437: 모양별 공용 밑그림(jx2_<모양>.png)은 더 그리지 않는다
+        p = os.path.join(REF, '%s.png' % name)
         draw_base(name).save(p)
         ok, why, go, ot = check(p, name)
         print('%-4s → %s  (밑그림 검사 %s %s, 경로 %.2f 다른 %.2f)' % (name, os.path.relpath(p, ROOT), 'OK' if ok else '✗', why, go, ot))

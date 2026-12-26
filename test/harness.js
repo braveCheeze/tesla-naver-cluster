@@ -541,27 +541,6 @@
     };
     return { route, P, cum, total, dest: { name: '테스트 목적지', addr: '테스트시 율곡로 1', lat: P[9].lat, lng: P[9].lng } };
   }
-  // v250: 네이버식 분기점 그림(jx)을 고른 뒤에도 예전 AI 그림(junc_<종류>) 흐름을 보는 시험은 jx 고름을 잠깐 뺀다 (jx 는 S162·S166)
-  function stashJx() {
-    const t = T(), keep = {};
-    Object.keys(t.iconPicks).filter((k) => /^jx[2s]?_/.test(k)).forEach((k) => { keep[k] = t.iconPicks[k]; delete t.iconPicks[k]; });   // v261: 2판(jx2_)도, v298: 곳마다 그림(jxs_)도
-    t.juncState.key = '';
-    return () => { Object.assign(t.iconPicks, keep); t.juncState.key = ''; };
-  }
-  // v261: 1판 네이버식 그림(jx_)을 보는 시험은 2판 고름(jx2_)만 잠깐 뺀다 (2판이 있으면 1판보다 먼저 쓰인다)
-  function stashJx2() {
-    const t = T(), keep = {};
-    Object.keys(t.iconPicks).filter((k) => /^jx[2s]_/.test(k)).forEach((k) => { keep[k] = t.iconPicks[k]; delete t.iconPicks[k]; });   // v298: 곳마다 그림(jxs_)은 2판보다도 먼저라 같이 뺀다
-    t.juncState.key = '';
-    return () => { Object.assign(t.iconPicks, keep); t.juncState.key = ''; };
-  }
-  // v298: 2판 모양 그림(jx2_)을 보는 시험은 곳마다 그림(jxs_ — 판교분기점·신갈분기점 북행 …)만 잠깐 뺀다
-  function stashJxs() {
-    const t = T(), keep = {};
-    Object.keys(t.iconPicks).filter((k) => /^jxs_/.test(k)).forEach((k) => { keep[k] = t.iconPicks[k]; delete t.iconPicks[k]; });
-    t.juncState.key = '';
-    return () => { Object.assign(t.iconPicks, keep); t.juncState.key = ''; };
-  }
   function pointAt(R, s) {
     const P = R.P, cum = R.cum;
     s = Math.max(0, Math.min(s, cum[cum.length - 1]));
@@ -2192,60 +2171,6 @@
       ' | 하남→팔당대교: J2735 ' + (north.J2735 ? 'alerted✓' : 'MISSED✗') };
   }
 
-  // S48: 분기점 그림 (2026-11-14 요청). 고속도로 진입(66: 오른쪽)과 분기점(4: 왼쪽 방향)이 있는 경로로, 테슬라 모드에서
-  //      안내 지점 600m 앞부터(v248, 예전 800m) 서랍 맨 위에 그림: 진입로는 'ramp'·오른쪽, 방면 '서울 · 대전', 지점 '하남IC'.
-  //      분기점은 'fork'·왼쪽, 방면은 짧은 이름 '대전 · 호법'. 900m 앞·지난 뒤에는 없음
-  async function s48() {
-    const t = T(), box = TESLA_ONLY, prev = t.prefs.tesla;
-    const set = (on) => { box.checked = on; box.dispatchEvent(new Event('change')); };
-    const raw = [];
-    for (let k = 0; k <= 30; k++) raw.push(dest(NAV_ORIGIN, 0, 100 * k));
-    const path = raw.map((p) => [round6(p.lng), round6(p.lat)]);
-    const P = path.map((x) => ({ lat: x[1], lng: x[0] }));
-    const cum = [0];
-    for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + hav(P[i - 1], P[i]));
-    const total = cum[cum.length - 1];
-    const R = {
-      route: { distance: r0(total), duration: r0(total / 20 * 1000), tollFare: 0, fuelPrice: 300, path,
-        guide: [{ i: 12, t: 66, s: "하남IC에서 '서울, 대전' 방면으로 오른쪽 고속도로 진입", d: r0(cum[12]), ms: 60000 },
-                { i: 20, t: 4, s: "하남분기점에서 '중부고속도로, 대전, 호법' 방면으로 왼쪽 방향", d: r0(cum[20] - cum[12]), ms: 40000 },
-                { i: 30, t: 88, s: '목적지', d: r0(total - cum[20]), ms: 50000 }],
-        sections: [{ i: 0, n: 21, name: '수도권제1순환고속도로', speed: 60, cong: 1 }, { i: 20, n: 11, name: '중부고속도로', speed: 60, cong: 1 }] },
-      P, cum, total, dest: { name: '분기 테스트', addr: '', lat: P[30].lat, lng: P[30].lng },
-    };
-    const snap = () => { const el = document.getElementById('juncCard');
-      return { shown: visible('#juncCard'), kind: (el.querySelector('#juncSvg .jc-entry') ? 'entry' : el.querySelector('#juncSvg .jc-ramp') ? 'ramp' : 'fork'), left: el.classList.contains('left'),
-        hwy: el.classList.contains('hwy'), label: document.getElementById('juncLabel').dataset.names || '', sign: text('#juncLabel'), place: text('#juncPlace'), dist: document.getElementById('juncDist') ? text('#juncDist') : '',
-        inDrawer: !!el.closest('#camDrawer .cd-in'), open: document.getElementById('camDrawer').classList.contains('open') }; };
-    const go = (s) => { const a = pointAt(R, s); feed(a.p, 20, a.h); t.renderNav(); };
-    const r = {};
-    const unstash = stashJx();   // v250: 예전 AI 그림(junc_<종류>)의 종류·좌우를 본다 (jx 는 S162·S166)
-    try {
-      set(true);
-      softReset();
-      await planAndStart(R);
-      for (let s = 20; s <= 300; s += 20) go(s);
-      r.far = snap();                                   // 하남IC 900m 앞
-      for (let s = 320; s <= 620; s += 20) go(s);
-      r.ramp = snap();                                  // 하남IC 580m 앞 (v248: 600m 앞부터)
-      for (let s = 640; s <= 1300; s += 20) go(s);
-      r.fork700 = snap();                               // 하남분기점 700m 앞: v248 부터 아직 없음 (600m 앞부터, 네이버처럼)
-      for (let s = 1320; s <= 1420; s += 20) go(s);
-      r.fork = snap();                                  // 하남분기점 580m 앞
-      for (let s = 1440; s <= 2100; s += 20) go(s);
-      r.after = snap();                                 // 분기점 지난 뒤 (그다음은 목적지)
-      t.endNav();
-    } finally {
-      unstash();
-      set(prev);
-      softReset();
-    }
-    const ok = !r.far.shown && r.ramp.shown && r.ramp.kind === 'ramp' /* v110: 하남IC '오른쪽 고속도로 진입'은 오른쪽으로 갈라져 들어가는 그림 */ && !r.ramp.left && r.ramp.hwy && r.ramp.label === '서울 · 대전' &&
-      r.ramp.place === '하남IC' && r.ramp.dist === '' && r.ramp.inDrawer && r.ramp.open &&
-      !r.fork700.shown && r.fork.shown && r.fork.kind === 'fork' && r.fork.left && r.fork.label === '대전 · 호법' && r.fork.place === '하남분기점' && !r.after.shown;
-    return { pass: ok, detail: JSON.stringify(r) + (ok ? '✓' : '✗') };
-  }
-
   // S49: 업데이트해도 주행 거리·시간·최고 속도가 이어진다 (2026-11-14 요청). 저장 → 0 으로 → 되살리기.
   //      새 버전으로 옮겨 온 것(tnc.updTried == 지금 버전)이면 2시간 전 기록도 되살리고, 그냥 새로고침이면 30분 넘은 것은 버린다
   async function s49() {
@@ -2983,7 +2908,6 @@
     { id: 'S45', name: 'S45 hi-pass card sits in the camera drawer under the nav panel (Tesla mode) + toll gate icon', fn: s45 },
     { id: 'S46', name: 'S46 box-type speed camera added by hand (팔당 다산로): shown as 박스형 one way only', fn: s46 },
     { id: 'S47', name: "S47 one-way camera direction from its 'A→B' place text vs the route's guide text (하남 창우로)", fn: s47 },
-    { id: 'S48', name: 'S48 junction picture: highway ramp / fork drawn from the guide type, in the drawer 800m ahead', fn: s48 },
     { id: 'S49', name: 'S49 trip distance/time/max speed survive an update reload', fn: s49 },
     { id: 'S50', name: 'S50 traffic colors in five steps (green, yellow, orange, red, dark red) from section speed; v242: free-flow sections keep the route blue (green would match the map traffic lines), only slow/jam get colour', fn: s50 },
     { id: 'S51', name: "S51 section cameras found from '구간 시점/종점' place text", fn: s51 },
@@ -3005,7 +2929,7 @@
     { id: 'S57', name: 'S57 fast reroute: wrong-way turn caught in 2 fixes, start asked ahead of the car, a new route that starts behind the car is retried at once (only once)', fn: s57 },
     { id: 'S76', name: "S76 turn lane guidance (trial, NGII HD map → data/lanes.json): lane boxes under the turn row 500 m ahead, lanes for this turn blue; skips approaches without that turn; setting off", fn: s76 },
     { id: 'S77', name: "S77 straight-through lane guidance: the nearer intersection's straight lanes (300 m, with distance) before the turn's lanes; opposite/side-road approaches ignored; 7-10 lanes fit the drawer as square tiles", fn: s77 },
-    { id: 'S78', name: "S78 mainline junction (v133): keep-left/right where the route stays on the same expressway section and goes straight is shown as straight ('신갈분기점에서 직진 · 서울 방면', main-straight junction scene, straight sign); a fork onto another expressway stays a fork; v245: the junction slot is the driver's AI picture (junc_main), no drawn scene", fn: s78 },
+    { id: 'S78', name: "S78 mainline junction (v133): keep-left/right where the route stays on the same expressway section and goes straight is shown as straight ('신갈분기점에서 직진 · 서울 방면', straight icon); a fork onto another expressway stays a fork ('오른쪽 방향', bold arrow); no junction picture on this synthetic road — pictures are per-spot only (S160)", fn: s78 },
     { id: 'S79', name: 'S79 rest areas (v133): distance to where the entry ramp leaves the mainline (OSM), not the rest-area centre; within 3 km and no turn within 1 km the top row becomes the rest area (blue), next row = the guidance after it', fn: s79 },
     { id: 'S117', name: "S117 speech judgement (v183): with a fake speech engine — one that waits 6 s before speaking is not cancelled and gets no fallback beep, an utterance that silently vanishes (not pending, not speaking, no events) is replaced by a beep but speech stays on, two real errors switch to beeps until a Korean voice arrives, and the sound test always tries speech", fn: s117 },
     { id: 'S116', name: "S116 map fallback badge (v182): when the Naver map could not be loaded the badge says '네이버 지도를 불러오지 못했어요 · 누르면 다시 시도' (not the old '설정에서 네이버 키 입력'), stays visible when the buttons hide, and a tap reloads only when parked — while guided or moving it says to stop first", fn: s116 },
@@ -3062,7 +2986,6 @@
     { id: 'S124', name: "S124 spots checked on Naver guidance (v194, driver: '네이버지도 과속단속을 나는 제일 신뢰하니까 저걸 기반으로 넣어줘'): place text 'A→B' saying my direction no longer keeps a camera that crosses the route at 77° (둔촌사거리 25557) — along (0°) or written the other way (180°) it still decides; a driver spot with kind 3 reads '운전자 신고 신호·과속단속', with the rear flag '운전자 신고 후면단속' and after passing '후면단속 중'", fn: s124 },
     { id: 'S125', name: "S125 other-route bubble during guidance (v195, driver: '가능하면 이런 기능도 있으면 좋을거 같긴 해' — Naver's '3분 증가 · 874m 증가 · 통행료 없음'): the traffic refresh asks for several options in one request, keeps the current option's route, and offers the other one that branches 1.2 km ahead as a light line and a bubble (time, distance, toll, traffic bar); tapping it switches to that route, passing the branch without tapping clears it; going south and west the bubble stands upright over its tail (raster and Leaflet maps rotate the map box, keys session saw it upside down)", fn: s125 },
     { id: 'S126', name: "S126 anonymous camera pass records (v196, driver '지나간곳 모조리 체크해서 과속 단속 체크해줘 신고를 하지 않았더라도 내역도 남겨놓고'): passing a camera in its direction records alerted (card distance) or missed, the other direction is not counted, an unknown limit counts as hidden; the batch has only camera number, alert, 5 km/h speed, limit, nav, date — no position, time or sid; a 90→60→90 dip with no camera within 400 m is a 100 m-cell candidate, a jam is not; the operator car adds the camera spot and trace; the settings switch stops it", fn: s126 },
-    // S130 (그린 분기 그림 시험) — v245 고정 규칙(운전자 AI 그림만)으로 빠짐, S160 이 대신 확인
     { id: 'S131', name: "S131 resume after reversing (v200, driver '직진했다가 후진할때 후방카메라가 켜지는데 브라우저가 꺼져도 세션이 남게해서 유지할수는 없나'; /events show the Tesla reopens the page with a new sid about 80 s apart at 0 km/h): guidance, the section start time and distance, and a manual zoom are kept in localStorage every 5 s and on hide/close; a reopened page picks the guidance up at the first fix with no route card, no route request and no start speech, the sound pill shows while locked; without the stored route it quietly asks once; older than 30 min or after ending guidance nothing is kept", fn: s131 },
     { id: 'S132', name: "S132 Naver two-way check, round 1 (v201, keys session emulator; driver rule '다르거나 없으면 네이버대로') and the 판교분기점 first-split pink line: driving straight past each spot in Naver's direction puts its camera on the route — 별내 송산로 southbound 60 signal+speed, 강동대로 north southbound child-zone 30, 25719 westbound 30, 둔촌사거리 25557 (moved 85 m to Naver's point) east- and westbound 50, 난곡로 23871 south-westbound 30; on the real 서울TG→판교분기점 route the first colour line starts about 300 m before the split, pink", fn: s132 },
     { id: 'S133', name: "S133 one '잘못된 정보 신고' button and the live check (v202, driver '틀림 놓침에서 틀림 없애고 놓침을 잘못 된 정보 신고로', '신고 반영 완료 … 3초', '확인완료 … 신고 접수 완료'): one button, the old one hidden, no '놓침'/'틀림' on screen; pressed while a warning card has been up for a second it reports that camera (dimmed 14 days, no check request); pressed with no card it says '신고 접수 완료' and sends /check (spot, heading, speed, device; no trail off the operator car) keeping the id; a found result reads '신고 반영 완료 · 60 신호·과속단속 추가' and reloads shared fixes, a none result reads '확인 완료'", fn: s133 },
@@ -3070,7 +2993,6 @@
     { id: 'S135', name: "S135 time-limited school zones (v204, driver '이것도 중요하긴 해'; Naver shows 50 at night after '표지판 확인') and the 경부 northbound mobile 110s: around the real child-zone camera 25719, a test school with 30 from 08–20 and 50 otherwise makes it 50 at 22:00 (the warning card too) and 30 at 10:00, cameras outside the radius stay; weekday-only rows give 50 on a Sunday; windows across midnight work; clearing the data restores 30; the 죽전 mobile 110 moved 71 m north to Naver's point and a 판교 northbound mobile 110 was added, both '운전자 신고 이동식 단속'", fn: s135 },
     { id: 'S136', name: "S136 camera card sign alignment (v205, driver '가운데로 정렬 해서 보여줘야 되는 거 아니야 110 너무 밑에 있는 느낌이다'): in the Tesla drawer the round sign's top meets the label's top and its bottom meets the distance's bottom (the bar sits below), for section-end, fixed, mobile and child-zone cards alike; v244: the number in a non-picture sign (section cards) sits in the middle of the ring (an empty icon slot pushed it about 5 px down), and a card the driver reported reads '내가 신고함' with '?'", fn: s136 },
     { id: 'S137', name: "S137 voice feedback reachable and readable (v206, driver '피드백 음성 버튼이 일단 무슨 버튼인지 잘 모를 거 같고 눌러도 반응이 없어'): during guidance with a camera card, the mic sits in the glass card's compass row, a real tap lands on it and never on the '잘못된 정보 신고' pill (if the pill reaches the card, the card hides and the mic takes no taps); the card is opaque enough over map labels; every failure is shown and logged by stage: start() throwing, a 'network' error, and no onstart within 4 s; a good start logs tap, start, onstart, onaudiostart", fn: s137 },
-    // S138 (그린 분기 그림 시험) — v245 고정 규칙(운전자 AI 그림만)으로 빠짐, S160 이 대신 확인
     { id: 'S139', name: "S139 Naver-checked driver spots look like normal cameras (v208, driver: '운전자 신고 신호 과속 단속 이라고 파란 글씨로 나오는데 … 네이버 지도는 신호 과속 이라고만 표기 하는데'); route line and turn arrow thicker with zoom and a black outline (v208, '여기도 네이버지도처럼 약간 두껍게', '검정색 테두리로 통일하자'): rows with flag 2 read '신호·과속단속' / '이동식단속' with the red (or real-mobile blue) card, sign and voice of normal cameras, flag 4 makes a child zone, /check finds count as checked, unchecked rows keep '운전자 신고 …' in blue; in the data all 20 rows are checked (v210); the route width grows with zoom (9 → 14 → 17 px at 15/17/18) under a black casing 4 px wider, and the arrow's rim is black", fn: s139 },
     { id: 'S140', name: "S140 arrival like Naver (v209, driver '네이버 지도 보면은 도착지점 거의 도착할 때 화살표로 알려 주잖아', '도착 건물에만 나오면 될 거 같아 화살표로 들어가는 것까지 표기 해 주면 좋을 것 같다'): the last turn before the goal stays its own row (row 2 shows ↰ with its distance, then the goal pin); from where the route ends a thick white arrow with a black outline goes into the building instead of the dotted line, and the goal distance counts to the building; with no turn left, the row says which side the building is on ('목적지 · 왼쪽/오른쪽' with an arrow-and-pin icon); a walk from a parking entrance keeps the dots; v246 (driver at 더샵강동센트럴시티오피스텔: the straight arrow cut through the apartment blocks): the arrow into the building is at most 20 m, then dots to the pin", fn: s140 },
     { id: 'S141', name: "S141 arrow size has a limit (v211, driver '저 확대한다고해서 저화살표가 계속 커지는게 아니고 어느정도 한계가 있다고봐야 해 크기가 너무 커져도 이상해져버리니까'): route line and arrows stop growing at zoom 18 (16px); on the GL map the arrow head is sized for the GL scale (it was drawn twice as big as meant); an arrow that was removed stays hidden even if the map puts it back; a last turn just before the route end joins the building arrow into one arrow (all arrows go away on arrival); a short stretch after the last turn still points the head the way you turn", fn: s141 },
@@ -3083,28 +3005,23 @@
     { id: 'S148', name: "S148 Naver verdicts on the 18 single cameras (v224): wrong directions turned to Naver's, two-way cameras lose their one-way place text, records Naver does not show (and 30 duplicates of 40 or signal cameras) are switched off, 예술공원로 is a rear camera 35 m on", fn: s148 },
     { id: 'S149', name: "S149 feedback button panel (v225; v272: recording starts by itself when the panel opens, stops unsent after 8 s of silence, a picture button sends the recording only if speech was heard): when speech recognition fails like on the Tesla (network), the panel opens with a record button and five picture buttons, later taps open it directly, one tap sends with the cards from the moment 의견 was tapped, a recording is queued until the server takes it, and a denied microphone leaves the picture buttons; v282 (driver: people may feel recording invades their privacy, let them leave text): recording starts by itself only on the operator's car, the panel says recording happens only when '녹음' is tapped and is deleted after 30 days, and a '글로' button opens a text box whose text is sent (how 'text') without any recording", fn: s149 },
     { id: 'S150', name: "S150 heading-aware routing (v227): stopped at a light heading north with the destination behind, every route request starts ahead of the car; a route that starts by reversing is asked again further ahead (first route and reroute), a reversing traffic update is dropped, and a car parked over 3 minutes is not given a heading", fn: s150 },
-    // S151 (그린 분기 그림 시험) — v245 고정 규칙(운전자 AI 그림만)으로 빠짐, S160 이 대신 확인
     { id: 'S152', name: "S152 arrival pin on the building (v228): a destination that is a building's entrance puts the 도착 pin on that building (its N동, else the complex), the route still ends at the parking entrance or the chosen entrance, the dotted walk and the arrival arrow go to the building, and plain places or far namesakes are left alone", fn: s152 },
     { id: 'S153', name: "S153 trip end and continuation (v229): an 11-minute stop while navigating stays one trip, a reload keeps the trip while navigating (ends without), arrival ends it after a minute stopped even without further GPS, and closing the page after arrival sends the end with keepalive while a mid-drive reload does not end it", fn: s153 },
     { id: 'S154', name: "S154 dark from the first frame (v230): index.html decides night before any CSS or script (setting, or sun height at the last rough position), the page background is dark at once, the font CSS does not block painting, a night GL map hides its day style until the dark style is ready, and /event carries the anonymous device id", fn: s154 },
     { id: 'S155', name: "S155 intersection cameras only for their approach (v236, the driver's 강동세무서 drawing): turning left into the direction of a camera that enforces the leg before the junction gives no alert and is not a miss; going straight on that leg alerts; a camera on the new road past the junction alerts; passing a 30 camera on a parallel road at 90 km/h is recorded as another road, not a miss", fn: s155 },
     { id: 'S156', name: "S156 the intersection camera rule everywhere (v237, driver '그런 건 전국에 다 해당되는 건 알지?', '직진으로 오는 차였으면 저기에 50 단속이 있으면 감지해주는 게 맞고'): on seven synthetic junctions (4-way left and right, T-junction, 60 and 120 deg skewed lefts, a U-turn on a divided road, two-way cameras on a crossing road), guided and free: a camera at the stop line of the leg the car turns into (one-way or two-way) never alerts, a camera on the new road past the junction and on the car's own approach does, straight through on the camera's leg alerts with limit 50 at the normal 400 m; a two-way camera on a crossing road does not alert or record a pass for straight-through traffic; a left-turn pass of the stop-line camera is 'turned', the new-road camera is a normal pass", fn: s156 },
     { id: 'S157', name: "S157 riding out a route server blip (v239, 2026-11-25 Worker /route failed for minutes with Naver 530): the first search falls back from options= to one option= after an upstream 'no route' and retries a 502 after a short backoff, then shows the route card; a reroute that keeps failing retries 3 times and stops, keeping the current route and guidance (no red failure toast, a small status chip, a diag note) and guidance keeps advancing; the next good reroute clears the chip; a 400, Naver's own 'no route' (with a code) and the traffic refresh are not retried", fn: s157 },
-    { id: 'S158', name: "S158 junction lane colours match Naver (v243, Naver comparison table cases 8 and 13): the ring road's southbound 성남IC exit to '성남, 광주' gets a green colour line from about 300 m before the split and the junction picture paints the lanes green (the separate colour row hides); 판교분기점 '일산, 구리' paints pink; an 일산-bound car now sees the first-split pink too (OSM shape), while going straight on 경부 (서울·양재) or straight past 성남IC southbound gets neither; v245: the junction slot shows only the driver's AI picture (no painted lanes) while the colour data stays", fn: s158 },
+    { id: 'S158', name: "S158 junction lane colours match Naver (v243, Naver comparison table cases 8 and 13): the ring road's southbound 성남IC exit to '성남, 광주' gets a green colour line from about 300 m before the split; 판교분기점 '일산, 구리' is pink; an 일산-bound car now sees the first-split colour too (OSM shape), while going straight on 경부 (서울·양재) or straight past 성남IC southbound gets neither; the junction slot shows only that place's own picture where one exists (S160), no painted lanes or colour row, while the colour data stays", fn: s158 },
     { id: 'S159', name: "S159 taking back a mistaken report (v244, driver on 경부 상행 near 서울TG: '잘못된 정보 신고' on a section-end card left a lingering '?' card, then '근데 내가 잘못 신고 한거 같애'): after reporting, the dimmed '?' card reads '내가 신고함' and the button becomes '↩ 신고 취소'; pressing it brings back 110 and clears this car's mark and the settings list; a report from another day keeps the normal button; the release clears the mistaken 22040 mark made before its cut-off but keeps later ones", fn: s159 },
-    { id: 'S160', name: "S160 hard rule — junction pictures are only the driver's AI images, in the drawer (v245, driver 2026-11-25 '내가 만든 AI 그림으로만 밑에다 보여 주는 거지. 저렇게 보여 주면 안 돼', first said 2026-11-15 v108/v109): 100 m before 판교분기점 '일산, 구리' the drawer slot holds just the two AI pictures (day/night) with the sign fully shown, no drawn svg, no perspective or top-down scene, no split picture or colour row on the guidance card while the pink line is still worked out; without the AI picture for that kind there is no junction slot at all (no drawn fallback); the 성남IC exit is AI-only too; v246: the sign of the branch we do not take is shown too (the road we leave, '① 경부 ↑')", fn: s160 },
+    { id: 'S160', name: "S160 hard rule — a junction picture is only that place's own picture traced from Naver's screen (jxs_<spot>), in the drawer (driver 2026-12-26 '초기 기존 파란색 길 이런것도 없애주고, 최신 버전 기준으로 모두 업데이트 해주고 기존 방식은 버려줘'; before that v245 '내가 만든 AI 그림으로만 밑에다 보여 주는 거지', first said 2026-11-15 v108/v109): from 600 m before 판교분기점 '일산, 구리' the drawer slot holds just the two jxs_1020 pictures (day/night), 4:3 and drawer-wide, with the sign fully shown, no drawn svg, no scene, no colour row on the guidance card while the pink line is still worked out; without that place's picks there is no junction slot at all, even when old-style picks (junc_* kind pictures, jx_* and jx2_* shape pictures) are put back; ramps, forks, flyovers and underpasses with no picture of their own show no slot; the picks table has no old-style names, the app has no old picture choosers, the page has no place-name or third-board slot; past the junction the slot is gone", fn: s160 },
     { id: 'S161', name: "S161 turns that follow closely (v246, driver '우회전하고 또 우회전 하는 상황, 성남으로 들어올 때 좀 많이 헷갈리게 돼 있더라. 미리 보여주는 거 조금 개선이 필요해', 성남 여수사거리 east: right, 30 m left, 220 m right): 150 m before the first turn the next row becomes a green '이어서' row with a big arrow, '30m' and '› 220m' for the turn after; the 300 m voice adds '이어서 30미터 앞 왼쪽 방향, 다시 220미터 앞 오른쪽 방향'; a next turn 400 m away keeps the small row", fn: s161 },
-    { id: 'S162', name: "S162 Naver-style junction picture jx (2026-11-25, driver sent Naver's 성남IC junction view: '그냥 네이버지도처럼 만들어 달라니까, 자바스크립트로 그리지 말고 AI로 — 헷갈리고 사고 날 것 같아 방향 잘못 틀어서'): with jx AI pictures picked, 100 m before 판교분기점 '일산, 구리' the drawer slot is the 3:2 AI picture (day/night, no drawn svg, not mirrored), the route sign '일산' sits on the right board and the other branch '경부' on the left board, both inside the picture and not cut, and '일산' is painted under the green lanes on the right; at the same junction from 학의 ('구리, 성남', keep left on the main road) the 'stay' picture is used as is with the route sign on the left board; without jx pictures the old AI picture is used; the left fork '서울' (팔당→하남IC) mirrors the fork picture and swaps boards and the painted name", fn: s162 },
     { id: 'S163', name: "S163 joining a section after its start camera (2026-11-25, driver's rule '시작점 뒤에서 들어오면 구간단속은 해당 안 됨'; real case: 신갈동 → 경부 상행 about 1.7 km past the 신갈→죽전 110 start camera, the end camera was still shown as '구간 110' from 2200 m): synthetic OSM-shaped routes — the control route from 2 km before the start camera opens the 110 section and shows the end camera as the section end; the join route must show no section card, no average meter and no section voice; v251, as Naver does (keys session check): the end camera is an ordinary '110 과속단속' camera (red 110 sign, yellow '과속단속' tag, voice '단속 카메라. 제한속도 110')", fn: s163 },
     { id: 'S164', name: "S164 cameras past a U-turn point (v248, driver 2026-11-25 08:41 at 야탑역사거리 southbound on 성남대로: '이건 유턴이라서 지나가는 게 아니라 안 나와도 돼, 네이버지도 봐봐'): the southbound signal/speed 60 (#22941) has its stop line 11 m past the U-turn point, so on the U-turn route it never shows; on a straight route through the same spot it is still announced", fn: s164 },
     { id: 'S165', name: "S165 '비보호' badge and square lane boxes (v248, driver 2026-11-25: '우리는 비보호를 여기다가 써줘도 좋을 거 같아' at the top right of the guidance row, and '네이버지도 화살표 안내 쟤네는 정사각형인데 우린 약간 세로로 길잖아'): an unprotected left turn shows a blue '비보호' badge at the top right of the turn row and drops the word from the text ('좌회전 · …'), the next guide has no badge; the map lane tip draws every lane as its own 30×30 box with a 3 px gap", fn: s165 },
-    { id: 'S166', name: "S166 the branch we do not take, lane names and lane colour (v249, driver 2026-11-25 with Naver's 판교분기점 '일산 안양 | 판교': '여기는 일산 안양 이렇게 알려주잖아 … 차선이랑 바닥에 있는 것도 저렇게 다르게', and 신갈분기점 '초록색 따라가게끔'): at 판교분기점 from 학의 ('구리, 성남', staying on the main road) the other sign shows the OSM ramp destinations '부산 대전'; with Naver-style pictures the other board says '부산 대전', the route lanes are painted '구리/성남' and the other lanes '부산/대전', and the picture is the sky-blue variant (no colour line); at 판교분기점 from 서울TG ('일산, 구리', pink colour line) the pink variant is used", fn: s166 },
-    { id: 'S167', name: "S167 junction pictures matched to Naver (v253, jx comparison table): no picture for a main-road stay without lane data (판교JC from 학의) or an unnamed city fork (팔당 '서울'); a picture for 신갈JC '대전' (stay with lane data) naming the ramp '인천, 원주'; 서하남교차로 keeps Naver's '왼쪽 방향' and names 하남 on the other board; 기흥IC exit is 2+2 pink, 신갈JC '원주, 인천' 4+1 green, 판교IC 2+2 with both route lanes '분당/판교'", fn: s167 },
-    { id: 'S168', name: "S168 lane counts from OSM where there is no HD-map lane data (v255, parent session: Naver 하남분기점 4+2, 서하남IC 2-lane exit): at 하남분기점 (중부 westbound, '판교, 서하남') and 서하남IC ('강동, 서하남') OSM gives 2 route lanes + 4 other lanes, so the picture is 4+2 when one is picked and the closest existing shape (2+2) until then; 성남IC (ramp lanes not in OSM) stays 4+1; 판교IC (HD-map 'SB|S|S|S|S|R|R') becomes 4+2 too once picked", fn: s168 },
-    { id: 'S169', name: "S169 Naver-style junction picture v2 (v256, parent session checklist after the driver's 성남IC complaint '봐바 이거 안돼 … 비슷하게 좀 만들어 줘'): with v2 pictures picked, the picture is 4:3 and as wide as the drawer; the shape follows the real lane counts (성남IC 4+1, 판교분기점 from 서울TG 4 + 1 + 2, 하남분기점 4+2, 신갈분기점 '대전' main road 4 + exit 1 with the bus lane not painted); every visible lane carries a bold label about a third of the lane width tall, the lanes not taken say the OSM destination at that split ('서울') or else the road name ('중부', board '수도권제1순환'; v257: never a rest-area direction city), the exit board has no route shield and an exit-number tab ('2B 성남'), and the route lanes at 판교분기점 are green 1 + pink 2", fn: s169 },
+    { id: 'S167', name: "S167 junction pictures matched to Naver (v253, jx comparison table): no picture for a main-road stay (판교JC from 학의) or an unnamed city fork (팔당 '서울'); 신갈JC '대전' shows its own picture (jxs_sg1) naming the ramp '인천, 원주'; 서하남교차로 keeps Naver's '왼쪽 방향', shows jxs_sh1 and names 하남 on the other board; 기흥IC '기흥', 신갈JC '원주, 인천' and 판교IC '분당, 판교' show no picture until they have one of their own (S160), then only that", fn: s167 },
     { id: 'S170', name: "S170 driver feedback after the v262 night drive (2026-11-26): with the turn 3.4 km away the '이어서' row leaves the card and becomes a chip beside it ('↱ 160m'), near the turn the row stays; a far rest area is a chip under the turn chips (closest first); remaining distance, time, ETA and '안내 종료' sit in the bottom-centre bar, not in the card; with a waypoint the top line is the waypoint with an orange '경유' tag and the destination below; the trip card is bottom right, the feedback button bottom left; lane labels follow each picture's measured lane centres (day and night sets)", fn: s170 },
     { id: 'S171', name: "S171 camera fixes from the Naver check of the night-drive reports (2026-11-26): rear cameras look like Naver's '60 후면단속' — black band '후면단속', voice '후면단속 카메라', after passing '후면단속 중' with the speed warning for about 100 m (마북 삼거리 #21024 southbound); the 분당수서로 signal camera #22322 above 백현지하도로 is not given to a car in the underpass below (Naver's 백현지하차도 entry guide 1.24 km before; the same route driven on the surface — section 분당수서로, entry guides turned into straight guides — still gets it); 탄천 80 #22931/#22952 sit on Naver's pole and the warning distance matches it; the four Naver rear cameras carry the rear flag", fn: s171 },
-    { id: 'S172', name: "S172 junction-picture lane labels like Naver (v267–v268, parent session side by side with Naver's 330 m pictures): one label size per picture (two-line labels 86% of it), the label row low in the picture with no label below the picture's bottom edge, no two labels overlapping (2 px apart at most), labels centred inside the picture; through lanes say what Naver says at the checked spots — 서하남IC '구리 대전' (board still '구리'), 판교IC '대전 부산'", fn: s172 },
+    { id: 'S172', name: "S172 junction-picture lane labels like Naver (v267–v268, parent session side by side with Naver's 330 m pictures): one label size per picture (two-line labels 86% of it), the label row low in the picture with no label below the picture's bottom edge, no two labels overlapping (2 px apart at most), labels centred inside the picture; through lanes say what Naver says at the checked spots — 서하남IC '구리 대전' (board still '구리'), 판교분기점 '서울 ×4 · 일산 안양 · 구리 성남 ×2', 신갈분기점 '대전 ×4 · 원주', 수원신갈IC '대전 ×4 · 수원 신갈 ×2' (per-spot pictures; the shape pictures are gone)", fn: s172 },
     { id: 'S173', name: "S173 chips do not blink (v269, driver on the road: '오른쪽 휴게소가 되게 깜빡깜빡'): driving past the 5 km rest-area and 1 km next-turn thresholds at 1 fix a second with ±15 m GPS noise, each chip changes between chip and card row at most once per crossing, the same chip element stays while its text counts down (no rebuild, the enter animation runs once), and a rest area that loses the highway check for a few fixes stays shown", fn: s173 },
     { id: 'S174', name: "S174 section start passed (v271, driver: '구간 단속 시작할 때 통과 말고 시작으로'): 30 m before the 수도권제1순환 100 section start (#22907, route from 서울TG) the card shows the distance, right after it shows '시작' instead of '통과' with the section card open, it stays to about 60 m like Naver's start badge (+55 m shown, +97 m gone), and is gone by 80 m; the section card stays", fn: s174 },
     { id: 'S175', name: "S175 route-first camera matching while guiding (v274, driver: '설정한 길안내가 있는데 한번씩 과속단속이 다른 일반길·밑길로 튀어'): (a) a place text 'A→B' that agrees with the guidance no longer lets an opposite-direction camera through when neighbouring cameras with the same or reversed text back its stored direction (아암대로 #23244 171°, #23148 '송도3교4→정비단지입구3' 350° 900 m south; driven northbound it stays quiet, southbound it still alerts — a camera whose neighbours contradict its direction still follows the text, S47 하남 J2735); (b) briefly off the route (GPS drift, rerouting), a camera on the road the car is really on is not picked by straight-line matching for 15 s, after 15 s off the route it is (탄천 80 #22931 with a route 150 m away); (c) v276: the 60 box camera Naver shows on 아암대로 northbound 268 m north of #23244 (data/driver_spots.json, Naver-confirmed + box flag 8) alerts northbound as '박스형 과속단속' 60 and not southbound", fn: s175 },
@@ -3114,10 +3031,8 @@
     { id: 'S185', name: "S185 straight-on at forks (v290, driver '직진해야하는 코스면 그냥 직진으로', '원래 저렇게 안보여줬잖아' — deliberately unlike Naver's side-step arrow): 신갈분기점 '대전' (main road kept) and 보정교차로삼거리 '신갈' 오른쪽 도로 주행 (8°) show a plain ↑, '직진' text and '○○ 방면 직진입니다'; 서하남교차로 '강동', 신갈분기점 '원주, 인천', 하남분기점 and 수원신갈IC '수원, 신갈' keep their left/right", fn: s185 },
     { id: 'S186', name: "S186 section card closes off the section road (v290, feedback '구간 단속 시작 지점만 지나고 끝나는 지점 안 지났을 때 계속 나옵니다'): 900 m into the 서울TG 100 section a reroute onto another road closes it quietly; without guidance, turning back 800 m closes it; following the route keeps it open", fn: s186 },
     { id: 'S187', name: "S187 '텍스트로 보내기' fills the text box by voice (v291, driver '그냥 텍스트로 보내기 < 뭐 이런 단어면 좋겠어 / 그리고 음성으로 텍스트 채우는 느낌으로'): with /health stt the sheet opens and records at once, the words ('여기 카메라 위치가 틀려요') fill the box within a few seconds, an edited box is not overwritten, '보내기' sends a text item (how 'stt') with the recording under the same qid; '다시' clears and records again; a failed /stt sends the recording (how 'audio'); a Worker without stt keeps the plain text box", fn: s187 },
-    { id: 'S188', name: "S188 junction pictures never draw more lanes than we know (v292–v293, note 09:04 '2차선인데도 불구하고 4차선 팝업이 뜨면서 1,2차선은 직진, 3,4차선은 빠지는'): the fork inside 수원신갈IC ('오산, 신갈', 3 lanes in), 판교IC '분당' and 하남IC '서울, 판교' (inside the ramp, lanes unknown) and 여수사거리 (ordinary road, no data) use the plain fork picture instead of 2 + 2; 보정교차로삼거리 '신갈' shows no picture, like Naver; 성남IC with a 2-lane approach and unknown branches uses the plain 2-lane exit picture instead of 4 + 1; 성남IC (4 in) stays 4 + 1, 하남분기점 4 + 2, and 서하남교차로 '강동' (checked against Naver) stays 2 + 2", fn: s188 },
-    { id: 'S189', name: "S189 Naver-style curving exit picture only where checked against Naver (v293, driver '신갈JC원주는 왼쪽처럼 보여주는게 더 좋아보이는데'): 신갈분기점 '원주, 인천' uses x41c (gore close, ramp curving sharply right) once that picture exists and x41 until then; 성남IC is not in the table and keeps x41", fn: s189 },
     { id: 'S190', name: "S190 a route shield only on the branch that really is that road (v294, parent session: 하남IC in-ramp board showed ㉟ on '서울 판교' where Naver has ⑩⓪ — ㉟ belongs to '대전 호법'): no shield on in-ramp splits (하남IC '서울, 판교') or after leaving the expressway (수원신갈IC '오산, 신갈', 송파IC '위례'); 신갈분기점 '대전' ①, '원주, 인천' ⑤⓪, 하남분기점 ⑩⓪ and the 하남IC '서울, 대전' entry ㉟ stay", fn: s190 },
-    { id: 'S191', name: "S191 the junction picture stays through an in-ramp split right after it, as Naver does (v298, parent session; keys' Naver 신갈분기점 남행: after '원주, 인천' the card turns to '↑ 58m 원주' and the picture stays): 60 m and 20 m before 신갈분기점 '원주' 직진 the '원주, 인천' picture is still up; 판교분기점 '구리, 성남' (more than 250 m on) is not held", fn: s191 },
+    { id: 'S191', name: "S191 the junction picture stays through an in-ramp split right after it, as Naver does (v298, parent session; keys' Naver 신갈분기점 남행: after '원주, 인천' the card turns to '↑ 58m 원주' and the picture stays): 60 m and 20 m before the in-ramp '민속촌' split of 수원신갈IC the picture of the split 115 m before it ('수원, 신갈', jxs_s564) is still up; 판교분기점 '구리, 성남' (more than 250 m on, with its own picture) is not held; v437 places where Naver keeps the picture through the guide right after it (JX_SPOT hold, checked on the tour's Naver frames): 45 m and 8 m before 동작대교분기점 '흑석동' (60 m after the '과천, 이수교차로' exit) the exit picture jxs_djk1 is still up; it is not a distance rule — 목동 '목동아파트' 왼쪽 방향 (62 m after the split) shows no picture, as on Naver", fn: s191 },
     { id: 'S192', name: "S192 per-spot junction pictures where the driver drives (v298, parent session '곳마다 그림 만들어', keys' Naver 330 m): 판교분기점 '일산, 구리' on the 구리 route shows jxs_1020 with only the two 구리 lanes painted pink, lane names 서울 ×4 · 일산 안양 · 구리 성남 ×2 and the one exit board '수도권제1순환 고속도로'; 수원신갈IC keeps the shape picture until both day and night jxs_303 exist, then 대전 ×4 · 수원 신갈 ×2 under one centred board; 서하남IC jxs_839 has both boards on the right; v306 판교IC 남행 '대전, 신갈분기점' shows jxs_1021 (분당 · 판교 · 수지 + two pink route lanes 부산 대전 · 부산 수원, boards '대전 신갈분기점' and '분당 판교 수지') like Naver, and the 분당 route there does not; v311 탄천IC (no junc_dest split there — found by the guide point): the '직진' guide shows jxs_tc1 under the viaduct (용인 ×2 · pink 분당 · grey 수서, blue board '분당') and the right entry shows jxs_tc2 (판교 ×2 · blue 용인, blue boards '판교' · '용인') like Naver; v312 commute-route pictures checked on Naver: 판교분기점 경부 '대전, 판교' (jxs_s339, 일산안양 ×5 + pink 대전판교 ×2), 판교분기점 '구리, 성남' (jxs_n222, a Y with pink 구리성남 ×2, green boards), 수원신갈IC '오산, 신갈' (jxs_s538)", fn: s192 },
     { id: 'S193', name: "S193 navigation volume from the bottom strip (v299, driver feedback 2026-11-29 '내비게이션 음량 조절을 했으면 좋겠습니다', '독바쪽 누르면 설정 가능하게끔'; v300 'UI가 구려가지고 스와이프나 터치 잡고 올렸다 내렸다'): tapping the strip opens the button row with '음량 100%'; '음량' opens a vertical bar you drag or tap (0% bottom, 100% middle, 200% top, 5% steps); the value is kept on the device, and sets the gain every beep and recorded voice goes through (browser speech gets the same volume up to 100%)", fn: s193 },
     { id: 'S194', name: "S194 one off-route, one reroute (v300, driver 2026-11-30 '이탈이 너무 잦은데?' · '2번 3번 계속 경로 이탈을 하는 거 같더라고 새 경로를 찾으면서'; tester trips #7rol 14:14 and #u0cs 23:42 of 11-29: the held reroute answer was dropped 2 s after it came while the car was still turning onto it 6-21 m away, then '경로를 벗어났습니다' again 20 s later): (a) a car turning slowly onto the new road (60° off, 14 km/h, fixes every 0.2 s) keeps the held answer and gets on it — one route call, one '경로를 벗어났습니다', one '새 경로로 안내합니다'; (b) when two held answers on a parallel road 40 m away are dropped and the app asks again 20 s later, '경로를 벗어났습니다' is still said once; (c) an answer on a road the car only crosses is still dropped soon after, and the first departure is still caught within 50 m", fn: s194 },
@@ -4326,16 +4241,10 @@
     };
     const go = (s) => { const a = pointAt(R, s); feed(a.p, 25, a.h); t.renderNav(); };
     const snap = () => {
-      const el = document.getElementById('juncCard'), img = el.querySelector('#juncSvg img.jv-day');
-      return { text: text('#turnText'), kind: t.turnKind(t.nav.next), junc: visible('#juncCard'), main: el.classList.contains('main'), left: el.classList.contains('left'),
-        img: img ? img.getAttribute('src').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '') : '', flip: img ? getComputedStyle(img).transform : '',
-        // v197: 본선 그대로는 네이버식 장면 jc-main (본선 차로를 칠함), 표지판에 경부 방패 1
-        scene: (() => { const sv = el.querySelector('#juncSvg svg.nv'); return sv ? sv.getAttribute('class').replace(/^nv /, '') + ':' + sv.dataset.go : ''; })(),
-        straightSign: !!el.querySelector('#juncLabel .sg-arrow path[d^="M12 28V10"]'), sign: text('#juncLabel'),
+      return { text: text('#turnText'), kind: t.turnKind(t.nav.next), junc: visible('#juncCard'),
         // v143: 안내 칸 그림 — 본선 그대로는 네이버 '도로 주행' 그림(ml/mr), '오른쪽 방향'은 굵은 화살표 하나(sr 그림)
         icon: (() => { const ti = document.querySelector('#turnIcon svg, #turnIcon img'); if (!ti) return ''; if (ti.tagName === 'IMG') return ti.getAttribute('src').replace(/^.*\/img\/ai\//, '').split('__')[0]; return (ti.getAttribute('class') || '').replace(/\s+/g, ' ').trim(); })() };
     };
-    const unstash = stashJx();
     try {
       softReset();
       await planAndStart(R);
@@ -4344,13 +4253,13 @@
       for (let s = 940; s <= 2000; s += 20) go(s);
       r.pangyo = snap();                     // 판교분기점 500m 앞
     } finally {
-      unstash();
       t.endNav(); softReset();
     }
     const a = r.singal, b = r.pangyo;
-    // v253 (jx 비교표 1번): 차로 단면이 없는 본선 그대로(이 합성 길)는 네이버처럼 분기점 그림 칸이 없다 — 글·아이콘은 그대로 '직진'
-    const ok = !!a && !!b && a.kind === 's' && a.text === '신갈분기점에서 직진 · 서울 방면' && !a.junc && a.scene === '' &&
-      b.kind === 'kr' && /오른쪽 방향/.test(b.text) && b.junc && !b.main && !b.straightSign &&
+    // v253 (jx 비교표 1번): 본선 그대로(이 합성 길)는 네이버처럼 분기점 그림 칸이 없다 — 글·아이콘은 그대로 '직진'
+    // 갈림 그림 고정 규칙(S160): 그 자리 그림(jxs_<곳>)이 없는 곳 — 이 합성 길은 어느 곳도 아니다 — 은 '오른쪽 방향' 갈림에도 그림 칸이 없다 (예전에는 옛 파란 갈림 그림이 떴다)
+    const ok = !!a && !!b && a.kind === 's' && a.text === '신갈분기점에서 직진 · 서울 방면' && !a.junc &&
+      b.kind === 'kr' && /오른쪽 방향/.test(b.text) && !b.junc &&
       /\bti-s\b/.test(a.icon) && b.icon === 'sr';   // v290 (운전자 '원래 저렇게 안보여줬잖아'): 본선 그대로는 그냥 ↑ (v143 의 ml 을 거둠)
     return { pass: ok, detail: JSON.stringify(r) };
   }
@@ -5010,11 +4919,9 @@
     const onA = dest(turn, 90, 200), onB = dest(turn, 90, 400), off = dest(turn, 0, 800), side = dest(turn, 270, 500);
     const data = (pEnd, gEnd) => t.setColorLines({ v: 1, rows: [[spot.lat, spot.lng, 0, [['g', gEnd.lat, gEnd.lng], ['p', pEnd.lat, pEnd.lng]], '시험분기점']] });
     const el = () => document.getElementById('colorRow');
-    // v245 고정 규칙: 유도선 갈림 그림(안내 카드 맨 위)은 그리지 않는다 — 줄은 늘 숨김, 어느 색 선을 따라가는지는 자료(colorLineAhead)로 본다
+    // v245 고정 규칙: 유도선 갈림 그림(안내 카드 맨 위)은 그리지 않는다 (그리던 코드도 뺐다) — 줄은 늘 숨김, 어느 색 선을 따라가는지는 자료(colorLineAhead)로 본다
     const ahead = () => t.colorLineAhead() || {};
-    const row = () => ({ shown: visible('#colorRow'), c: ahead().c || '', name: ahead().name || '', side: ahead().side || '',
-      pic: !!document.querySelector('svg.sp-pic:not([hidden])') && visible('#colorRow'),
-      scene: (() => { const p = document.querySelector('#juncCard:not([hidden]) svg.nv .nv-cl'); return p ? p.style.fill : ''; })() });
+    const row = () => ({ shown: visible('#colorRow'), c: ahead().c || '', name: ahead().name || '', side: ahead().side || '' });
     const go = (RR, m) => { const a = pointAt(RR, m); feed(a.p, 25, a.h); t.renderNav(); };
     const drive = async (pEnd, gEnd, upto) => {
       data(pEnd, gEnd);
@@ -5078,8 +4985,8 @@
       await t.loadColorLines();
       softReset();
     }
-    // v245: 줄·그림은 어디에도 없다(shown·pic·scene 모두 거짓) — 고르는 규칙(자료)은 그대로
-    const none = (x) => x && !x.shown && !x.pic && !x.scene;
+    // v245: 유도선 줄은 어디에도 없다 — 고르는 규칙(자료)은 그대로
+    const none = (x) => x && !x.shown;
     const ok = none(r.pink) && r.pink.c === 'p' && r.pink.side === 'r' && r.pink.name === '시험분기점' &&
       none(r.passed) && r.passed.c === '' &&
       none(r.green) && r.green.c === 'g' &&
@@ -6588,103 +6495,6 @@
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
-  // S130: 네이버식 분기점 장면 (v197, 운전자가 네이버 경부 하행 신갈JC '571m 대전' 확대 그림을 보내며 '이런거 참고해주고 적용해줘',
-  //       '우리 방식 대로 AI이미지 활용을 해서', 유도선은 '글씨로 보여주는것보다 그림이 훨씬'). 북쪽으로 곧은 3km 경부고속도로, 1.5km 신갈분기점.
-  //   (a) '원주, 인천' 오른쪽 방향 + 분기 단면(SB|S|S|S|R|R, 경로는 R 갈래) + 분홍 유도선: 600m 앞 그림이 6차로, 5·6차로를 분홍으로 칠함(네이버처럼), 버스 차선 파랑,
-  //       표지판 둘(오른쪽 '[50] 원주 인천 ↗', 왼쪽 경부 '[1] ↑'), 차로 칸·유도선 줄은 숨김 (그림에 있으니)
-  //   (b) 같은 곳, 자료 없음: 갈림길 2 + 2, 오른쪽 둘 칠함, 다른 갈래 표지는 모르니 없음
-  //   (c) '서울' 본선 그대로(왼쪽 도로 주행) + 단면(경로는 본선): 본선 2·3·4차로 칠함(버스 칸 빼고), 왼쪽 '[1] 서울 ↑' 하나
-  //   (d) 밤에는 칠한 차로가 밤 색, AI 풍경이 밤 그림   (e) 그림을 끄면(설정) 유도선은 줄로 — 글자 없이 작은 도로 그림 + 오른쪽
-  async function s130() {
-    const t = T(), r = {}, prevJ = t.prefs.junction;
-    const raw = [];
-    for (let k = 0; k <= 30; k++) raw.push(dest(NAV_ORIGIN, 0, 100 * k));
-    const path = raw.map((p) => [round6(p.lng), round6(p.lat)]);
-    const P = path.map((x) => ({ lat: x[1], lng: x[0] }));
-    const cum = [0];
-    for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + hav(P[i - 1], P[i]));
-    const total = cum[cum.length - 1];
-    const mkR = (g) => ({
-      route: { distance: r0(total), duration: r0(total / 25 * 1000), tollFare: 0, fuelPrice: 300, path,
-        guide: [Object.assign({ i: 15, d: r0(cum[15]), ms: 60000 }, g), { i: 30, t: 88, s: '목적지', d: r0(total - cum[15]), ms: 60000 }],
-        sections: g.t === 41 ? [{ i: 0, n: 31, name: '경부고속도로', speed: 80, cong: 1 }]   // 본선 그대로: 한 구간이 안내 지점을 지나 이어짐 (mainKeep)
-          : [{ i: 0, n: 16, name: '경부고속도로', speed: 80, cong: 1 }, { i: 15, n: 16, name: '영동고속도로', speed: 80, cong: 1 }] },
-      P, cum, total, dest: { name: '분기점 장면', addr: '', lat: P[30].lat, lng: P[30].lng } });
-    const EXIT = mkR({ t: 5, s: "신갈분기점에서 '원주, 인천' 방면으로 오른쪽 방향" });
-    const MAIN = mkR({ t: 41, s: "신갈분기점에서 '서울' 방면으로 왼쪽 도로 주행" });
-    const on = dest(NAV_ORIGIN, 0, 2000), off = dest(dest(NAV_ORIGIN, 0, 1700), 270, 300), sec = dest(NAV_ORIGIN, 0, 1350);
-    const forks = (toExit) => ({ rows: [[sec.lat, sec.lng, 0, 'SB|S|S|S|R|R', [[0], [0], [0], [0], [1], [1]]]],
-      ends: (toExit ? [off, on] : [on, off]).map((p) => [p.lat, p.lng]) });
-    const cls = (c) => { const a = dest(NAV_ORIGIN, 0, 1450), b = dest(NAV_ORIGIN, 0, 1900);
-      return { v: 1, rows: [[a.lat, a.lng, 0, [[c, b.lat, b.lng], [c === 'p' ? 'g' : 'p', off.lat, off.lng]], '신갈분기점']] }; };
-    const go = (R, s) => { const a = pointAt(R, s); feed(a.p, 25, a.h); t.renderNav(); };
-    const snap = () => {
-      const el = document.getElementById('juncCard'), sv = el.querySelector('#juncSvg svg.nv'), l1 = document.getElementById('juncLabel'), l2 = document.getElementById('juncLabel2');
-      const cl = sv && sv.querySelector('.nv-cl'), goP = sv && sv.querySelector('.nv-go'), bg = el.querySelector('#juncSvg img.nv-bg.jv-night');
-      return { shown: visible('#juncCard'), nv: el.classList.contains('nv'), kind: sv ? sv.getAttribute('class').replace(/^nv /, '').replace(/ nv-data/, '') : '', data: !!(sv && sv.classList.contains('nv-data')),
-        lanes: sv ? sv.dataset.lanes : '', go: sv ? sv.dataset.go : '', bus: !!(sv && sv.querySelector('.nv-bus')), cl: cl ? cl.style.fill : '',
-        sign1: text('#juncLabel'), side1: /\bsr\b/.test(l1.className) ? 'r' : /\bsl\b/.test(l1.className) ? 'l' : '', straight1: !!l1.querySelector('.sg-arrow path[d^="M12 28V10"]'),
-        sign2: visible('#juncLabel2') ? text('#juncLabel2') : '', side2: /\bsr\b/.test(l2.className) ? 'r' : /\bsl\b/.test(l2.className) ? 'l' : '', straight2: !!l2.querySelector('.sg-arrow path[d^="M12 28V10"]'),
-        goFill: goP ? getComputedStyle(goP).fill : '', bgNight: bg ? getComputedStyle(bg).display : '', place: getComputedStyle(el.querySelector('.jc-head')).display !== 'none',
-        laneRow: visible('#laneRow'), colorRow: visible('#colorRow') };
-    };
-    try {
-      // (a)
-      t.setForkData(forks(true)); t.setColorLines(cls('p'));
-      softReset();
-      await planAndStart(EXIT);
-      for (let s = 20; s <= 900; s += 20) go(EXIT, s);
-      r.a = snap();
-      for (let s = 920; s <= 1620; s += 20) go(EXIT, s);
-      r.aPast = { shown: visible('#juncCard'), laneRow: visible('#laneRow') };
-      t.endNav();
-      // (b)
-      t.setForkData(null); t.setColorLines(null);
-      softReset();
-      await planAndStart(EXIT);
-      for (let s = 20; s <= 900; s += 20) go(EXIT, s);
-      r.b = snap();
-      t.endNav();
-      // (c)
-      t.setForkData(forks(false));
-      softReset();
-      await planAndStart(MAIN);
-      for (let s = 20; s <= 900; s += 20) go(MAIN, s);
-      r.c = snap();
-      // (d) 밤
-      t.setNightMode('on');
-      r.d = snap();
-      t.setNightMode('off');
-      r.dDay = snap().goFill;
-      t.endNav();
-      // (e) 그림 끔 → 유도선 줄
-      t.setForkData(null); t.setColorLines(cls('p'));
-      t.prefs.junction = false;
-      softReset();
-      await planAndStart(EXIT);
-      for (let s = 20; s <= 700; s += 20) go(EXIT, s);
-      const row = document.getElementById('colorRow'), sw = row.querySelector('.cl-sw svg');
-      r.e = { shown: visible('#colorRow'), text: text('#colorText'), icon: !!row.querySelector('.cl-sw svg.sp-pic .sp-band') && !row.querySelector('.cli-cl'), side: row.dataset.side || '',
-        flip: sw ? getComputedStyle(sw).transform : '', aria: row.getAttribute('aria-label') || '', junc: visible('#juncCard') };
-      t.endNav();
-    } finally {
-      t.prefs.junction = prevJ;
-      t.setNightMode('auto');
-      t.setForkData(null); await t.loadForks();
-      t.setColorLines(null); await t.loadColorLines();
-      softReset();
-    }
-    const a = r.a || {}, b = r.b || {}, c = r.c || {}, d = r.d || {}, e = r.e || {};
-    const ok = a.shown && a.nv && a.kind === 'jc-fork' && a.data && a.lanes === '6' && a.go === '5,6' && a.bus && /246, 140, 192/.test(a.cl) &&
-      a.sign1 === '50원주인천' && a.side1 === 'r' && !a.straight1 && a.sign2 === '1경부' && a.side2 === 'l' && a.straight2 && !a.place &&
-      !a.laneRow && !a.colorRow && r.aPast && !r.aPast.shown &&
-      b.shown && b.nv && !b.data && b.lanes === '4' && b.go === '3,4' && !b.cl && b.sign1 === '50원주인천' && b.sign2 === '1경부' /* v207: 갈림길도 다른 갈래 표지 */ &&
-      c.shown && c.kind === 'jc-main' && c.data && c.go === '2,3,4' && c.sign1 === '1서울' && c.side1 === 'l' && c.straight1 && c.sign2 === '' && !c.laneRow &&
-      d.shown && d.goFill && d.goFill !== r.dDay && d.bgNight === 'block' &&
-      e.shown && !e.junc && e.text === '' && e.icon && e.side === 'r' && e.flip === 'none' && /분홍색 유도선 따라가기/.test(e.aria);
-    return { pass: !!ok, detail: JSON.stringify(r) };
-  }
-
   // S131: 후진(후방 카메라) 뒤 이어 가기 (v200, 운전자 '직진했다가 후진할때 후방카메라가 켜지는데 브라우저가 꺼져도 세션이 남게해서 유지할수는 없나').
   //       /events 로 보면 테슬라는 그때 페이지를 새로 연다(새 sid, 80초 남짓 간격, 속도 0) → 길안내 상태를 localStorage 에 남겨 이어 간다.
   //   (a) 안내 중 600m · 구간단속 1.5km 간 상태 · 손으로 바꾼 배율 15 → 5초마다/가려질 때 'tnc.live'(+ 경로 'tnc.liveRoute') 에 남음
@@ -7154,65 +6964,6 @@
       !c2.on && c2.toast === '음성 인식 서버에 연결하지 못했어요 · 버튼으로 보내 주세요' && has(c2.steps, 'onstart') && has(c2.steps, 'error network') && has(c2.steps, 'fail network') &&
       !c3.on && c3.toast === '음성 인식이 응답하지 않아요 · 버튼으로 보내 주세요' && has(c3.steps, 'fail nostart') && c1.panel && c2.panel && c3.panel &&
       d.on && ['tap', 'start', 'onstart', 'onaudiostart'].every((x) => has(d.steps, x));
-    return { pass: !!ok, detail: JSON.stringify(r) };
-  }
-
-  // S138: 색깔 유도선 = 갈림 그림, 맨 위 (v207, 운전자 '이럴 때는 분홍색을 첫 번째 있는 걸로 보여 주고 저 분홍색 선 좌회전 하는 거 보다 그림을 알려 주는 게
-  //       훨씬 더 좋아', '굳이 그림이 표기돼 있으면은 분홍색 화살표로 안 바꿔도 돼', '그리고 우리가 가지 않는 방향이라고 해도 그림에서 표지판에 표기를 해 주는 게 좋아').
-  //   실제 경로 route-seoultg-n (서울TG → 판교분기점 '일산, 구리' 오른쪽 → '구리, 성남' 직진). 2026-11-24 09:39 사진: 990m 앞 안내 밑에 왼쪽으로 휜 분홍 화살표만 있었다.
-  //   (a) 990m 앞: 안내 카드 맨 위(회전 줄 위)에 갈림 그림 — 경부 본선은 곧게(흐린 '① 경부'), 우리 갈래는 오른쪽(분홍 선, 진한 '[100] 일산 · 구리').
-  //       분홍 화살표 없음, 회전 줄은 원래 초록 화살표·거리 그대로, 그림에는 거리 숫자 없음(바로 밑 줄에 있다)
-  //   (b) 600m 앞: 분기점 확대 그림이 맡는다 — 분홍 차로, 표지 둘(우리 '100일산구리', 다른 갈래 '1경부'), 그림 줄은 숨김
-  //   (c) 밤: 그림의 길이 어두운 색
-  async function s138() {
-    const t = T(), r = {};
-    const fx = await (await realFetch(harnessDir + 'fixtures/route-seoultg-n.json', { cache: 'no-store' })).json();
-    const P = fx.path.map((x) => ({ lat: x[1], lng: x[0] }));
-    const cum = [0];
-    for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
-    const SR = { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '판교분기점', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
-    const go = (m) => { const a = pointAt(SR, m); feed(a.p, 25, a.h); t.renderNav(); };
-    const el = () => document.getElementById('colorRow');
-    const snap = () => {
-      const row = el(), turn = document.querySelector('#navPanel .turn');
-      return { shown: visible('#colorRow'), first: !!(row.nextElementSibling && row.nextElementSibling === turn), kind: row.dataset.kind || '', side: row.dataset.side || '',
-        pic: !!row.querySelector('svg.sp-pic .sp-band'), arrow: !!row.querySelector('.cli-cl'), dist: text('#colorDist'),
-        ours: (row.querySelector('.sp-ours') || {}).textContent || '', oursNo: !!row.querySelector('.sp-ours .sg-shield'),
-        other: (row.querySelector('.sp-other') || {}).textContent || '', otherDim: (() => { const o = row.querySelector('.sp-other'); return o ? +getComputedStyle(o).opacity : 1; })(),
-        turnDist: text('#turnDist'), turnGreen: !!document.querySelector('#turnIcon svg, #turnIcon img') && !document.querySelector('#turnIcon .cli-cl'),
-        road: (() => { const q = row.querySelector('.sp-road'); return q ? getComputedStyle(q).stroke : ''; })() };
-    };
-    try {
-      softReset();
-      await planAndStart(SR);
-      const g55 = cum[55];
-      for (let m = 50; m <= g55 - 990; m += 30) go(m);
-      go(g55 - 990);
-      // v215: 해가 진 뒤에는 지도가 이미 밤이라 낮 색과 밤 색을 견줄 수 없었다 — 낮으로 놓고 잰다
-      document.getElementById('map').classList.remove('night');
-      t.renderNav();
-      r.a = snap();
-      document.getElementById('map').classList.add('night');
-      t.renderNav();
-      r.c = { road: snap().road };
-      document.getElementById('map').classList.remove('night');
-      t.renderNav();
-      for (let m = g55 - 960; m <= g55 - 600; m += 30) go(m);
-      try { document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) { /* 무한 */ } }); } catch (e) { /* 미지원 */ }
-      t.renderNav();
-      r.b = { row: visible('#colorRow'), junc: visible('#juncCard'), cl: !!document.querySelector('#juncCard:not([hidden]) svg.nv .nv-cl'),
-        sign1: text('#juncLabel'), sign2: visible('#juncLabel2') ? text('#juncLabel2') : '', dim2: +getComputedStyle(document.getElementById('juncLabel2')).opacity };
-      t.endNav();
-    } finally {
-      document.getElementById('map').classList.remove('night');
-      t.applyNight();   // v215: 지금 시각의 낮·밤으로 되돌린다
-      softReset();
-    }
-    const a = r.a || {}, b = r.b || {}, c = r.c || {};
-    const ok = a.shown && a.first && a.kind === 'ramp' && a.side === 'r' && a.pic && !a.arrow && a.dist === '' &&
-      a.ours === '100일산 · 구리' && a.oursNo && a.other === '1경부' && a.otherDim < 0.9 && /^1\.0km$|^990m$/.test(a.turnDist) && a.turnGreen &&
-      b.junc && !b.row && b.cl && b.sign1 === '100일산구리' && b.sign2 === '1경부' && b.dim2 < 0.9 &&
-      c.road && c.road !== a.road;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
@@ -7923,118 +7674,6 @@
       d.asks.join() === '25,70' && d.first === 0 && d.active &&
       e.heading === null && e.asks.join() === '0' &&
       f.rev && !f.fwd && !f.side && !f.far;
-    return { pass: !!ok, detail: JSON.stringify(r) };
-  }
-
-  // S151: 갈림 그림은 실제 길 모양, 표지 글자는 자르지 않는다 (v227, 2026-11-24 운전자 성남IC '그림은 너무 이상하게 표기',
-  //   판교IC '대.. 신갈분...' — '내용이 길더라도 그거를 보여 주는 방법은 없으니까').
-  //   (a) 일반도로(경충대로)에서 고리 연결로로 들어가는 진입(57 왼쪽 진입): 하늘·고속도로 장면이 아니라 위에서 본 경로 그림(고리 그대로, 270° 넘게 휨),
-  //       표지 '일산 · 판교' 다 보임
-  //   (b) 고속도로 위 곧은 진입은 그대로 원근 장면, 아주 긴 방면 이름도 글자마다 다 보이고 그림 칸 안
-  //   (c) 유도선 갈림 그림 표지(fitSigns): 좁은 칸에서 다른 갈래 표지를 빼고 넓히고 줄여서라도 이름을 다 보인다
-  async function s151() {
-    const t = T(), box = TESLA_ONLY, prev = t.prefs.tesla, r = {};
-    const set = (on) => { box.checked = on; box.dispatchEvent(new Event('change')); };
-    const build = (raw, guide, sections, name) => {
-      const path = raw.map((p) => [round6(p.lng), round6(p.lat)]);
-      const P = path.map((x) => ({ lat: x[1], lng: x[0] }));
-      const cum = [0];
-      for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + hav(P[i - 1], P[i]));
-      const total = cum[cum.length - 1];
-      guide.forEach((g) => { g.d = r0(cum[g.i]); g.ms = 30000; });
-      return { route: { distance: r0(total), duration: r0(total / 15 * 1000), tollFare: 0, fuelPrice: 300, path, guide, sections },
-        P, cum, total, dest: { name, addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
-    };
-    const signOk = () => {
-      const card = document.getElementById('juncCard'), lab = document.getElementById('juncLabel');
-      const cb = card.getBoundingClientRect(), lb = lab.getBoundingClientRect();
-      const names = [...lab.querySelectorAll('.sg-row b')];
-      return { text: names.map((b) => b.textContent).join('|'), cut: names.some((b) => b.scrollWidth > b.clientWidth + 1) || lab.scrollWidth > lab.clientWidth + 1 || /…|\.\./.test(lab.textContent),
-        inside: lb.left >= cb.left - 1 && lb.right <= cb.right + 1, fs: Math.round(parseFloat(getComputedStyle(names[0] || lab).fontSize) * 10) / 10 };
-    };
-    const drive = async (R, upto) => { for (let s = 20; s <= upto; s += 20) { const a = pointAt(R, s); feed(a.p, 15, a.h); t.renderNav(); } await sleep(30); t.renderNav(); };
-    try {
-      set(true);
-      // (a) 경충대로 북행 600m → 성남IC: 오른쪽으로 빠져 시계 방향 270° 고리 → 서쪽 고속도로
-      const raw = [];
-      for (let k = 0; k <= 12; k++) raw.push(dest(NAV_ORIGIN, 0, 50 * k));
-      const iG = raw.length - 1;
-      let q = dest(raw[iG], 0, 40), h = 0;
-      raw.push(q);
-      while (h < 270) { h += 10; q = dest(q, h, 7); raw.push(q); }
-      for (let k = 1; k <= 6; k++) raw.push(dest(q, 270, 50 * k));
-      const R1 = build(raw, [{ i: iG, t: 57, s: "성남IC에서 '일산, 판교' 방면으로 왼쪽 진입" }, { i: raw.length - 1, t: 88, s: '목적지' }],
-        [{ i: 0, n: iG + 1, name: '경충대로', speed: 40, cong: 1 }, { i: iG, n: raw.length - iG, name: '수도권제1순환고속도로', speed: 70, cong: 1 }], '고리 시험');
-      softReset();
-      await planAndStart(R1);
-      await drive(R1, 300);
-      const el = document.getElementById('juncCard'), sv = el.querySelector('#juncSvg svg');
-      r.a = { shown: visible('#juncCard'), plan: !!(sv && sv.classList.contains('plan')), nv: el.classList.contains('nv'), turn: sv ? Number(sv.dataset.turn) : 0,
-        go: !!(sv && sv.querySelector('.plan-go') && sv.querySelector('.plan-go').getAttribute('d').length > 50), place: text('#juncPlace'), sign: signOk(),
-        // v238: 비스듬히 내려다본 그림 — 흰 화살표. v240: 문형 틀(nv-gan)에 표지판 — 우리 표지는 갈 쪽(왼쪽 진입 → 왼쪽),
-        //   지금 길(경충대로)이 다른 길로 이어지니 반대쪽에 그 길 표지, 표지판 어디에도 길·칠·화살표가 없다(가리지 않는다)
-        p3: !!(sv && sv.classList.contains('plan3')), arrow: !!(sv && sv.querySelector('.plan-ar') && sv.querySelector('.plan-ar').getAttribute('d').length > 50),
-        // v242: 문형 띠 없이 그림 전체 높이 — 길 그림이 그림 높이의 60% 넘게 차지한다
-        tall: sv ? Math.round(sv.querySelector('.plan-road').getBBox().height / 240 * 100) : 0,
-        mineShown: !document.getElementById('juncLabel').classList.contains('sg-off'),
-        // 표지판(우리 것·다른 갈래)은 모서리에 있어도 그림 칸 안에 다 들어간다 (위·아래·좌·우 2px 넘게 나가지 않는다)
-        inCard: (() => { const cb = el.getBoundingClientRect(); return [document.getElementById('juncLabel'), document.getElementById('juncLabel2')].every((lab) => {
-          if (!lab.innerHTML || lab.classList.contains('sg-off') || !lab.getClientRects().length) return true;
-          const b = lab.getBoundingClientRect(); return b.left >= cb.left + 2 && b.right <= cb.right - 2 && b.top >= cb.top + 2 && b.bottom <= cb.bottom - 2; }); })(),
-        labelSide: document.getElementById('juncLabel').classList.contains('sr') ? 'r' : document.getElementById('juncLabel').classList.contains('sl') ? 'l' : '',
-        other: text('#juncLabel2'), otherSide: document.getElementById('juncLabel2').classList.contains('sr') ? 'r' : '',
-        cover: (() => {
-          if (!sv) return -1;
-          const parts = [...sv.querySelectorAll('.plan-road,.plan-go,.plan-ar')], ctm = sv.getScreenCTM().inverse();
-          let hit = 0;
-          for (const lab of [document.getElementById('juncLabel'), document.getElementById('juncLabel2')]) {
-            if (!lab.innerHTML || lab.classList.contains('sg-off') || !lab.getClientRects().length) continue;
-            const b = lab.getBoundingClientRect();
-            for (let i = 0; i <= 8; i++) for (let k = 0; k <= 4; k++) {
-              const q = new DOMPoint(b.left + b.width * i / 8, b.top + b.height * k / 4).matrixTransform(ctm);
-              if (parts.some((el) => el.isPointInFill(q))) hit++;
-            }
-          }
-          return hit;
-        })() };
-      if (/[?&]hold=1/.test(location.search)) await sleep(9000);   // 눈으로 볼 때만
-      t.endNav();
-      // (b) 고속도로 위 곧은 진입, 아주 긴 방면 이름
-      const raw2 = [];
-      for (let k = 0; k <= 30; k++) raw2.push(dest(NAV_ORIGIN, 0, 100 * k));
-      const long = "'인천국제공항, 영종대교기념관'";   // 방면은 두 이름까지, 5자 넘는 이름만 있을 때 가장 길다 (dirNames)
-      const R2 = build(raw2, [{ i: 12, t: 66, s: '판교IC에서 ' + long + ' 방면으로 오른쪽 고속도로 진입' }, { i: 30, t: 88, s: '목적지' }],
-        [{ i: 0, n: 31, name: '경부고속도로', speed: 80, cong: 1 }], '긴 이름 시험');
-      softReset();
-      await planAndStart(R2);
-      await drive(R2, 600);
-      const sv2 = document.querySelector('#juncCard #juncSvg svg');
-      r.b = { shown: visible('#juncCard'), nv: !!(sv2 && sv2.classList.contains('nv')), sign: signOk() };
-      if (/[?&]hold=1/.test(location.search)) await sleep(9000);   // 눈으로 볼 때만
-      t.endNav();
-      // (c) 유도선 갈림 그림 표지 — 좁은 칸
-      const host = document.getElementById('colorRow').cloneNode(false);
-      host.id = 'fitTest'; host.className = 'colorrow split'; host.hidden = false;
-      host.style.cssText = 'position:fixed;left:10px;top:10px;width:260px;z-index:5000;display:block';
-      host.innerHTML = '<div class="cl-sw" style="width:250px;height:70px">' +
-        '<span class="sp-sign sp-ours sp-far"><i class="sg-shield">' + '</i><span class="sp-names"><b>인천국제공항</b><b>영종대교기념관</b></span></span>' +
-        '<span class="sp-sign sp-other sp-mid"><b>서울외곽순환고속도로</b></span></div>';
-      document.body.appendChild(host);
-      const sw = host.querySelector('.cl-sw'), ours = sw.querySelector('.sp-ours'), oth = sw.querySelector('.sp-other');
-      const fitted = t.fitSigns(sw, ours, [oth]);
-      const sb = sw.getBoundingClientRect(), ob = ours.getBoundingClientRect();
-      r.c = { fitted, inside: ob.left >= sb.left - 1 && ob.right <= sb.right + 1, cut: [...ours.querySelectorAll('b')].some((b) => b.scrollWidth > b.clientWidth + 1) || ours.scrollWidth > ours.clientWidth + 1,
-        names: [...ours.querySelectorAll('b')].map((b) => b.textContent).join('|'), otherOff: oth.classList.contains('sg-off') || !oth.getClientRects().length || (() => { const q = oth.getBoundingClientRect(); return ob.right + 4 <= q.left || q.right + 4 <= ob.left; })() };
-      host.remove();
-    } finally {
-      set(prev);
-      softReset();
-    }
-    const a = r.a || {}, b = r.b || {}, c = r.c || {};
-    const ok = a.shown && a.plan && !a.nv && a.turn >= 200 && a.go && a.place === '성남IC' && a.sign.text === '일산|판교' && !a.sign.cut && a.sign.inside &&
-      a.p3 && a.arrow && a.tall >= 60 && a.mineShown && a.inCard && a.labelSide === 'l' && a.other === '경충대로' && a.cover === 0 &&
-      b.shown && b.nv && b.sign.text === '인천국제공항|영종대교기념관' && !b.sign.cut && b.sign.inside && b.sign.fs >= 10.5 &&
-      c.fitted && c.inside && !c.cut && c.names === '인천국제공항|영종대교기념관' && c.otherOff;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
@@ -9152,80 +8791,12 @@
     } finally {
       softReset();
     }
-    const ok = r.hanamIn && r.hanamIn.no === 0 && r.hanamIn.lead === '' && r.hanamEntry.no === 35 && r.hanamJc.no === 100 && r.singalDj.no === 1 &&
+    // 판의 방패는 그림 칸이 뜰 때만 본다 (갈림 그림 고정 규칙 S160: 그 자리 그림이 없는 곳은 칸이 없고, 숨은 판에는 앞 그림 글자가 남아 있다)
+    const ok = r.hanamIn && r.hanamIn.no === 0 && (!r.hanamIn.shown || r.hanamIn.lead === '') && r.hanamEntry.no === 35 && r.hanamJc.no === 100 && r.singalDj.no === 1 &&
       r.singalWj.no === 50 && r.suwonOut.no === 0 && r.songpaWr.no === 0;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
-  // S189 (v293, 운전자 '신갈JC원주는 왼쪽처럼 보여주는게 더 좋아보이는데', '바로 오른쪽 커브길인데 두개다 직진처럼 그려놓은'): 네이버와 맞춘 곳(JX_CURVE)만
-  //   고어가 가깝고 출구가 급하게 휘는 그림(x41c). (a) 신갈분기점 '원주, 인천' 330m: x41c 그림이 있으면 x41c, (b) 없으면 예전 x41,
-  //   (c) 성남IC '성남, 광주'(표에 없음)는 x41c 그림이 있어도 x41·x41s
-  async function s189() {
-    const t = T(), r = {};
-    const fixture = async (f) => {
-      const fx = await (await realFetch(harnessDir + 'fixtures/' + f, { cache: 'no-store' })).json();
-      const P = fx.path.map((x) => ({ lat: x[1], lng: x[0] }));
-      const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
-      return { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '시험', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
-    };
-    const K = ['jx2_x41c_day', 'jx2_x41c_night'], keep = {};
-    for (const k of K) keep[k] = t.iconPicks[k];
-    const setC = (on) => { for (const k of K) { if (on) t.iconPicks[k] = /_night$/.test(k) ? 'jxn__t__1.webp' : 'jxd__t__1.webp'; else delete t.iconPicks[k]; } t.juncState.key = ''; };
-    const view = () => {
-      const g = t.nav.next, j = t.juncInfo(g);
-      const img = document.querySelector('#juncSvg img.jv-day');
-      return { shown: visible('#juncCard'), shape: t.jxShape2(j, g), curve: t.jxCurveAt(g), src: img ? img.getAttribute('src').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '') : '' };
-    };
-    const at = async (f, re, before) => {
-      const R = await fixture(f);
-      await resetApp(); softReset(); await planAndStart(R);
-      const g = R.route.guide.find((x) => re.test(x.s)), sg = R.cum[Math.min(g.i, R.cum.length - 1)];
-      for (let s = Math.max(0, sg - before - 900); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
-      const a = pointAt(R, sg - before); feed(a.p, 20, a.h);
-      // v298: 운전자 x42c 그림이 들어온 뒤로는 x42c 가 x41c 보다 먼저 — x41c · x41 차례를 볼 때는 x42c 를 잠깐 뺀다
-      const K2 = ['jx2_x42c_day', 'jx2_x42c_night'], keep2 = {};
-      for (const k of K2) { keep2[k] = t.iconPicks[k]; delete t.iconPicks[k]; }
-      setC(true); t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
-      const on = view();
-      setC(false); t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
-      const off = view();
-      // v296: 고른 진짜 그림으로 — 고어 뒤 회색 둘째 차로 '인천', 초록 차로 글자 '원주' 하나
-      for (const k of K) { if (keep[k]) t.iconPicks[k] = keep[k]; }
-      t.juncState.key = ''; t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
-      const real = { shape: t.jxShape2(t.juncInfo(t.nav.next), t.nav.next), side: [...document.querySelectorAll('#juncSvg .jx-side')].map((e) => e.textContent),
-        lanes: [...document.querySelectorAll('#juncSvg .jx-lane.jv-day:not(.jx-side)')].map((e) => e.textContent) };
-      // v297: 출구 두 차로 그림(x42c)이 있으면 그것 — 표지판 세 장(대전 | 원주 ↓ | 인천 ↓), 차로 글자 원주·인천, 경로(원주) 차로만 칠한 그림('_gn')
-      for (const k of K2) t.iconPicks[k] = /_night$/.test(k) ? 'jxn2__t__1.webp' : 'jxd2__t__1.webp';
-      t.juncState.key = ''; t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
-      const img2 = document.querySelector('#juncSvg img.jv-day');
-      const two = { shape: t.jxShape2(t.juncInfo(t.nav.next), t.nav.next), src: img2 ? img2.getAttribute('src').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '') : '',
-        b1: text('#juncLabel'), b2: text('#juncLabel2'), b3: document.getElementById('juncLabel3').hidden ? null : text('#juncLabel3'),
-        lanes: [...document.querySelectorAll('#juncSvg .jx-lane')].map((e) => (e.classList.contains('go') ? '*' : '') + e.textContent) };
-      for (const k of K2) { if (keep2[k]) t.iconPicks[k] = keep2[k]; else delete t.iconPicks[k]; }
-      t.juncState.key = ''; t.renderNav();
-      t.endNav();
-      return { on, off, real, two };
-    };
-    try {
-      await waitFor(() => t.jdData.loaded && t.forksData.loaded, 10000, 100);
-      r.a = await at('route-singal-jc-s.json', /신갈분기점에서 '원주, 인천'/, 330);
-      r.c = await at('route-ring1-pangyo.json', /성남IC에서 '성남, 광주'/, 330);
-    } finally {
-      for (const k of K) { if (keep[k]) t.iconPicks[k] = keep[k]; else delete t.iconPicks[k]; }
-      t.juncState.key = '';
-      softReset();
-    }
-    const a = r.a || {}, c = r.c || {};
-    const ok = a.on && a.on.shown && a.on.curve && a.on.shape === 'x41c' && /^jxd__t__1/.test(a.on.src) &&
-      a.off && a.off.shown && a.off.shape === 'x41' && /^jx2_x41_day/.test(a.off.src) &&
-      c.on && c.on.shown && !c.on.curve && /^x41/.test(c.on.shape || '') && c.on.shape !== 'x41c' &&
-      (!a.real || a.real.shape !== 'x41c' || (a.real.side.length === 2 && a.real.side.every((x) => x === '인천') && a.real.lanes[a.real.lanes.length - 1] === '원주')) &&
-      !(c.real && c.real.side.length) &&
-      a.two && a.two.shape === 'x42c' && /^jxd2__t__1_gn\.webp$/.test(a.two.src) && /원주/.test(a.two.b1) && !/인천/.test(a.two.b1) && /대전/.test(a.two.b2) && /인천/.test(a.two.b3 || '') &&
-      a.two.lanes.join(',') === '대전,대전,대전,대전,*원주,인천' &&
-      c.two && c.two.shape !== 'x42c' && c.two.b3 === null;
-    return { pass: !!ok, detail: JSON.stringify(r) };
-  }
   // S197 (v306, 2026-11-30 하루 '경고 없이 지남' 21% · 68대 중 14대 — 그중 7대가 내부순환로·제2순환(인천-김포)·인천항고가 위에서 아래 일반도로 카메라를 지난 것,
   //   그리고 내부순환로 시속 65 에서 바로 아래 정릉로 50 신호·과속이 400m 앞 경고로 떴다): 빠른 길(도시고속·순환로·고가도로) 길안내 중 그 아래·옆 일반도로
   //   카메라(신호·신호과속·저속·보호구역, 이름이 빠른 길과 다름)는 경로선에서 4m 여도 알리지 않고, 통과 기록은 '나란한 다른 길'(o 2)로 센다.
@@ -9506,10 +9077,10 @@
   }
 
 
-  // S192 (v298 곳마다 그림, 부모 세션 '곳마다 그림 만들어' — keys 네이버 330m): 표(JX_SPOT)에 있는 갈림점에서 낮·밤 그림이 다 있으면 모양 그림 대신 그곳 그림
+  // S192 (v298 곳마다 그림, 부모 세션 '곳마다 그림 만들어' — keys 네이버 330m): 표(JX_SPOT)에 있는 갈림점에서 낮·밤 그림이 다 있으면 그곳 그림 (없으면 그림 칸 없음 — S160)
   //   (a) 판교분기점 '일산, 구리' (구리 길, 색깔 유도선 분홍): jxs_1020 '_npp', 차로 글자 서울 ×4 · 일산 안양 · 구리 성남 ×2 (구리 둘만 경로),
   //       표지는 출구 위 한 장 '수도권제1순환 고속도로', 본선 쪽 표지 없음
-  //   (b) 수원신갈IC '수원, 신갈': 밤 그림이 없으면 예전 모양 그림, 있으면 jxs_303 (대전 ×4 · 수원 신갈 ×2, 표지 한 장 가운데)
+  //   (b) 수원신갈IC '수원, 신갈': 밤 그림이 없으면 그림 칸 없음, 있으면 jxs_303 (대전 ×4 · 수원 신갈 ×2, 표지 한 장 가운데)
   //   (c) 서하남IC '강동, 서하남': jxs_839 (구리 대전 ×4 · 강동 서하남 ×2, 표지 둘 다 오른쪽 — 경로 표지 70% · 다른 갈래 44%)
   // S195 (v303): 목적지 없이 고속도로 — 길안내 때와 같은 다음 휴게소·거리 (150m 안), 반대 방향은 없음
   // S196 (v304, 운전자 2026-11-30 09:51 사진 · '보통 이런경우도 있어서 커브길에서 잘 끊기더라구'): 서하남IC 북행 출구 고리 연결로(시계 방향 약 290°, 340m).
@@ -9668,7 +9239,7 @@
     const left = (sel) => { const e = document.querySelector(sel); return e && e.style.left ? Math.round(parseFloat(e.style.left)) : null; };
     const view = () => {
       const img = document.querySelector('#juncSvg img.jv-day');
-      return { shown: visible('#juncCard'), shape: t.jxShape2(t.juncInfo(t.nav.next), t.nav.next), src: img ? img.getAttribute('src').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '') : '',
+      return { shown: visible('#juncCard'), shape: t.juncPic(t.juncInfo(t.nav.next), t.nav.next), src: img ? img.getAttribute('src').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '') : '',
         lanes: [...document.querySelectorAll('#juncSvg .jx-lane:not(.jv-night)')].map((e) => (e.classList.contains('go') ? '*' : '') + e.textContent).join(','),
         b1: text('#juncLabel'), b2: text('#juncLabel2'), x1: left('#juncLabel'), x2: document.getElementById('juncLabel2').innerHTML ? left('#juncLabel2') : null,
         hwy: document.getElementById('juncCard').classList.contains('hwy') };
@@ -9723,7 +9294,7 @@
     const a = (r.a || {}).real || {}, b0 = (r.b || {}).nonight || {}, b1 = (r.b || {}).both || {}, c = (r.c || {}).both || {};
     const ok = a.shown && a.shape === 'jxs_1020' && /^jxs_1020_[a-z0-9]+__.*_npp.webp$/.test(a.src) &&
       a.lanes === '서울,서울,서울,서울,일산안양,*구리성남,*구리성남' && /수도권제1순환/.test(a.b1) && !a.b2 && a.x1 >= 55 &&
-      b0.shown && !/^jxs_/.test(b0.shape || '') &&
+      !b0.shown && !b0.shape &&
       b1.shown && b1.shape === 'jxs_303' && /^jxsd__t__1(_b)?\.webp$/.test(b1.src) && b1.lanes === '대전,대전,대전,대전,*수원신갈,*수원신갈' && /수원/.test(b1.b1) && !b1.b2 && b1.x1 >= 33 && b1.x1 <= 38 &&
       c.shown && c.shape === 'jxs_839' && c.lanes === '구리대전,구리대전,구리대전,구리대전,*강동서하남,*강동서하남' && /강동/.test(c.b1) && c.x1 >= 67 && c.x1 <= 71 && c.x2 >= 41 && c.x2 <= 45;
     const d = (r.d || {}).real || {}, e = (r.e || {}).real || {}, f = (r.f || {}).real || {}, gg = (r.g || {}).real || {};
@@ -9745,8 +9316,12 @@
   }
 
   // S191 (v298, 부모 세션 · keys 네이버 신갈분기점 남행 2435 '↑ 58m 원주'): 그림을 띄운 분기점을 지나 250m 안에서 연결로가 다시 갈리면 앞 그림을 그대로
-  //   (a) 신갈분기점 '원주' 직진(2435) 60m·20m 앞: 1994 '원주, 인천' 그림(x41c) 그대로, 보이는 안내는 1994
+  //   (a) 수원신갈IC 연결로 안 '민속촌' 오른쪽 도로 주행 60m·20m 앞: 115m 앞 갈림 '수원, 신갈' 의 그 자리 그림(jxs_s564) 그대로, 보이는 안내는 그 갈림
+  //       (처음 보던 신갈분기점 남행 '원주, 인천' 은 그 자리 그림이 아직 없다 — 옛 공용 그림을 없앤 뒤)
   //   (b) 판교분기점 '구리, 성남' 직진(연결로 안, 1020 에서 250m 넘게): 앞 그림을 붙잡지 않는다 (예전대로)
+  //   (c) v437 네이버가 앞 그림을 바로 뒤 갈림 안내까지 그대로 두는 곳 (JX_SPOT 줄의 hold — 투어가 찍은 네이버 화면으로 확인한 곳만):
+  //       동작대교분기점 '과천, 이수교차로' 출구 60m 뒤 '흑석동' 오른쪽 도로 주행 45m·8m 앞 — 출구 그림(jxs_djk1) 그대로 (네이버 t1220e_14: 34m 지나서도 앞 그림)
+  //   (d) 거리로 정하는 것이 아니다: 목동 '목동아파트' 왼쪽 방향(앞 갈림 62m 뒤)은 네이버가 카드만 띄웠다 (t1221_02) — 그림 칸 없음
   async function s191() {
     const t = T(), r = {};
     const fixture = async (f) => {
@@ -9777,84 +9352,19 @@
     };
     try {
       await waitFor(() => t.jdData.loaded && t.forksData.loaded, 10000, 100);
-      r.a = await at('route-singal-jc-s.json', /신갈분기점에서 '원주' 방면으로 직진/, [60, 20]);
+      r.a = await at('route-suwonsingal-s.json', /수원신갈IC에서 '민속촌' 방면으로 오른쪽 도로 주행/, [60, 20]);
       r.b = await at('route-seoultg-n.json', /판교분기점에서 '구리, 성남' 방면으로 직진/, [100]);
+      r.c = await at('route-dongjak-jc-e.json', /동작대교분기점에서 '흑석동' 방면으로 오른쪽 도로 주행/, [45, 8]);
+      r.d = await at('route-mokdong-apt.json', /^'목동아파트' 방면으로 왼쪽 방향/, [45, 8]);
     } finally {
       t.juncState.key = '';
       softReset();
     }
-    const a = r.a || [], b = r.b || [];
-    const ok = a.length === 2 && a.every((v) => v.shown && v.hold && /^jx2_x4(1c?|2c)_day/.test(v.src) && /'원주' 방면으로 직진/.test(v.next) && /'원주, 인천'/.test(v.held)) &&
-      b.length === 1 && !b[0].hold && !/'일산, 구리'/.test(b[0].held);
-    return { pass: !!ok, detail: JSON.stringify(r) };
-  }
-
-  // S188 (v292, 쪽지 09:04 '갈래길 길안내 화면이 팝업될 때 2차선인데도 불구하고 4차선 팝업이 뜨면서 1,2차선은 직진, 3,4차선은 빠지는 것으로 안내되어서
-  //   조금 혼동이 생길 듯'; 부모 세션 '들어오는 길의 OSM lanes 보다 많이 그리지 말 것'): 분기점 그림의 차로가 아는 차로 수보다 많지 않다
-  //   (a) 수원신갈IC 연결로 안 '오산, 신갈' 갈림: 들어오는 길 3차로(OSM junc_dest 'i') → 2 + 2 갈림길 그림(f22) 대신 예전 갈림 그림(junc_fork, 차로 수 없음)
-  //   (b) 성남IC '성남, 광주' 출구: 들어오는 길이 2차로이고 갈래 차로를 모르면 → 4 + 1 그림 대신 예전 출구 그림(junc_ramp, 곧게 가는 2차로)
-  //   (c) 그대로: 성남IC 4 + 1 (x41·x41s, 들어오는 길 4), 하남분기점 4 + 2
-  //   v293 (부모 세션: 차로 수를 모르는 일반도로·연결로 안 갈림도 2 + 2 를 그리지 않는다): 판교IC '분당'(연결로 안, 차로 모름)·보정교차로삼거리(일반도로,
-  //   갈림 자료 없음)는 예전 갈림 그림. 네이버와 맞춘 서하남교차로 '강동'(JX_FORK22)은 2 + 2 그대로(f22k)
-  //   v293 keys 네이버 확인(5절): 보정교차로삼거리 '신갈'·송파IC 연결로 안 '송파' 는 네이버가 그림을 안 띄운다 → 그림 칸 없음(JX_NOPIC).
-  //   여수사거리(네이버 4차로)·하남IC 연결로 안 '서울, 판교'(1 + 1)·송파IC '위례'(1 + 2)는 맞는 차로 수 그림이 없어 차로 수 없는 갈림 그림
-  async function s188() {
-    const t = T(), r = {};
-    const fixture = async (f) => {
-      const fx = await (await realFetch(harnessDir + 'fixtures/' + f, { cache: 'no-store' })).json();
-      const P = fx.path.map((x) => ({ lat: x[1], lng: x[0] }));
-      const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
-      return { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '시험', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
-    };
-    const view = () => {
-      const g = t.nav.next, j = t.juncInfo(g), c = j ? t.jxConfig(j, g) : null;
-      const img = document.querySelector('#juncSvg img.jv-day');
-      return { shown: visible('#juncCard'), src: img ? img.getAttribute('src').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '') : '', kind: j && j.kind,
-        jx2: t.jxShape2(j, g), jx1: t.jxShape(j, g), T: c && c.T, E: c && c.E, few: !!(c && c.few), src2: c && c.src, next: (g && g.s || '').slice(0, 30) };
-    };
-    const at = async (f, re, before, tweak) => {
-      const R = await fixture(f);
-      await resetApp(); softReset(); await planAndStart(R);
-      const g = R.route.guide.find((x) => re.test(x.s)), sg = R.cum[Math.min(g.i, R.cum.length - 1)];
-      for (let s = Math.max(0, sg - before - 900); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
-      const a = pointAt(R, sg - before); feed(a.p, 20, a.h);
-      const undo = tweak ? tweak() : null;
-      t.juncState.key = ''; t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
-      const v = view();
-      if (undo) undo();
-      t.juncState.key = '';
-      t.endNav();
-      return v;
-    };
-    try {
-      await waitFor(() => t.jdData.loaded && t.forksData.loaded, 10000, 100);
-      r.a = await at('route-suwonsingal-s.json', /수원신갈IC에서 '오산, 신갈'/, 150);
-      r.b = await at('route-ring1-pangyo.json', /성남IC에서 '성남, 광주'/, 330, () => {
-        const sp = t.juncSplitAt(t.nav.next), keep = { i: sp.r.ex.i, lanes: sp.r.lanes };
-        sp.r.ex.i = 2; sp.r.lanes = sp.r.lanes.map(() => 0);
-        return () => { sp.r.ex.i = keep.i; sp.r.lanes = keep.lanes; };
-      });
-      r.c1 = await at('route-ring1-pangyo.json', /성남IC에서 '성남, 광주'/, 330);
-      r.c2 = await at('route-pangyo-ic-s.json', /판교IC에서 '분당' 방면으로 왼쪽 방향/, 150);
-      r.c3 = await at('route-paldang-hanamic-s.json', /하남분기점에서 '수도권제1순환선, 판교, 서하남'/, 330);
-      r.d = await at('route-night-seongnam-giheung.json', /보정교차로삼거리에서 '신갈'/, 150);
-      r.f = await at('route-paldang-hanamic-s.json', /하남IC에서 '서울, 판교'/, 150);
-      r.g = await at('route-paldang-hanamic-s.json', /여수사거리에서 '서울, 성남/, 150);
-      r.e = await at('route-seohanam-ic-n.json', /서하남교차로에서 '강동'/, 150);
-    } finally {
-      softReset();
-    }
-    const a = r.a || {}, b = r.b || {}, c1 = r.c1 || {}, c2 = r.c2 || {}, c3 = r.c3 || {}, d = r.d || {}, e = r.e || {}, f = r.f || {}, gg = r.g || {};
-    // v312: (a) 수원신갈IC '오산, 신갈'은 네이버에서 본 그대로 그린 곳마다 그림(jxs_s538)이 차로 수 모르는 갈림 그림보다 먼저
-    const ok = a.shown && a.kind === 'fork' && a.few && a.jx2 === 'jxs_s538' && /^jxs_s538_day/.test(a.src) &&
-      b.shown && b.kind === 'ramp' && b.T === 2 && b.E === 1 && !b.jx2 && !b.jx1 && /^junc_ramp_day/.test(b.src) &&
-      c1.shown && c1.T === 4 && /^x41/.test(c1.jx2 || '') && /^jx2_x41/.test(c1.src) &&
-      c2.shown && !c2.jx2 && c2.few && /^junc_fork_day/.test(c2.src) &&
-      c3.shown && c3.jx2 === 'x42' && c3.T === 4 && c3.E === 2 &&
-      !d.shown && d.kind === 'fork' &&
-      f.shown && f.few && !f.jx2 && /^junc_fork_day/.test(f.src) &&
-      gg.shown && gg.few && !gg.jx2 && /^junc_fork_day/.test(gg.src) &&
-      e.shown && (e.jx2 === 'f22k' || e.jx2 === 'jxs_sh1') && !e.few;   // v327: 네이버를 따라 그린 곳마다 그림 jxs_sh1 (강동 2 + 하남 2)
+    const a = r.a || [], b = r.b || [], c = r.c || [], d = r.d || [];
+    const ok = a.length === 2 && a.every((v) => v.shown && v.hold && /^jxs_s564_day/.test(v.src) && /'민속촌' 방면/.test(v.next) && /'수원, 신갈' 방면/.test(v.held)) &&
+      b.length === 1 && !b[0].hold && !/'일산, 구리'/.test(b[0].held) &&
+      c.length === 2 && c.every((v) => v.shown && v.hold && /^jxs_djk1_day/.test(v.src) && /'흑석동' 방면/.test(v.next) && /'과천, 이수교차로'/.test(v.held)) &&
+      d.length === 2 && d.every((v) => !v.shown && !v.hold && /^'목동아파트' 방면으로 왼쪽/.test(v.next));
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
@@ -10760,7 +10270,7 @@
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
-  // S172: 2판 분기점 그림 차로 글자 (v267·v268, 부모 세션 네이버 대조) — 고른 2판 그림 그대로, 지금 보이는(낮) 글자만
+  // S172: 분기점 그림 차로 글자 (v267·v268, 부모 세션 네이버 대조) — 그 자리 그림(jxs_<곳>) 그대로, 지금 보이는(낮) 글자만. 옛 공용 그림을 없앤 뒤로는 그 자리 그림이 있는 네 곳에서 본다
   async function s172() {
     const t = T(), r = {};
     const fixture = async (f) => {
@@ -10803,19 +10313,19 @@
     try {
       await waitFor(() => t.jdData.loaded && t.forksData.loaded && t.clData.loaded, 10000, 100);
       r.sh = await at('route-seohanam-ic-n.json', /서하남IC에서 '강동, 서하남'/, 330);
-      r.pi = await at('route-pangyo-ic-s.json', /판교IC에서 '분당, 판교'/, 330);
-      r.sn = await at('route-paldang-hanamic-s.json', /성남IC에서 '성남, 광주'/, 330);
-      r.gh = await at('route-giheung-ic-s.json', /기흥IC에서 '기흥'/, 330);
+      r.pj = await at('route-seoultg-n.json', /판교분기점에서 '일산, 구리'/, 330);
+      r.sg = await at('route-giheung-ic-s.json', /신갈분기점에서 '대전'/, 330);
+      r.sw = await at('route-suwonsingal-s.json', /수원신갈IC에서 '수원, 신갈'/, 330);
     } finally {
       t.setNightMode('auto'); await resetApp(); softReset();
     }
-    const { sh = {}, pi = {}, sn = {}, gh = {} } = r;
+    const { sh = {}, pj = {}, sg = {}, sw = {} } = r;
     const sizeOk = (o) => o.n > 0 && o.one.length <= 1 && o.two.length <= 1 && (!o.one.length || !o.two.length || Math.abs(+o.two[0] / +o.one[0] - 0.86) < 0.02);
     const shapeOk = (o) => sizeOk(o) && o.overlap === 0 && o.below <= 1 && o.inside;
-    const ok = [sh, pi, sn, gh].every(shapeOk) &&
+    const ok = [sh, pj, sg, sw].every(shapeOk) &&
       sh.lanes === '구리/대전 구리/대전 구리/대전 구리/대전 *강동/서하남 *강동/서하남' && /구리/.test(sh.other) && !/대전/.test(sh.other) &&
-      pi.lanes === '대전/부산 대전/부산 대전/부산 대전/부산 *분당/판교 *분당/판교' &&
-      sn.lanes === '일산 일산 일산 일산 *성남/광주' && gh.lanes === '대전 대전 대전 대전 *기흥 *기흥';
+      pj.lanes === '서울 서울 서울 서울 일산/안양 *구리/성남 *구리/성남' &&
+      sg.lanes === '대전 *대전 *대전 *대전 원주' && sw.lanes === '대전 대전 대전 대전 *수원/신갈 *수원/신갈';
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
@@ -10892,7 +10402,7 @@
   //   (d) 남은 거리·시간·도착·안내 종료는 아래 가운데 띠 (카드 안 줄은 숨김), 띠와 왼쪽 칸·주행 기록 카드가 겹치지 않음
   //   (e) 경유지: 맨 위 줄 = 경유지 + '경유' 표, 밑 줄 = '도착 <목적지>'
   //   (f) 주행 기록 카드는 오른쪽 아래, '의견' 버튼은 왼쪽 아래 모서리 / GPS 는 카드 밖 오른쪽 아래
-  //   (g) 2판 그림 차로 글자: 낮·밤 두 벌, 그림마다 잰 자리 (jx2_lanes.json)
+  //   (g) 곳마다 그림 차로 글자: 낮·밤 두 벌, 그림마다 잰 자리 (jx2_lanes.json — 옛 공용 그림 것은 없다)
   async function s170() {
     const t = T(), r = {};
     const fixture = async (f) => {
@@ -10935,7 +10445,7 @@
       t.endNav();
       // (g)
       const fit = await (await realFetch(harnessDir + '../img/ai/jx2_lanes.json', { cache: 'no-store' })).json();
-      r.g = { files: Object.keys(fit).length, x41sDay: (fit[t.iconPicks.jx2_x41s_day] || []).length };
+      r.g = { files: Object.keys(fit).length, other: Object.keys(fit).filter((k) => !/^jxs_/.test(k)).length, n1060: (fit[t.iconPicks.jxs_1060_day] || []).length };   // 신갈분기점 북행 그림: 차로 여섯
     } finally {
       await resetApp(); softReset();
     }
@@ -10946,172 +10456,16 @@
       d.bar && d.overlap.length === 0 &&
       f.tripRight >= 0 && f.tripRight < 40 && r.d.fb && r.d.trip && f.fbLeft >= 12 && f.fbLeft <= 30 && Math.abs(r.d.fb[3] - r.d.trip[3]) <= 2 /* v286: 제보·의견은 왼쪽 아래, 바닥은 주행 기록 카드와 같은 줄 */ && !f.gpsInTrip &&
       e.name === '시험 경유지' && e.tag && e.sub === '도착 시험 목적지' &&
-      g.files >= 19 && g.x41sDay === 5;
-    return { pass: !!ok, detail: JSON.stringify(r) };
-  }
-
-  // S169: 네이버식 분기점 그림 2판 (v256, 부모 세션 점검표 — 운전자 성남IC '봐바 이거 안돼, 비슷하게 좀 만들어 줘')
-  //   2판 그림(jx2_*)을 고른 것으로 하고 (a) 성남IC '성남, 광주': 4+1(x41), 4:3, 서랍 폭, 출구 차로 '*성남/광주', 글자 높이 ≥ 차로 폭의 1/4,
-  //   출구 표지에 노선 방패 없음, 나들목 번호 띠 '2B', 다른 표지 길 이름 '수도권제1순환' (v257: OSM 방면이 없으면 도시 이름을 쓰지 않는다)
-  //   (b) 서울TG → 판교분기점 '일산, 구리': 4 + 3(x43), 차로 색 녹색 1 + 분홍 2('gpp'), 다른 표지 '서울'
-  //   (c) 하남분기점: 4+2(x42) 분홍  (d) 신갈분기점 '대전'(본선 그대로): s41, 버스전용차로 칠 안 함('nbbb'), 출구 표지 위 나들목 번호 띠
-  async function s169() {
-    const t = T(), r = {};
-    const fixture = async (f) => {
-      const fx = await (await realFetch(harnessDir + 'fixtures/' + f, { cache: 'no-store' })).json();
-      const P = fx.path.map((x) => ({ lat: x[1], lng: x[0] }));
-      const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
-      return { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '시험', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
-    };
-    const K2 = ['x31', 'x41', 'x41s', 'x22', 'x42', 'x42s', 'x43', 's31', 's41', 'f22', 'f22k'].flatMap((k) => ['jx2_' + k + '_day', 'jx2_' + k + '_night']), keep = {};
-    // 그림 파일은 있는 것(1판 4+1 그림)을 빌려 쓴다 — 비율·폭을 재려면 그림이 실제로 떠야 한다 (색 바꾼 파일 이름은 없어도 됨)
-    for (const k of K2) { keep[k] = t.iconPicks[k]; t.iconPicks[k] = /_night$/.test(k) ? 'jx_exit4_night__sunburst26e__1.webp' : 'jx_exit4_day__sunburst26e__1.webp'; }
-    const view = () => {
-      const el = document.getElementById('juncCard'), sv = document.getElementById('juncSvg'), img = [...sv.querySelectorAll('img')].find((i) => i.getBoundingClientRect().width) || sv.querySelector('img.jv-day');
-      const ib = img ? img.getBoundingClientRect() : { width: 0, height: 0 }, db = document.querySelector('#app.tesla .cd-in') ? document.querySelector('#app.tesla .cd-in').getBoundingClientRect() : ib;
-      const lanes = [...sv.querySelectorAll('.jx-lane')];
-      const sizes = lanes.map((x) => { const b = x.querySelector('b'); return b ? parseFloat(getComputedStyle(b).fontSize) / (parseFloat(x.style.getPropertyValue('--lw')) * ib.width) : 0; });
-      return { shown: visible('#juncCard'), jx2: el.classList.contains('jx2'), shape: t.jxShape2(t.juncInfo(t.nav.next), t.nav.next), lc: el.dataset.lc || '',
-        ratio: ib.height ? +(ib.width / ib.height).toFixed(2) : 0, wide: Math.round(db.width - ib.width),
-        lanes: lanes.map((x) => (x.classList.contains('go') ? '*' : '') + [...x.querySelectorAll('b')].map((b) => b.textContent).join('/')).join(' '),
-        minK: sizes.length ? +Math.min(...sizes).toFixed(2) : 0, tab: [...sv.querySelectorAll('.jx-tab')].map((x) => x.textContent).join('|'),
-        sign: document.getElementById('juncLabel').textContent.trim(), other: document.getElementById('juncLabel2').textContent.trim(),
-        hwy: el.classList.contains('hwy'), otherLeft: document.getElementById('juncLabel2').getBoundingClientRect().left < document.getElementById('juncLabel').getBoundingClientRect().left,
-        img: sv.querySelector('img.jv-day') ? sv.querySelector('img.jv-day').getAttribute('src').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '') : '' };
-    };
-    const at = async (f, re, before) => {
-      const R = typeof f === 'string' ? await fixture(f) : f;
-      await resetApp(); softReset(); await planAndStart(R);
-      const g = R.route.guide.find((x) => re.test(x.s)), sg = R.cum[Math.min(g.i, R.cum.length - 1)];
-      for (let s = Math.max(0, sg - before - 900); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
-      const a = pointAt(R, sg - before); feed(a.p, 20, a.h); t.juncState.key = ''; t.renderNav(); await sleep(80); t.renderNav();
-      await waitFor(() => [...document.querySelectorAll('#juncSvg img')].some((i) => i.complete && i.naturalWidth), 3000, 50).catch(() => {}); await sleep(40);
-      const o = view();
-      t.endNav();
-      return o;
-    };
-    const unJxs = stashJxs();   // v298: 판교분기점은 곳마다 그림(jxs_1020 · S192)이 먼저 — 여기서는 2판 모양(x43)을 본다
-    try {
-      await waitFor(() => t.jdData.loaded && t.forksData.loaded && t.clData.loaded, 10000, 100);
-      r.a = await at('route-paldang-hanamic-s.json', /성남IC에서 '성남, 광주'/, 330);
-      r.b = await at('route-seoultg-n.json', /판교분기점에서 '일산, 구리'/, 330);
-      // v285 (운전자 '내가 가고자 하는 방향만 색상을 칠해줘'): 같은 자리에서 일산 쪽으로 가는 경로 — 녹색 일산 차로 하나만, 구리 둘은 회색.
-      //   서울TG 경로를 판교분기점 둘째 갈림(67번 점) 앞까지 그대로, 그 뒤 녹색 유도선 끝(일산)을 지나 북북서로 (합성 경로)
-      {
-        const fx0 = await (await realFetch(harnessDir + 'fixtures/route-seoultg-n.json', { cache: 'no-store' })).json();
-        const GE = { lat: 37.406354, lng: 127.0964 };
-        const path = fx0.path.slice(0, 68).concat([[GE.lng, GE.lat]]);
-        for (let k = 1; k <= 4; k++) { const q = dest(GE, 340, 300 * k); path.push([round6(q.lng), round6(q.lat)]); }
-        const P = path.map((x) => ({ lat: x[1], lng: x[0] }));
-        const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
-        const last = P.length - 1, g55 = fx0.guide.find((x) => x.i === 55);
-        const guide = fx0.guide.filter((x) => x.i < 55).concat([g55, { i: 67, t: 1, s: "판교분기점에서 '일산, 평촌' 방면으로 왼쪽 방향", d: r0(cum[67] - cum[55]), ms: 30000 },
-          { i: last, t: 88, s: '목적지', d: r0(cum[last] - cum[67]), ms: 60000 }]);
-        const sections = (fx0.sections || []).filter((x) => x.i < 68).map((x) => Object.assign({}, x, { n: Math.min(x.n, 68 - x.i) }))
-          .concat([{ i: 67, n: last - 66, name: '수도권제1순환고속도로', speed: 80, cong: 1 }]);
-        const route = Object.assign({}, fx0, { path, guide, sections, distance: r0(cum[last]) });
-        r.b2 = await at({ route, P, cum, total: cum[last], dest: { name: '시험', addr: '', lat: P[last].lat, lng: P[last].lng } }, /판교분기점에서 '일산, 구리'/, 330);
-      }
-      r.c = await at('route-paldang-hanamic-s.json', /하남분기점에서 '수도권제1순환선, 판교, 서하남'/, 330);
-      r.d = await at('route-giheung-ic-s.json', /신갈분기점에서 '대전'/, 330);
-      // v260: 서하남교차로 '강동' — 네이버처럼 강동 두 차로는 곧게, 하남 두 차로가 멀리서 오른쪽으로 비킨다 (경로 = 곧게 가는 쪽 f22k, 뒤집지 않음)
-      r.e = await at('route-seohanam-ic-n.json', /서하남교차로에서 '강동'/, 330);
-      r.e.m = document.getElementById('juncCard').classList.contains('jx-m');
-      // v262: 서하남교차로는 고속도로 연결로 위 갈림 — 초록(도로공사) 표지. 기흥IC 는 연결로가 다시 갈려 출구 표지 두 장(43A 기흥 · 43B 동탄), 본선 표지 없음
-      r.f = await at('route-giheung-ic-s.json', /기흥IC에서 '기흥'/, 330);
-    } finally {
-      for (const k of K2) { if (keep[k]) t.iconPicks[k] = keep[k]; else delete t.iconPicks[k]; }
-      unJxs();
-      await resetApp(); softReset();
-    }
-    const { a = {}, b = {}, b2 = {}, c = {}, d = {}, e = {}, f = {} } = r;
-    // v257 (부모 세션 '틀린 도시는 안 된다'): 휴게소 방향 '부산'은 어디에도 없다. v259: 지시도시는 네이버와 맞춘 확인 표에서만 —
-    //   성남IC '일산'(×4, 네이버 같음), 하남분기점 '구리 상일', 경부 하행 '대전'. 차로는 비우지 않는다
-    const noCity = [a, b, c, d].every((x) => !/부산/.test(x.lanes || '') && !/부산/.test(x.other || ''));
-    // v258: 성남IC 는 230m 앞에서 2A(판교) 연결로가 먼저 갈라져 '오른쪽 옆 연결로' 그림(x41s, 네이버 성남IC 그림 오른쪽처럼)
-    // v259 (③): 네이버처럼 본선 표지 없이 출구 표지 두 장 — '2B 성남 | 성남 광주 ↗' · '2A 성남 | 판교 ↗' (방패 없음)
-    const ok = noCity && a.shown && a.jx2 && a.shape === 'x41s' && a.ratio === 1.33 && Math.abs(a.wide) <= 2 && a.lanes === '일산 일산 일산 일산 *성남/광주' && a.minK >= 0.25 &&
-      /^2B성남\|2A/.test(a.tab) && !/\d/.test(a.sign) && a.other === '판교' &&
-      // v285: 경로(구리 쪽) 갈래 차로만 분홍, 일산 차로는 회색('npp') — 글자는 그대로, 갈 차로 표시(*)는 구리 둘만. 일산 쪽 경로는 녹색 하나('gnn')
-      b.shown && b.shape === 'x43' && b.lc === 'npp' && /_npp\.webp/.test(b.img) && /서울/.test(b.other) && /(^| )일산\/평촌 \*구리\/성남 \*구리\/성남$/.test(b.lanes) &&
-      b2.shown && b2.shape === 'x43' && b2.lc === 'gnn' && /_gnn\.webp/.test(b2.img) && /\*일산\/평촌 구리\/성남 구리\/성남$/.test(b2.lanes) &&
-      c.shown && c.shape === 'x42' && c.lc === 'p' && /구리상일/.test(c.other) && /^구리\/상일 구리\/상일 구리\/상일 구리\/상일 /.test(c.lanes) &&
-      e.shown && e.shape === 'f22k' && !e.m && e.lanes === '*강동 *강동 하남 하남' && e.hwy &&
-      f.shown && f.shape === 'x42' && f.other === '동탄' && f.otherLeft && /^43A기흥\|43B/.test(f.tab) && /^대전 대전 대전 대전 \*기흥 \*기흥$/.test(f.lanes) &&
-      d.shown && d.shape === 's41' && d.lc === 'nbbb' && /_nbbb\.webp/.test(d.img) && /^45A/.test(d.tab) && /대전/.test(d.sign);
-    return { pass: !!ok, detail: JSON.stringify(r) };
-  }
-
-  // S168: OSM 차로 수로 그림 모양 (v255, 부모 세션 'OSM lanes 대체' — 네이버 하남분기점 4+2, 서하남IC 출구 2차로)
-  //   (a) 하남분기점 중부 서행 '수도권제1순환선, 판교, 서하남': OSM 갈래 차로 수 경로 2 · 다른 4 → 4+2 그림이 아직 없으면 2+2(가까운 모양),
-  //       4+2 를 고르면 4+2 (차로 글자 여섯, 갈 차로 둘)
-  //   (b) 서하남IC 북행 '강동, 서하남': 연결로 차로 수는 LANES_FIX 2 · 본선 4 → (a) 와 같다
-  //   (c) 성남IC '성남, 광주': 연결로 차로 수는 LANES_FIX 1 (v256, 네이버 4+1) · 본선 4 → 4+1
-  //   (d) 판교IC '분당, 판교': 정밀도로지도 단면 'SB|S|S|S|S|R|R'(갈 차로 2, 다른 5) → 지금은 2+2, 4+2 를 고르면 4+2 (네이버도 버스 + 4 + 출구 2)
-  //   (e) 모양 고르기: 1+1 갈림길은 갈림길 그림, 출구 1 + 본선 3 은 3+1, 출구 1 + 본선 4 는 4+1
-  async function s168() {
-    const t = T(), r = {};
-    const unJx2 = stashJx2();   // v261: 1판 그림을 본다
-    const fixture = async (f) => {
-      const fx = await (await realFetch(harnessDir + 'fixtures/' + f, { cache: 'no-store' })).json();
-      const P = fx.path.map((x) => ({ lat: x[1], lng: x[0] }));
-      const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
-      return { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '시험', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
-    };
-    const K42 = ['jx_exit42_day', 'jx_exit42_night'], keep = {};
-    for (const k of K42) keep[k] = t.iconPicks[k];
-    const set42 = (on) => { for (const k of K42) { if (on) t.iconPicks[k] = /_night$/.test(k) ? 'jxn__t__1.webp' : 'jxd__t__1.webp'; else delete t.iconPicks[k]; } t.juncState.key = ''; };
-    const view = () => {
-      const el = document.getElementById('juncCard'), sv = document.getElementById('juncSvg');
-      const ln = [...sv.querySelectorAll('.jx-lane')], shape = t.jxShape(t.juncInfo(t.nav.next), t.nav.next);
-      // 차로 칸 수는 그림 모양의 차로 자리 수 (이름을 모르는 차로에는 글자가 없다: 서하남IC 본선 '수도권제1순환'은 네 글자가 넘음)
-      return { shown: visible('#juncCard'), shape, osm: t.jxOsmLanes(t.nav.next),
-        lanes: shape ? t.JX_LANES[shape].length : 0, go: ln.filter((x) => x.classList.contains('go')).length, img: ((sv.querySelector('img.jv-day') || {}).getAttribute ? sv.querySelector('img.jv-day').getAttribute('src') : '').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '') };
-    };
-    const at = async (f, re, before) => {
-      const R = await fixture(f);
-      await resetApp(); softReset(); await planAndStart(R);
-      const g = R.route.guide.find((x) => re.test(x.s)), sg = R.cum[Math.min(g.i, R.cum.length - 1)];
-      for (let s = Math.max(0, sg - before - 900); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
-      const a = pointAt(R, sg - before); feed(a.p, 20, a.h);
-      set42(false); t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
-      const now = view();
-      set42(true); t.renderNav(); await sleep(40);
-      const with42 = view();
-      set42(false); t.renderNav();
-      t.endNav();
-      return { now, with42 };
-    };
-    try {
-      await waitFor(() => t.jdData.loaded && t.forksData.loaded, 10000, 100);
-      r.a = await at('route-paldang-hanamic-s.json', /하남분기점에서 '수도권제1순환선, 판교, 서하남'/, 330);
-      r.b = await at('route-seohanam-ic-n.json', /서하남IC에서 '강동, 서하남'/, 330);
-      r.c = await at('route-paldang-hanamic-s.json', /성남IC에서 '성남, 광주'/, 330);
-      r.d = await at('route-pangyo-ic-s.json', /판교IC에서 '분당, 판교'/, 330);
-      // (e) 모양 고르기 (그림은 지금 고른 것: 4+2 없음)
-      r.e = [t.jxByLanes(1, 1, 'fork'), t.jxByLanes(1, 3, 'fork'), t.jxByLanes(1, 4, 'ramp'), t.jxByLanes(2, 2, 'fork'), t.jxByLanes(2, 5, 'ramp')].join(',');
-    } finally {
-      unJx2();
-      for (const k of K42) { if (keep[k]) t.iconPicks[k] = keep[k]; else delete t.iconPicks[k]; }
-      await resetApp(); softReset();
-    }
-    const { a = {}, b = {}, c = {}, d = {} } = r;
-    const four2 = (x) => x && x.now && x.now.shown && x.now.shape === 'exit2' && x.now.lanes === 4 && x.now.go === 2 && /^jx_exit2_day/.test(x.now.img) &&
-      x.with42.shown && x.with42.shape === 'exit42' && x.with42.lanes === 6 && x.with42.go === 2 && /^jxd__t__1_/.test(x.with42.img);
-    const ok = four2(a) && a.now.osm && a.now.osm.go === 2 && a.now.osm.other === 4 &&
-      four2(b) && b.now.osm && b.now.osm.go === 2 && b.now.osm.other === 4 &&
-      c.now && c.now.shown && c.now.shape === 'exit4' && c.now.osm && c.now.osm.go === 1 && c.now.osm.other === 4 && c.with42.shape === 'exit4' &&   /* v256: LANES_FIX 출구 1 */
-      four2(d) &&
-      r.e === 'fork,exit,exit4,fork,exit2';
+      g.files >= 19 && g.other === 0 && g.n1060 === 6;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
   // S167: 네이버 분기점 그림과 맞춤 (v253, jx 비교표 — 부모 세션 '네이버가 기준')
   //   (a) 학의→판교분기점 '구리, 성남'(본선 그대로, 차로 단면 없음) · (b) 팔당 '서울' 방면 왼쪽 방향(이름 없는 일반 갈림): 그림 칸 없음
-  //   (c) 경부 하행 신갈분기점 '대전'(본선 그대로, 단면 'SB|S|S|S|R'): 그림 있음 · 본선 그대로 · 다른 갈래 '인천, 원주'
-  //   (d) 서하남IC 출구 뒤 서하남교차로 '강동': 글은 네이버 그대로 '왼쪽 방향'(예전 '직진'), 다른 갈래 '하남', 방패 없음
-  //   (e) 경부 하행 기흥IC '기흥'(단면 출구 2차로): 2+2 그림, 분홍 · (f) 신갈분기점 '원주, 인천'(단면 본선 4 + 출구 1): 4+1 그림, 녹색
-  //   (g) 경부 하행 판교IC '분당, 판교'(출구 2차로): 2+2 그림, 갈 차로 둘 다 '분당/판교' (본선 갈림을 두 번째 갈림으로 잡지 않음)
+  //   (c) 경부 하행 신갈분기점 '대전'(본선 그대로): 그 자리 그림(jxs_sg1) · 다른 갈래 '인천, 원주'
+  //   (d) 서하남IC 출구 뒤 서하남교차로 '강동': 글은 네이버 그대로 '왼쪽 방향'(예전 '직진'), 그 자리 그림(jxs_sh1), 다른 갈래 '하남', 방패 없음
+  //   (e) 경부 하행 기흥IC '기흥' · (f) 신갈분기점 '원주, 인천' · (g) 판교IC '분당, 판교': 예전에는 모양별 공용 그림(2+2 · 4+1)이 떴다. 갈림 그림 고정 규칙(S160)으로
+  //       그 자리 그림이 생기기 전에는 그림 칸이 없고, 생기면 그 그림(jxs_<곳>)만 뜬다
   async function s167() {
     const t = T(), r = {};
     const fixture = async (f) => {
@@ -11127,7 +10481,7 @@
       for (let s = Math.max(0, sg - before - 900); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
       const a = pointAt(R, sg - before); feed(a.p, 20, a.h); t.juncState.key = ''; t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
       const el = document.getElementById('juncCard'), sv = document.getElementById('juncSvg');
-      const o = { shown: visible('#juncCard'), shape: t.jxShape(t.juncInfo(t.nav.next), t.nav.next), m: el.classList.contains('jx-m'), lc: el.dataset.lc || '', turn: text('#turnText'),
+      const o = { shown: visible('#juncCard'), shape: t.juncPic(t.juncInfo(t.nav.next), t.nav.next) || '', lc: el.dataset.lc || '', turn: text('#turnText'),
         sign: text('#juncLabel'), other: document.getElementById('juncLabel2').getAttribute('aria-label') || '',
         lanes: [...sv.querySelectorAll('.jx-lane')].map((x) => (x.classList.contains('go') ? '*' : '') + [...x.querySelectorAll('b')].map((b) => b.textContent).join('/')).join(' ') };
       t.endNav();
@@ -11146,71 +10500,11 @@
       await resetApp(); softReset();
     }
     const { a = {}, b = {}, c = {}, d = {}, e = {}, f = {}, g = {} } = r;
+    const spotOrNone = (x) => (!x.shown && !x.shape) || (!!x.shown && /^jxs_/.test(x.shape));
     const ok = !a.shown && !b.shown &&
-      c.shown && c.shape === 'stay' && /인천/.test(c.other) && /원주/.test(c.other) &&
-      d.shown && /왼쪽 방향/.test(d.turn) && !/직진/.test(d.turn) && /하남/.test(d.other) && !/^\d/.test(d.sign) &&
-      e.shown && e.shape === 'exit2' && e.lc === 'p' &&
-      f.shown && f.shape === 'exit4' && (f.lc === 'g' || f.lc === 'gn') &&   /* v298: 운전자 x42c 그림이 있으면 원주 한 칸만 ('_gn') */
-      g.shown && g.shape === 'exit2' && g.lanes.split(' ').filter((x) => x[0] === '*').every((x) => x === '*분당/판교');
-    return { pass: !!ok, detail: JSON.stringify(r) };
-  }
-
-  // S166: 가지 않는 갈래의 방면 · 차로마다 방면 · 갈 차로 색 (v249, 2026-11-25 운전자: 네이버 판교분기점 '일산 안양 | 판교' — '여기는 일산 안양
-  //   이렇게 알려주잖아, 이런 식으로 알려줘야 해, 차선이랑 바닥에 있는 것도 저렇게 다르게 나오고', 신갈분기점 '여기는 초록색 따라가게끔 나와 있지 이것도 부탁해')
-  //   (a) 학의→판교분기점 '구리, 성남'(본선 그대로): AI 그림 칸의 다른 갈래 표지가 OSM 연결로 방면 '부산 대전'
-  //   (b) 같은 곳 네이버식 그림(jx): 다른 갈래 판 '부산 대전', 경로 차로 바닥 '구리/성남', 다른 차로 바닥 '부산/대전'. 유도선이 없으면 하늘색 그림(_b)
-  //   (c) 서울TG→판교분기점 '일산, 구리'(분홍 유도선): 분홍 그림(_p)
-  async function s166() {
-    const t = T(), r = {};
-    const unJx2 = stashJx2();   // v261: 1판 그림을 본다
-    const fixture = async (f) => {
-      const fx = await (await realFetch(harnessDir + 'fixtures/' + f, { cache: 'no-store' })).json();
-      const P = fx.path.map((x) => ({ lat: x[1], lng: x[0] }));
-      const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
-      return { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '시험', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
-    };
-    const driveTo = async (R, re, before) => {
-      const g = R.route.guide.find((x) => re.test(x.s)), sg = R.cum[Math.min(g.i, R.cum.length - 1)];
-      for (let s = Math.max(0, sg - before - 800); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
-      const a = pointAt(R, sg - before); feed(a.p, 20, a.h); t.juncState.key = ''; t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
-    };
-    const JX = ['exit', 'exit4', 'exit2', 'stay', 'fork'].flatMap((k) => ['jx_' + k + '_day', 'jx_' + k + '_night']);
-    const keep = {};
-    const view = () => {
-      const el = document.getElementById('juncCard'), sv = document.getElementById('juncSvg'), o = document.getElementById('juncLabel2');
-      return { shown: visible('#juncCard'), jx: el.classList.contains('jx'), other: o.textContent.trim(), othL: o.classList.contains('oth-l'),
-        lanes: [...sv.querySelectorAll('.jx-lane')].map((x) => (x.classList.contains('go') ? '*' : '') + [...x.querySelectorAll('b')].map((b) => b.textContent).join('/')).join(' '),
-        img: ((sv.querySelector('img.jv-day') || {}).getAttribute ? sv.querySelector('img.jv-day').getAttribute('src') : '').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, ''), lc: el.dataset.lc || '' };
-    };
-    try {
-      await waitFor(() => t.clData.loaded && t.jdData.loaded, 10000, 100);
-      // v253: 판교JC 학의 쪽(본선 그대로, 차로 단면 없음)은 그림이 없어 — 차로 단면이 있는 경부 하행 신갈분기점 '대전'(본선 그대로)에서 본다
-      const C = await fixture('route-giheung-ic-s.json');
-      softReset(); await planAndStart(C);
-      const unstash = stashJx();   // (a) 는 예전 AI 그림 칸
-      await driveTo(C, /신갈분기점에서 '대전'/, 300);
-      r.a = view();
-      unstash();
-      for (const k of JX) { keep[k] = t.iconPicks[k]; t.iconPicks[k] = /_night$/.test(k) ? 'jxn__t__1.webp' : 'jxd__t__1.webp'; }
-      t.juncState.key = ''; t.renderNav(); await sleep(40);
-      r.b = view();
-      t.endNav();
-      const B = await fixture('route-seoultg-n.json');
-      await resetApp(); softReset(); await planAndStart(B);
-      await driveTo(B, /판교분기점에서 '일산, 구리'/, 150);
-      r.c = view();
-      t.endNav();
-    } finally {
-      unJx2();
-      for (const k of JX) { if (keep[k]) t.iconPicks[k] = keep[k]; else delete t.iconPicks[k]; }
-      await resetApp(); softReset();
-    }
-    const a = r.a || {}, b = r.b || {}, c = r.c || {};
-    // (a)(b) 다른 갈래(연결로)의 OSM 방면 '인천 원주' — 연결로가 곧 다시 갈려 갈래 자리가 하나뿐이어도 갈림 모양(본선 그대로 = 가장 곧은 갈래)으로 가른다
-    // (c) v253: 판교분기점은 색깔 유도선이 둘(녹색 일산·분홍 구리) — 차로마다 색('_gp')·방면
-    const ok = a.shown && !a.jx && /인천/.test(a.other) && /원주/.test(a.other) &&
-      b.shown && b.jx && /인천/.test(b.other) && /원주/.test(b.other) && /\*대전/.test(b.lanes) && /(^| )인천\/원주/.test(b.lanes) && b.lc === 'b' && /_b\.webp$/.test(b.img) &&
-      c.shown && c.jx && c.lc === 'gp' && /_gp\.webp$/.test(c.img) && /\*일산\/평촌 \*구리\/성남/.test(c.lanes);
+      c.shown && c.shape === 'jxs_sg1' && /인천/.test(c.other) && /원주/.test(c.other) &&
+      d.shown && d.shape === 'jxs_sh1' && /왼쪽 방향/.test(d.turn) && !/직진/.test(d.turn) && /하남/.test(d.other) && !/^\d/.test(d.sign) &&
+      spotOrNone(e) && spotOrNone(f) && spotOrNone(g);
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
@@ -11340,102 +10634,6 @@
     return { pass: !!joinOk, detail: JSON.stringify(r) };
   }
 
-  // S162: 네이버식 분기점 그림 jx (2026-11-25 운전자가 네이버 성남IC 확대 그림을 보내며 '그냥 네이버지도처럼 만들어 달라니까, 자바스크립트로
-  //   그리지 말고 AI로 — 헷갈리고 사고 날 것 같아 저렇게 그리면 방향 잘못 틀어서'). AI 그림 자리는 아무 그림으로 시험한다 (모양·자리만 본다)
-  //   (a) 서울TG→판교분기점 '일산, 구리'(오른쪽) 100m 앞: 서랍 칸이 jx (3:2), 그림 두 장(그 모양의 낮·밤), 그린 svg 없음, 뒤집지 않음.
-  //       표지판 둘이 그림 속 판 자리에: 경로 갈래(일산) 오른쪽 판, 다른 갈래(v256: 방면 '서울', 예전 '경부') 왼쪽 판 — 둘 다 그림 안, 글자 잘림 없음.
-  //       초록 차로 아래 노면 글자 '일산'이 경로 갈래 쪽(오른쪽 절반)에
-  //   (b) 학의→판교분기점 '구리, 성남'(본선 그대로 왼쪽): '본선 그대로' 그림(경로 차로가 왼쪽, 연결로가 오른쪽) 그대로, 경로 표지는 왼쪽 판,
-  //       노면 글자는 왼쪽 절반
-  //   (c) jx 그림을 고르지 않았으면 예전 AI 그림(junc_<종류>)
-  //   (d) 팔당→하남IC '서울' 방면 왼쪽 방향(왼쪽 갈림길): 갈림길 그림을 좌우로 뒤집고(jx-m), 경로 표지는 왼쪽 판, 노면 글자 '서울'은 왼쪽 절반
-  async function s162() {
-    const t = T(), r = {};
-    const unJx2 = stashJx2();   // v261: 1판 그림을 본다
-    const fixture = async (f) => {
-      const fx = await (await realFetch(harnessDir + 'fixtures/' + f, { cache: 'no-store' })).json();
-      const P = fx.path.map((x) => ({ lat: x[1], lng: x[0] }));
-      const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
-      return { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '시험', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
-    };
-    const driveTo = async (R, re, before) => {
-      const g = R.route.guide.find((x) => re.test(x.s)), sg = R.cum[Math.min(g.i, R.cum.length - 1)];
-      for (let s = Math.max(0, sg - before - 800); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
-      const a = pointAt(R, sg - before); feed(a.p, 20, a.h); t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
-    };
-    const pick = 'junc_fork_day__flare26x__2.webp', pickN = 'junc_fork_night__sunburst26f__1.webp';
-    const keep = {};
-    // v256: 1판 모양 전부 (4+1·4+2 포함 — 판교분기점은 이제 차로 수 4 + 3 이라 1판에서는 2+2 그림)
-    const JX = ['exit', 'exit2', 'exit4', 'exit42', 'stay', 'fork'].flatMap((k) => ['jx_' + k + '_day', 'jx_' + k + '_night']);
-    const view = () => {
-      const el = document.getElementById('juncCard'), sv = document.getElementById('juncSvg'), cr = el.getBoundingClientRect();
-      const lab = document.getElementById('juncLabel'), oth = document.getElementById('juncLabel2');
-      const box = (x) => { const q = x.getBoundingClientRect(); return { l: +((q.left - cr.left) / cr.width).toFixed(3), r: +((q.right - cr.left) / cr.width).toFixed(3), t: +((q.top - cr.top) / cr.height).toFixed(3), b: +((q.bottom - cr.top) / cr.height).toFixed(3), w: Math.round(q.width) }; };
-      // 낮·밤 중 지금 보이는 그림 (해가 지면 낮 그림은 display:none 이라 뒤집기 값이 안 잡힌다)
-      const img = [...sv.querySelectorAll('img')].find((i) => i.getClientRects().length > 0) || sv.querySelector('img.jv-day') || sv.querySelector('img');
-      // v249: 차로마다 방면 (.jx-lane, 두 줄까지 '일산/구리')
-      const road = [...sv.querySelectorAll('.jx-lane')].map((x) => ({ c: x.classList.contains('go') ? 'go' : 'ot', t: [...x.querySelectorAll('b')].map((b) => b.textContent).join('/'), x: +((x.getBoundingClientRect().left + x.getBoundingClientRect().width / 2 - cr.left) / cr.width).toFixed(3) }));
-      return { shown: visible('#juncCard'), jx: el.classList.contains('jx'), m: el.classList.contains('jx-m'), left: el.classList.contains('left'),
-        shape: t.jxShape(t.juncInfo(t.nav.next)), ratio: +(cr.width / cr.height).toFixed(2), w: Math.round(cr.width),
-        imgs: [...sv.querySelectorAll('img')].map((i) => (i.getAttribute('src') || '').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '').replace(/_[bpg]{1,2}\.webp$/, '.webp')).join(','),
-        flip: img ? getComputedStyle(img).transform : '', svg: sv.querySelectorAll('svg').length,
-        sign: lab.textContent.trim(), sb: box(lab), other: oth.textContent.trim(), ob: box(oth), road,
-        cut: [lab, oth].some((x) => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1 || [...x.querySelectorAll('.sg-row, .sg-names')].some((b) => b.scrollWidth > b.clientWidth + 1)),
-        // 이름끼리 겹치지 않는다 (줄이 줄어들어 글자가 옆 이름에 닿으면 안 된다)
-        overlap: [lab, oth].some((x) => { const q = [...x.querySelectorAll('.sg-row b')].map((b) => b.getBoundingClientRect()); return q.some((p, i) => q.some((o, k) => k > i && p.right > o.left + 1 && o.right > p.left + 1 && p.bottom > o.top + 1 && o.bottom > p.top + 1)); }) };
-    };
-    try {
-      for (const k of JX) { keep[k] = t.iconPicks[k]; t.iconPicks[k] = /_night$/.test(k) ? pickN : pick; }
-      await waitFor(() => t.clData.loaded, 10000, 100);
-      const B = await fixture('route-seoultg-n.json');
-      await resetApp(); softReset(); await planAndStart(B);
-      t.juncState.key = '';
-      await driveTo(B, /판교분기점에서 '일산, 구리'/, 100);
-      r.a = view();
-      t.endNav();
-      // (c) jx 그림을 빼면 예전 AI 그림 (같은 판교분기점을 다시 달린다 — 위에서 안내를 끝냈다)
-      for (const k of JX) delete t.iconPicks[k];
-      await resetApp(); softReset(); await planAndStart(B);
-      t.juncState.key = '';
-      await driveTo(B, /판교분기점에서 '일산, 구리'/, 100);
-      r.c = view();
-      t.endNav();
-      for (const k of JX) t.iconPicks[k] = /_night$/.test(k) ? pickN : pick;
-      // (b) v253: 학의→판교분기점 '구리, 성남'(본선 그대로, 차로 단면 없음) — 네이버처럼 그림 칸이 없다
-      const C = await fixture('route-ring1-pangyo.json');
-      await resetApp(); softReset(); await planAndStart(C);
-      t.juncState.key = '';
-      await driveTo(C, /판교분기점에서 '구리, 성남'/, 120);
-      r.b = view();
-      t.endNav();
-      // (d) 왼쪽 갈림 (v253: 서하남IC 출구 뒤 서하남교차로 '강동' 방면 왼쪽 방향): 갈림길 그림을 좌우로 뒤집는다
-      const D = await fixture('route-seohanam-ic-n.json');
-      await resetApp(); softReset(); await planAndStart(D);
-      t.juncState.key = '';
-      await driveTo(D, /서하남교차로에서 '강동'/, 330);
-      r.d = view();
-      t.endNav();
-    } finally {
-      unJx2();
-      for (const k of JX) { if (keep[k]) t.iconPicks[k] = keep[k]; else delete t.iconPicks[k]; }
-      await resetApp(); softReset();
-    }
-    const inside = (q) => q.l >= 0 && q.r <= 1 && q.t >= 0 && q.b <= 1;
-    const a = r.a || {}, b = r.b || {}, c = r.c || {}, d = r.d || {};
-    const goA = a.road && a.road.find((x) => x.c === 'go'), goB = b.road && b.road.find((x) => x.c === 'go'), goD = d.road && d.road.find((x) => x.c === 'go');
-    const allGo = (o, f) => o.road.filter((x) => x.c === 'go').every(f);
-    const ok = a.shown && a.jx && !a.m && !a.left && a.shape && a.ratio >= 1.45 && a.ratio <= 1.55 && a.imgs === pick + ',' + pickN && a.svg === 0 && a.flip === 'none' &&
-      // v256 (점검표 6): 다른 갈래 표지는 길 이름('경부')이 아니라 방면 — OSM 본선 갈래 방면 '서울'
-      /일산/.test(a.sign) && a.sb.l > 0.48 && inside(a.sb) && /서울/.test(a.other) && a.ob.r < 0.52 && inside(a.ob) && !a.cut && !a.overlap &&
-      // v253: 갈래가 다시 갈려 차로마다 방면 — 왼쪽 '일산/평촌', 오른쪽 '구리/성남'
-      a.road.filter((x) => x.c === 'go').map((x) => x.t).join(',') === '일산/평촌,구리/성남' && allGo(a, (x) => x.x > 0.5) &&
-      !b.shown &&
-      c.shown && !c.jx && !c.m && /^junc_fork_day__/.test(c.imgs) && c.road.length === 0 &&
-      d.shown && d.jx && d.m && d.shape === 'fork' && /^matrix\(-1/.test(d.flip) && /강동/.test(d.sign) && /하남/.test(d.other) && d.sb.r < 0.52 && inside(d.sb) && d.ob.l > 0.48 && inside(d.ob) && !d.cut &&
-      goD && goD.t === '강동' && allGo(d, (x) => x.x < 0.5);
-    return { pass: !!ok, detail: JSON.stringify(r) };
-  }
-
   // S161: 가까이 이어지는 회전 ('이어서', v246, 운전자 '우회전하고 또 우회전 하는 상황, 성남으로 들어올 때 좀 많이 헷갈리게 돼 있더라. 미리 보여주는 거 조금 개선이 필요해')
   //   성남 여수사거리 동쪽처럼 오른쪽 방향 → 30m 왼쪽 방향 → 220m 오른쪽 방향: 첫 안내 150m 앞에서 그다음 줄이 '이어서' 줄
   //   (초록 '이어서' 표, ↖ 30m, › ↱ 220m), 300m 앞 음성은 '… 이어서 30미터 앞 왼쪽 방향, 다시 220미터 앞 오른쪽 방향'.
@@ -11478,12 +10676,17 @@
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
-  // S160: ★ 고정 규칙 — 갈림 그림은 운전자 AI 그림만, 아래 서랍에 (v245, 운전자 2026-11-25 '내가 만든 AI 그림으로만 밑에다 보여 주는 거지.
-  //   저렇게 보여 주면 안 돼', '저번에도 말했던 거 같은데' — 처음은 2026-11-15 v108·v109). S130·S138·S151(그린 그림 시험)은 이 시험으로 바뀌었다.
-  //   (a) 서울TG→판교분기점 '일산, 구리' 100m 앞: 분기 칸은 서랍에 AI 그림 두 장(낮·밤)뿐이고 그린 그림(svg)·장면(nv)·내려다본 그림(plan)이 없다.
-  //       안내 카드(위)에는 유도선 갈림 그림이 없고 유도선 줄도 숨김 — 그래도 분홍 색 선 자료는 계산한다. 방면 표지는 그림 위에 다 보인다
-  //   (b) 그 종류 AI 그림을 빼면 분기 칸이 아예 없다 (그린 그림으로 대신하지 않음)
-  //   (c) 팔당→하남IC 남행 성남IC '성남, 광주' 출구 300m 앞도 AI 그림만
+  // S160: ★ 고정 규칙 — 갈림 그림은 그 자리의 네이버 화면을 따라 그린 그림(jxs_<곳>)만, 아래 서랍에
+  //   (운전자 2026-12-26 '초기 기존 파란색 길 이런것도 없애주고, 최신 버전 기준으로 모두 업데이트 해주고 기존 방식은 버려줘',
+  //   '다 좀 비슷하게 해달라고 … 자꾸 길 이탈해서 잘못갔다고 연락오지'. 앞선 규칙: v245 2026-11-25 '내가 만든 AI 그림으로만 밑에다 보여 주는 거지', 처음은 2026-11-15 v108·v109)
+  //   없앤 것 — 다시 넣으면 이 시험이 깨진다: 옛 파란 종류별 그림(junc_<종류>) · 1판 공용 그림(jx_<모양>) · 2판 모양별 공용 그림(jx2_<모양>) · 코드가 그린 그림.
+  //   S48 · S130 · S138 · S151 · S162 · S166 · S168 · S169 · S188 · S189 (옛 그림 시험)는 이 시험으로 바뀌었다.
+  //   (a) 서울TG→판교분기점 '일산, 구리': 700m 앞에는 그림 칸이 없고 580m 앞부터 서랍(열림)에 그 자리 그림 jxs_1020 낮·밤 두 장뿐 — 그린 그림(svg) · 장면 · 내려다본 그림 없음,
+  //       4:3 · 서랍 폭, 표지 글자 다 보임. 안내 카드 위 유도선 줄도 없음 (분홍 색 선 자료는 계산한다)
+  //   (b) 그 자리 그림 고름(jxs_1020_day·night)을 빼면 그림 칸이 아예 없다 — 옛 방식 그림 이름을 고름 표에 다시 넣어도 다른 그림으로 대신하지 않는다
+  //   (c) 그 자리 그림이 없는 곳(어느 곳도 아닌 합성 길의 진입로 · 분기점 · 고가차도 · 지하차도 · 갈림길)은 그림 칸이 없다 — 안내 카드만
+  //   (d) 고름 표(img/ai/picks.js)에 옛 방식 그림 이름이 없고, 앱에 옛 그림을 고르던 함수가 없고, 화면에 옛 칸(#juncPlace · #juncLabel3)이 없다
+  //   (e) 판교IC '대전, 신갈분기점' 200m 앞은 그 자리 그림(jxs_1021), 지난 뒤에는 칸이 없다
   async function s160() {
     const t = T(), r = {};
     const fixture = async (f) => {
@@ -11492,47 +10695,91 @@
       const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
       return { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '시험', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
     };
-    const driveTo = async (R, re, before) => {
-      const g = R.route.guide.find((x) => re.test(x.s)), sg = R.cum[Math.min(g.i, R.cum.length - 1)];
-      for (let s = Math.max(0, sg - before - 800); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
-      const a = pointAt(R, sg - before); feed(a.p, 20, a.h); t.renderNav(); await sleep(30); t.renderNav();
+    // 경로를 처음부터 다시 시작해 from m 지점에 놓고(start), 앞으로만 몰고 간다(go)
+    let cur = 0;
+    const start = async (R, from) => { await resetApp(); softReset(); await planAndStart(R); cur = Math.max(0, from); t.juncState.key = ''; };
+    const go = async (R, to) => {
+      for (let s = cur; s < to; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
+      const a = pointAt(R, to); feed(a.p, 20, a.h); cur = to + 20;
+      t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
     };
+    const at = (R, re) => { const g = R.route.guide.find((x) => re.test(x.s)); return R.cum[Math.min(g.i, R.cum.length - 1)]; };
     const view = () => {
-      const el = document.getElementById('juncCard'), sv = document.getElementById('juncSvg');
-      const imgs = [...sv.querySelectorAll('img')].map((i) => (i.getAttribute('src') || '').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '').replace(/__.*$/, ''));
-      const panel = document.querySelector('.navpanel');
-      return { shown: visible('#juncCard'), inDrawer: !!el.closest('#camDrawer .cd-in'), imgs: imgs.join(','), svg: sv.querySelectorAll('svg').length, nv: el.classList.contains('nv'), plan: el.classList.contains('plan'),
-        sign: text('#juncLabel'), other: visible('#juncLabel2') ? text('#juncLabel2') : '', signCut: (() => { const lab = document.getElementById('juncLabel'); return [...lab.querySelectorAll('b')].some((b) => b.scrollWidth > b.clientWidth + 1); })(),
-        colorRow: visible('#colorRow'), splitPic: !!(panel && panel.querySelector('svg.sp-pic')) && visible('#colorRow'), cl: (t.colorLineAhead() || {}).c || '' };
+      const el = document.getElementById('juncCard'), sv = document.getElementById('juncSvg'), shown = visible('#juncCard');
+      const imgs = [...sv.querySelectorAll('img')], names = imgs.map((i) => (i.getAttribute('src') || '').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, ''));
+      const vis = imgs.find((i) => i.getBoundingClientRect().width), ib = vis ? vis.getBoundingClientRect() : null;
+      const cd = document.querySelector('#app.tesla .cd-in'), db = cd ? cd.getBoundingClientRect() : ib, panel = document.querySelector('.navpanel'), lab = document.getElementById('juncLabel');
+      return { shown, pic: t.juncPic(t.juncInfo(t.nav.next), t.nav.next) || '', inDrawer: !!el.closest('#camDrawer .cd-in'), open: document.getElementById('camDrawer').classList.contains('open'),
+        imgs: shown ? names.map((x) => x.replace(/__.*$/, '')).join(',') : '', svg: sv.querySelectorAll('svg').length, cls: shown ? el.className.replace(/\s+/g, ' ').trim() : '',
+        ratio: shown && ib && ib.height ? +(ib.width / ib.height).toFixed(2) : 0, wide: shown && ib && db ? Math.round(db.width - ib.width) : 99,
+        sign: shown ? text('#juncLabel') : '', signCut: shown && [...lab.querySelectorAll('b')].some((b) => b.scrollWidth > b.clientWidth + 1),
+        colorRow: visible('#colorRow'), splitPic: !!(panel && panel.querySelector('svg.sp-pic')), cl: (t.colorLineAhead() || {}).c || '' };
     };
-    const unstash = stashJx();
+    // 옛 방식 그림 이름 — 고름 표에 다시 넣어도 쓰이지 않아야 한다
+    const OLD = ['junc_fork', 'junc_ramp', 'junc_entry', 'junc_main', 'junc_over', 'junc_under', 'junc_side', 'junc_oside', 'jx_exit', 'jx_exit2', 'jx_exit4', 'jx_exit42', 'jx_stay', 'jx_fork',
+      'jx2_x31', 'jx2_x41', 'jx2_x41s', 'jx2_x41c', 'jx2_x22', 'jx2_x42', 'jx2_x42s', 'jx2_x42c', 'jx2_x43', 'jx2_s31', 'jx2_s41', 'jx2_f22', 'jx2_f22k'].flatMap((k) => [k + '_day', k + '_night']);
+    const keep = {};
+    const fake = (k, v) => { if (!(k in keep)) keep[k] = t.iconPicks[k]; if (v) t.iconPicks[k] = v; else delete t.iconPicks[k]; t.juncState.key = ''; };
+    const redraw = async () => { t.renderNav(); await sleep(60); t.renderNav(); await sleep(30); };
     try {
-      await waitFor(() => t.clData.loaded, 10000, 100);
-      const B = await fixture('route-seoultg-n.json');
-      await resetApp(); softReset(); await planAndStart(B);
-      await driveTo(B, /판교분기점에서 '일산, 구리'/, 100);
-      r.a = view();
-      // (b) 이 종류의 AI 그림을 잠깐 빼고 다시 그린다
-      const kind = (t.juncInfo(t.nav.next) || {}).kind, keep = {};
-      for (const k of ['junc_' + kind + '_day', 'junc_' + kind + '_night']) { keep[k] = t.iconPicks[k]; delete t.iconPicks[k]; }
-      t.juncState.key = ''; t.renderNav(); await sleep(30); t.renderNav();
-      r.b = Object.assign({ kind }, view());
-      Object.assign(t.iconPicks, keep);
-      t.juncState.key = ''; t.renderNav();
+      await waitFor(() => t.clData.loaded && t.jdData.loaded && t.forksData.loaded, 10000, 100);
+      // (d) 지금 고름 표 · 앱 · 화면
+      r.d = { oldPicks: Object.keys(t.iconPicks).filter((k) => /^(junc_|jx_|jx2_)/.test(k)), spotPicks: Object.keys(t.iconPicks).filter((k) => /^jxs_/.test(k)).length,
+        oldFns: ['jxShape', 'jxShape2', 'jxConfig', 'jxByLanes', 'jxOsmLanes', 'jxCurveAt', 'nvScene', 'planScene', 'splitPic', 'fitSigns'].filter((k) => k in t),
+        oldEls: ['juncPlace', 'juncLabel3'].filter((k) => document.getElementById(k)) };
+      // (a) 판교분기점 '일산, 구리'
+      const B = await fixture('route-seoultg-n.json'), sb = at(B, /판교분기점에서 '일산, 구리'/);
+      await start(B, sb - 1500);
+      await go(B, sb - 700); r.a700 = view();
+      await go(B, sb - 580); r.a580 = view();
+      await go(B, sb - 100); r.a = view();
+      // (b) 그 자리 그림 고름을 빼고 옛 방식 그림 이름을 고름 표에 넣는다 — 그래도 칸이 없다. 그 자리 그림을 되돌리면 다시 그 그림
+      const file = t.iconPicks.jxs_1020_day;
+      for (const k of OLD) fake(k, file);
+      fake('jxs_1020_day', null); fake('jxs_1020_night', null);
+      await redraw(); r.b = view();
+      fake('jxs_1020_day', keep.jxs_1020_day); fake('jxs_1020_night', keep.jxs_1020_night);
+      await redraw(); r.b2 = view();
       t.endNav();
-      const A = await fixture('route-paldang-hanamic-s.json');
-      await resetApp(); softReset(); await planAndStart(A);
-      await driveTo(A, /성남IC에서 '성남, 광주'/, 300);
-      r.c = view();
+      // (c) 그 자리 그림이 없는 곳 — 어느 곳도 아닌 합성 길(강원 산속, 북쪽으로 곧은 6km)의 진입로 · 분기점 · 고가차도 · 지하차도 · 갈림길. 옛 이름이 고름 표에 있는 채로
+      const raw = []; for (let k = 0; k <= 60; k++) raw.push(dest(NAV_ORIGIN, 0, 100 * k));
+      const path = raw.map((p) => [round6(p.lng), round6(p.lat)]), P = path.map((x) => ({ lat: x[1], lng: x[0] }));
+      const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + hav(P[i - 1], P[i]));
+      const gs = [{ i: 10, t: 66, s: "하남IC에서 '서울, 대전' 방면으로 오른쪽 고속도로 진입" }, { i: 20, t: 4, s: "하남분기점에서 '중부고속도로, 대전, 호법' 방면으로 왼쪽 방향" },
+        { i: 30, t: 62, s: "시험고가에서 '시청' 방면으로 왼쪽 고가차도 진입" }, { i: 40, t: 73, s: '시험지하차도에서 오른쪽 지하차도 진입' }, { i: 50, t: 5, s: "시험교차로에서 '시청, 역' 방면으로 오른쪽 방향" },
+        { i: 60, t: 88, s: '목적지' }];
+      const S = { route: { distance: r0(cum[60]), duration: r0(cum[60] / 20 * 1000), tollFare: 0, fuelPrice: 0, path,
+        guide: gs.map((g, k) => Object.assign({ d: r0(cum[g.i] - (k ? cum[gs[k - 1].i] : 0)), ms: 30000 }, g)), sections: [{ i: 0, n: 61, name: '시험고속도로', speed: 60, cong: 1 }] },
+        P, cum, total: cum[60], dest: { name: '규칙 시험', addr: '', lat: P[60].lat, lng: P[60].lng } };
+      await start(S, 0);
+      r.c = [];
+      for (const g of gs.slice(0, 5)) {
+        await go(S, cum[g.i] - 300); const far = view();
+        await go(S, cum[g.i] - 60); const near = view();
+        r.c.push({ t: g.t, kind: (t.juncInfo(t.nav.next) || {}).kind || '', far: far.shown, near: near.shown, pic: far.pic + near.pic, next: (t.nav.next && t.nav.next.s || '').slice(0, 10) });
+      }
+      t.endNav();
+      // (e) 지난 뒤에는 칸이 없다: 판교IC '대전, 신갈분기점' (그 자리 그림 jxs_1021, 다음 안내는 3.8km 뒤 서울톨게이트)
+      const D = await fixture('route-pangyo-ic-daejeon.json'), sd = at(D, /판교IC에서 '대전, 신갈분기점'/);
+      await start(D, sd - 900);
+      await go(D, sd - 200); r.e = view();
+      await go(D, sd + 120); r.f = view();
       t.endNav();
     } finally {
-      unstash(); await resetApp(); softReset();
+      for (const [k, v] of Object.entries(keep)) { if (v) t.iconPicks[k] = v; else delete t.iconPicks[k]; }
+      t.juncState.key = '';
+      await resetApp(); softReset();
     }
-    const aiOnly = (x) => x && x.shown && x.inDrawer && /^junc_[a-z]+_day,junc_[a-z]+_night$/.test(x.imgs) && x.svg === 0 && !x.nv && !x.plan && !x.colorRow && !x.splitPic;
-    // v246: 가지 않는 갈래도 표지 — 지금 길(경부)이 다른 쪽으로 이어지니 '① 경부 ↑' 를 반대쪽에
-    const ok = aiOnly(r.a) && r.a.cl === 'p' && /일산/.test(r.a.sign) && !r.a.signCut && /서울/.test(r.a.other) &&   /* v256: 다른 갈래 표지는 길 이름('경부')이 아니라 OSM 본선 방면 '서울' */
-      r.b && !r.b.shown && r.b.svg === 0 && !r.b.colorRow &&
-      aiOnly(r.c) && r.c.cl === 'g';
+    const d = r.d || {}, a = r.a || {}, b = r.b || {};
+    // 그 자리 그림만: 서랍 안, 낮·밤 두 장 모두 jxs_<곳>, 그린 그림(svg) · 장면(nv) · 내려다본 그림(plan) · 뒤집은 공용 그림(jx-m) 없음, 안내 카드 위 유도선 줄 없음
+    const spotOnly = (x) => !!x && x.shown && x.inDrawer && /^jxs_[a-z0-9]+_[a-z]+,jxs_[a-z0-9]+_[a-z]+$/.test(x.imgs) && x.svg === 0 &&
+      /\bjx\b/.test(x.cls) && /\bjx2\b/.test(x.cls) && !/\b(nv|plan|jx-m)\b/.test(x.cls) && !x.colorRow && !x.splitPic;
+    const ok = d.oldPicks && d.oldPicks.length === 0 && d.spotPicks >= 500 && d.oldFns.length === 0 && d.oldEls.length === 0 &&
+      r.a700 && !r.a700.shown && spotOnly(r.a580) && r.a580.open && r.a580.pic === 'jxs_1020' &&
+      spotOnly(a) && /^jxs_1020_[a-z]+,jxs_1020_[a-z]+$/.test(a.imgs) && a.ratio >= 1.32 && a.ratio <= 1.34 && Math.abs(a.wide) <= 2 && a.cl === 'p' && /수도권제1순환/.test(a.sign) && !a.signCut &&
+      b.pic === '' && !b.shown && b.svg === 0 && !b.colorRow && spotOnly(r.b2) && r.b2.pic === 'jxs_1020' &&
+      Array.isArray(r.c) && r.c.length === 5 && r.c.every((x) => x.kind && !x.far && !x.near && x.pic === '') &&
+      spotOnly(r.e) && r.e.pic === 'jxs_1021' && !!r.f && !r.f.shown;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
@@ -11631,13 +10878,13 @@
       for (let s = Math.max(0, sg - before - 800); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
       const a = pointAt(R, sg - before); feed(a.p, 20, a.h); t.renderNav();
       await sleep(30); t.renderNav();
-      const go = document.querySelector('#juncSvg .nv-go'), card = document.getElementById('juncCard');
-      return { nv: visible('#juncCard') && card.classList.contains('nv'), fill: go && go.classList.contains('nv-cl') ? go.style.fill.replace(/\s/g, '') : '',
-        row: !document.getElementById('colorRow').hidden, ai: visible('#juncCard') && !!document.querySelector('#juncSvg img.jv-day') && !document.querySelector('#juncSvg svg'),
-        cl: (t.colorLineAhead() || {}).c || '' };
+      // 갈림 그림 고정 규칙(S160): 그림 칸은 그 자리 그림(jxs_<곳>)이 있을 때만 — pic 은 그 그림 이름(없으면 ''). 코드가 그린 그림(svg)은 어디에도 없다
+      const img = visible('#juncCard') ? document.querySelector('#juncSvg img.jv-day') : null;
+      return { pic: img ? img.getAttribute('src').replace(/^.*\/img\/ai\//, '').replace(/__.*$/, '') : '', svg: document.querySelectorAll('#juncSvg svg').length,
+        row: !document.getElementById('colorRow').hidden, cl: (t.colorLineAhead() || {}).c || '' };
     };
         try {
-      await waitFor(() => t.clData.loaded, 10000, 100);
+      await waitFor(() => t.clData.loaded && t.jdData.loaded && t.forksData.loaded, 10000, 100);   // 그 자리 그림은 갈림 자료(jdData)로 찾는다 (이 시험만 따로 돌려도 되게)
       // (a) 성남IC 남행 출구
       const A = await fixture('route-paldang-hanamic-s.json');
       await resetApp(); softReset(); await planAndStart(A);
@@ -11682,9 +10929,10 @@
     const a = r.a || {}, b = r.b || {};
     // 안내 지점은 갈림 약 40m 뒤 (네이버 guide 점) — 색 선 시작은 안내 지점 약 340m 앞
     const ok = a.list && a.list.join(',') === '성남IC:g' && a.start >= -370 && a.start <= -290 &&
-      // v245 고정 규칙: 분기 칸은 운전자 AI 그림만(칠한 차로·안내 카드 맨 위 유도선 그림 없음). 색 자료는 그대로 계산한다
-      a.at300.ai && !a.at300.nv && a.at300.fill === '' && !a.at300.row && a.at300.cl === 'g' &&
-      b.at100 && b.at100.ai && !b.at100.nv && b.at100.fill === '' && !b.at100.row && b.at100.cl === 'p' &&
+      // 고정 규칙(S160): 분기 칸은 그 자리 그림만(칠한 차로·안내 카드 맨 위 유도선 그림 없음). 색 자료는 그대로 계산한다.
+      //   성남IC '성남, 광주' 는 그 자리 그림이 생기기 전에는 칸이 없다 (생기면 jxs_ 그림). 판교분기점은 jxs_1020
+      (a.at300.pic === '' || /^jxs_/.test(a.at300.pic)) && a.at300.svg === 0 && !a.at300.row && a.at300.cl === 'g' &&
+      b.at100 && /^jxs_1020_/.test(b.at100.pic) && b.at100.svg === 0 && !b.at100.row && b.at100.cl === 'p' &&
       Array.isArray(r.c) && r.c[0] === '판교분기점:g' &&   /* v253: 네이버 비교표 — 일산 쪽 차로는 녹색(구리 쪽 분홍) */
       Array.isArray(r.dSeoul) && r.dSeoul.length === 0 && Array.isArray(r.dSouth) && r.dSouth.length === 0;
     return { pass: !!ok, detail: JSON.stringify(r) };
@@ -13179,7 +12427,7 @@
       if (!/분기점|IC|JC|나들목|교차로|방향|출구|진입|도로 주행/.test(String(g.s))) continue;
       const s = await showJx(f, String(g.s), 300);
       const ng = t.nav.next;
-      const sh = ng ? t.jxShape2(t.juncInfo(ng), ng) : null;
+      const sh = ng ? t.juncPic(t.juncInfo(ng), ng) : null;
       if (sh && document.querySelector('#juncSvg img.jv-day')) out.push([String(g.s).slice(0, 40), sh]);
     }
     return out;

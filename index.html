@@ -1578,32 +1578,19 @@
   body:has(#app.tesla):has(#map.night) #app.tesla .cd-in .camcard.mobile .cam-type { color: #82b1ff; }
   /* 톨게이트 표지: 밤에는 도로 부분을 조금 밝게 (어두운 패널 위에서 보이게) */
   body:has(#app.tesla):has(#map.night) svg.toll .tg-road { fill: #5b6676; }
-  /* ================= 분기점 그림 (2026-11-14 요청) =================
-     위에서 내려다본 단순한 갈림길: 회색 길·흰 가장자리, 가야 할 쪽 파랗게 + 흰 화살표. 방면 이름은 가는 쪽 위 모서리에
-     (고속도로·분기점이면 초록 표지, 아니면 파란 표지), 안내 지점 이름·남은 거리는 반대쪽 아래 모서리 */
+  /* ================= 갈림 그림 (v437: 그 자리의 네이버 화면을 따라 그린 그림만 — app.js ★ 고정 규칙) =================
+     그림(낮·밤) 위에, 그림 속 표지판 자리에 글자 표지(고속도로·도시고속도로는 초록, 일반도로는 파랑)와 차로마다 방면 글자를 얹는다 */
   .junccard { position: relative; border-radius: 12px; overflow: hidden; }
   #app.tesla #juncCard { order: -2; }   /* 서랍 맨 위 (내 속도 띠·단속 카드보다 위) */
   /* 서랍이 왼쪽 아래 주행 기록·나침반까지 내려오면 그동안 둘을 숨긴다 */
   #app.tesla .trip, #app.tesla .heading { transition: opacity .25s ease; }
   #app.tesla.trip-covered .trip, #app.tesla.trip-covered .heading { opacity: 0; }
   .jc-svg svg { display: block; width: 100%; height: auto; }
-  /* AI 분기점 장면 (8:3, 오른쪽으로 가는 그림 → 왼쪽이면 좌우 뒤집기). 낮·밤 두 장 중 지도에 맞는 것만 */
-  .jc-svg .jv-img { display: block; width: 100%; aspect-ratio: 8 / 3; object-fit: cover; }
+  /* 그림은 정사각형 AI 그림의 아래 3/4 (위 하늘을 잘라 4:3 — 네이버처럼 키 큰 그림). 낮·밤 두 장 중 지도에 맞는 것만. 뒤집지 않는다 (그 자리 그림 그대로) */
+  .jc-svg .jv-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 100%; }
   .jc-svg .jv-night { display: none; }
   body:has(#map.night) .jc-svg .jv-day { display: none; }
   body:has(#map.night) .jc-svg .jv-night { display: block; }
-  .junccard.left .jv-img { transform: scaleX(-1); }
-  /* v133 본선 직진 그림(junc_main)은 연결로가 오른쪽: 본선이 오른쪽(연결로가 왼쪽)일 때만 뒤집는다. 표지는 본선 쪽 위, 지점 이름은 연결로 쪽 아래 (.left 와 같은 자리) */
-  .junccard.main .jv-img { transform: scaleX(-1); }
-  .junccard.main.left .jv-img { transform: none; }
-  /* 원근 그림 (2026-11-14 다시 그림): 하늘·땅 그라데이션, 흰 가장자리·어두운 도로·점선, 가는 차로는 파랗게 + 흰 화살표 */
-  .jc .jc-s1 { stop-color: #8fc3f0; } .jc .jc-s2 { stop-color: #e4f1fb; }
-  .jc .jc-g1 { stop-color: #c9dcbf; } .jc .jc-g2 { stop-color: #e2ecd9; }
-  .jc-edge { fill: #ffffff; }
-  .jc-road { fill: #3d4552; }
-  .jc-lane { fill: rgba(255, 255, 255, .85); }
-  .jc-hi { fill: #1d8cff; opacity: .92; }
-  .jc-arrow { fill: #ffffff; stroke: #0b5ed7; stroke-width: .7; stroke-linejoin: round; }
   /* 방면 표지판 (v115, 카카오·T맵처럼): 일반 도로 파랑·고속도로 초록, 안쪽 흰 테두리, 이름 + 가는 방향 화살표 (+ 고속도로 번호 방패) */
   .jc-label {
     position: absolute; top: 7px; right: 8px; max-width: 64%; display: flex; align-items: center; gap: 5px;
@@ -1612,39 +1599,24 @@
   }
   .junccard.hwy .jc-label { background: #0b7a43; }
   .junccard.jx.brn .jc-label.jx-board { background: #683a24; }   /* v364 갈색 관광지 표지 (네이버 종합운동장분기점 '← 잠실한강공원') */
-  .junccard.left .jc-label { right: auto; left: 8px; flex-direction: row-reverse; padding: 5px 10px 5px 7px; }
   .sg-names { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .sg-names.one { flex-direction: row; gap: 7px; }
-  .junccard.left .sg-names { align-items: flex-end; }
   .sg-row { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: calc(14.5px * var(--sgk, 1)); font-weight: 800; line-height: 1.15; white-space: nowrap; letter-spacing: -.2px; }
   .sg-names.one .sg-row { font-size: calc(16px * var(--sgk, 1)); }
   .sg-row b { font-weight: 800; }
   .sg-en { display: block; font-size: .5em; font-weight: 700; line-height: 1.05; letter-spacing: 0; opacity: .92; }   /* v318 네이버 일반도로 표지 영문 병기 */   /* v227: 자르지 않는다 (… 없음) — 들어가지 않으면 fitSigns 가 넓히고·줄이고·방패를 빼고·줄을 바꾼다 */
-  .sg-off { display: none !important; }
   .sg-noshield .sg-shield { display: none; }
   .sg-ln { flex: none; font-style: normal; font-weight: 800; font-size: .8em; line-height: 1.1; color: #1d1d1d; background: #f6c500; border-radius: 2px; padding: 0 .18em; }   /* v306 노란 노선 번호 칸 (네이버 판교IC '57 분당') */
   .sg-shield.sg-after { margin-left: 2px; }
-  .sg-wrap .sg-row, .sp-sign.sg-wrap { white-space: normal; }
-  .sg-wrap .sg-row b, .sp-sign.sg-wrap b { word-break: keep-all; overflow-wrap: anywhere; }
-  .junccard.sg-wide .jc-label { max-width: calc(100% - 16px); }
-  .junccard.nv.sg-wide .jc-label { max-width: calc(100% - 18px); }
+  .sg-wrap .sg-row { white-space: normal; }
+  .sg-wrap .sg-row b { word-break: keep-all; overflow-wrap: anywhere; }
   .sg-shield svg { display: block; width: 17px; height: 18px; }
   .sg-arrow { flex: none; }
   .sg-arrow svg { display: block; width: 17px; height: 22px; }
-  .junccard.left .sg-arrow svg { transform: scaleX(-1); }
-  /* v246: AI 그림 칸에서 가지 않는 갈래 표지 — 우리 표지 반대쪽 위, 흐리게 (운전자 '하남을 안 보여주는 건 아니야') */
-  .junccard:not(.nv):not(.plan):not(.jx) .jc-label.jc-other { right: auto; left: 8px; flex-direction: row; padding: 5px 7px 5px 10px; opacity: .78; filter: saturate(.5); box-shadow: none; max-width: 44%; }
-  .junccard.left:not(.nv):not(.plan):not(.jx) .jc-label.jc-other { left: auto; right: 8px; }
-  .junccard:not(.nv):not(.plan):not(.jx) .jc-label.jc-other .sg-arrow svg { transform: none; }
-  .junccard:not(.nv):not(.plan):not(.jx):has(.jc-other:not(:empty)) .jc-label:not(.jc-other) { max-width: 52%; }
   .jc-label.jc-other:empty { display: none; }
-  /* 2026-11-25 네이버식 분기점 그림 (jx, AI 그림 3:2): 운전자 '그냥 네이버지도처럼 — 자바스크립트로 그리지 말고 AI로'.
-     그림 속 빈 표지판 두 장 자리(app.js JX_BOARD)에 글자 표지를 얹는다: 판마다 같은 모양(네이버처럼), 화살표는 판의 바깥쪽.
-     초록 차로 아래에 방면 글자(네이버 '판교'), 다른 갈래 차로에는 지금 길 이름(옅게). 왼쪽으로 가면 그림만 좌우로 뒤집는다 */
+  /* 그림 속 빈 표지판 자리(app.js JX_SPOT boards)에 글자 표지를 얹는다: 판마다 같은 모양(네이버처럼), 화살표는 판의 바깥쪽.
+     차로 아래쪽에 방면 글자(네이버 '판교') */
   .junccard.jx .jc-svg { position: relative; container-type: inline-size; }
-  .junccard.jx .jc-svg .jv-img { aspect-ratio: 3 / 2; object-fit: cover; transform: none; }
-  /* v256 2판(jx2): 정사각형 AI 그림의 아래 3/4 (위 하늘을 잘라 4:3) — 네이버처럼 키 큰 그림 */
-  .junccard.jx.jx2 .jc-svg .jv-img { aspect-ratio: 4 / 3; object-position: 50% 100%; }
   /* 안내 카드(서랍) 폭에 꽉 차게: 서랍 안쪽 여백을 넘어 양옆·위까지 (네이버처럼 그림이 안내 칸 폭 전체) */
   #app.tesla .cd-in .junccard.jx { margin: -12px -14px -2px; border-radius: 0; }
   .junccard.jx.jx2 .jc-label.jx-board .sg-row { font-size: calc(18px * var(--sgk, 1)); }
@@ -1655,7 +1627,6 @@
     background: #10161c; color: #fff; font-size: 11px; line-height: 1.25; white-space: nowrap; pointer-events: none; z-index: 2; }
   .jx-tab b { background: #fff; color: #10161c; border-radius: 2px; padding: 0 3px; font-weight: 900; letter-spacing: -.2px; }
   .jx-tab i { font-style: normal; font-weight: 800; }
-  .junccard.jx.jx-m .jc-svg .jv-img { transform: scaleX(-1); }
   .junccard.jx .jc-label.jx-board { position: absolute; right: auto; bottom: auto; max-width: none; box-sizing: border-box; justify-content: center; gap: 6px;
     padding: 3px 7px; border-radius: 5px; outline-offset: -3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); flex-direction: row; overflow: hidden; opacity: 1; filter: none; }
   body:has(#map.night) .junccard.jx .jc-label.jx-board.bdn { left: var(--nl) !important; top: var(--nt) !important; width: var(--nw) !important; height: var(--nh) !important; }   /* v311 밤 그림 표지 자리 */
@@ -1684,7 +1655,6 @@
   .junccard.jx .jc-label.jx-board.sg-stack .sg-d3 svg + svg { display: block; }
   .junccard.jx.jx2 .jc-label.jx-board.jx-keep.sg-stack .sg-arrow svg { width: calc(16px * var(--sgk, 1)); height: calc(20px * var(--sgk, 1)); }
   .junccard.jx .jc-label.jc-other.jx-board > :not(.sg-arrow) { opacity: .88; }
-  .junccard.jx .jc-head { display: none; }
   /* v249 차로마다 방면 글자 (네이버 '일산 일산 일산 일산 | 성남'): 바닥에 칠한 것처럼 납작하게, 두 줄까지. 갈 차로는 하얗게 크게 */
   /* v256 (부모 세션 점검표 3·4, 네이버처럼): 모든 차로에 굵은 흰 글씨 + 검은 테, 글자 높이 = 차로 폭(--lw, 그림 폭 비율)의 1/3 쯤, 차로 기울기대로(--sk) */
   .jx-lane { position: absolute; transform: translate(-50%, -50%) skewX(var(--sk, 0deg)) scaleY(.84); display: flex; flex-direction: column; align-items: center;
@@ -1710,82 +1680,7 @@
   /* v259: 이름이 없는 차로는 노선 방패 (차로를 비워 두지 않는다) */
   .jx-lane-sh .sg-shield { display: block; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8)); }
   .jx-lane-sh .sg-shield svg { width: 28px; width: calc(var(--lw, .17) * 43cqw * var(--fk, 1)); height: auto; }
-  /* v249 AI 그림 칸의 다른 갈래 표지: 그 갈래가 왼쪽이면 화살표를 왼쪽에, 왼쪽 위를 가리키게 (신갈분기점 '↖ 인천 안산') */
-  .junccard:not(.nv):not(.plan):not(.jx) .jc-label.jc-other.oth-l .sg-arrow { order: -1; }
-  .junccard:not(.nv):not(.plan):not(.jx) .jc-label.jc-other.oth-l .sg-arrow svg { transform: scaleX(-1); }
-  .jx-road { position: absolute; transform: translate(-50%, -50%) scaleY(.6); color: #fff; font-size: 24px; font-weight: 900; letter-spacing: 2px;
-    white-space: nowrap; pointer-events: none; line-height: 1; text-shadow: 0 0 1px rgba(0, 0, 0, .25); }
-  .jx-road.ot { color: rgba(255, 255, 255, .86); font-size: 21px; }
-  .jc-head {
-    position: absolute; left: 10px; bottom: 8px; display: flex; gap: 6px; align-items: baseline; max-width: 46%;
-    padding: 3px 8px; border-radius: 7px; background: rgba(255, 255, 255, .88); color: #111; text-shadow: none;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
-  }
-  .jc-head b { font-size: 14px; font-weight: 800; }
-  /* v227 위에서 내려다본 갈림 그림 (일반도로에서 들어가거나 크게 휘는 갈림): 바탕·길·우리 경로(파랑)·화살촉. 낮·밤 */
-  /* v238: 네이버 3D 지도처럼 비스듬히 내려다본 갈림 그림 (app.js planScene). 지도 같은 바탕, 지금 길·연결로는 흰(밤 어두운) 길 + 테두리,
-     갈 길은 고속도로 장면(.nv-go)과 같은 하늘색, 흰 화살표는 지도 위 회전 화살표처럼 검은 테두리 */
-  .jc-svg svg.plan .plan-ar { fill: #ffffff; stroke: #1c2530; stroke-width: 2.2; stroke-linejoin: round; }
-  body:has(#map.night) .jc-svg svg.plan .plan-ar { fill: #f2f6fb; stroke: #05080d; }
-  /* v240: 비스듬한 갈림 그림도 고속도로 장면처럼 문형 틀에 표지판 (갈 쪽 위, 다른 갈래는 반대쪽 흐리게). 길은 틀 아래에만 그린다 */
-  .junccard.plan .jc-label { top: 5px; max-width: 50%; padding: 4px 7px 4px 8px; border-radius: 4px; outline-offset: -3px; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); }
-  .junccard.plan .jc-label.sl { left: 9px; right: auto; }
-  .junccard.plan .jc-label.sr { right: 9px; left: auto; }
-  .junccard.plan .jc-label.jc-other { opacity: .74; filter: saturate(.45); box-shadow: none; }
-  .junccard.plan .jc-label.jc-other .sg-arrow svg { transform: none; }
-  /* v242: 문형 띠 없이 그림 전체 높이 — 표지판은 길이 없는 모서리에 (app.js planSignPlace) */
-  .junccard.plan .jc-label.c-tl { top: 5px; bottom: auto; left: 9px; right: auto; }
-  .junccard.plan .jc-label.c-tr { top: 5px; bottom: auto; right: 9px; left: auto; }
-  .junccard.plan .jc-label.c-bl { bottom: 5px; top: auto; left: 9px; right: auto; }
-  .junccard.plan .jc-label.c-br { bottom: 5px; top: auto; right: 9px; left: auto; }
-  .junccard.plan .jc-head { display: none; }   /* 지점 이름은 위 안내 줄에 있다 */
-  .jc-head span { font-size: 15px; font-weight: 800; color: #1565c0; }
-  .jc-head b:empty { display: none; }
-  .jc-head:has(b:empty), .jc-label:empty { display: none; }
-  /* ================= v197 네이버식 분기점 장면 (2026-11-24 운전자 '이런거 참고해주고 적용해줘' — 네이버 신갈JC '571m 대전') =================
-     AI 풍경(낮·밤) 위에 app.js nvScene 이 그린 원근 도로: 아스팔트(먼 쪽이 옅게), 흰 차선, 갈 차로는 하늘색, 차로마다 흰 노면 화살표
-     (갈 차로는 하얗게, 나머지는 옅게), 맨 위 문형 표지 틀에 표지판 둘(경로 갈래 · 다른 갈래). 지점 이름은 위 안내 줄에 있으니 그림에서는 뺀다 */
-  .jc-svg.nv-has-bg { position: relative; }
-  .jc-svg.nv-has-bg svg.nv { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .jc-svg.nv-has-bg .nv-sky { display: none; }
-  .junccard.nv .jv-img { transform: none; }
-  .nv .nv-s1 { stop-color: #8cc4f2; } .nv .nv-s2 { stop-color: #e6f2fc; }
-  .nv .nv-g1 { stop-color: #b7d3a2; } .nv .nv-g2 { stop-color: #8fbb76; }
-  .nv .nv-a1 { stop-color: #8e96a1; } .nv .nv-a2 { stop-color: #3f4651; }
-  .nv .nv-go { fill: #22bff2; }   /* 네이버 분기점 그림의 밝은 하늘색 */
-  .nv .nv-ln { fill: #fff; }
-  .nv .nv-bus { fill: #2f6fe8; }
-  .nv .nv-ar { fill: #fff; }
-  .nv .nv-gan { fill: #7a8592; }
-  .nv .nv-gan .nv-beam { fill: #8e98a4; stroke: #6c7682; stroke-width: 1; }
-  body:has(#map.night) .nv .nv-s1 { stop-color: #0a1838; } body:has(#map.night) .nv .nv-s2 { stop-color: #25365c; }
-  body:has(#map.night) .nv .nv-g1 { stop-color: #1e2b2a; } body:has(#map.night) .nv .nv-g2 { stop-color: #18211f; }
-  body:has(#map.night) .nv .nv-a1 { stop-color: #343b49; } body:has(#map.night) .nv .nv-a2 { stop-color: #1b1f27; }
-  body:has(#map.night) .nv .nv-go { fill: #18aee6; }
-  body:has(#map.night) .nv .nv-ln, body:has(#map.night) .nv .nv-ar { fill: #eef3fa; }
-  body:has(#map.night) .nv .nv-gan { fill: #3c4451; }
-  body:has(#map.night) .nv .nv-gan .nv-beam { fill: #4a5361; stroke: #313844; }
-  /* 표지판: 문형 틀 밑에 매달린 모양, 경로 갈래 쪽(sl 왼쪽·sr 오른쪽)에 하나씩. 왼쪽으로 빠지는 표지(.al)는 화살표가 왼쪽 */
-  .junccard.nv .jc-label { top: 5px; max-width: 50%; padding: 4px 7px 4px 8px; border-radius: 4px; outline-offset: -3px; flex-direction: row; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); }
-  .junccard.nv .jc-label.sl { left: 9px; right: auto; }
-  .junccard.nv .jc-label.sr { right: 9px; left: auto; }
-  .junccard.nv .jc-label.al { flex-direction: row; padding: 4px 8px 4px 7px; }
-  .junccard.nv .jc-label.al .sg-arrow { order: -1; }   /* 왼쪽 표지: 화살표 · 방패 · 방면 */
-  .junccard.nv .jc-label .sg-arrow svg { transform: none; }
-  .junccard.nv .jc-label.al .sg-arrow svg { transform: scaleX(-1); }
-  .junccard.nv .sg-names { align-items: flex-start; }
-  .junccard.nv .jc-label.al .sg-names { align-items: flex-end; }
-  .junccard.nv .sg-lead svg { width: 18px; height: 19px; }
-  .junccard.nv .jc-head { display: none; }
-  .junccard.left .jc-head { left: auto; right: 10px; }
-  body:has(#app.tesla):has(#map.night) .jc .jc-s1 { stop-color: #08111d; }
-  body:has(#app.tesla):has(#map.night) .jc .jc-s2 { stop-color: #1b2738; }
-  body:has(#app.tesla):has(#map.night) .jc .jc-g1 { stop-color: #18211b; }
-  body:has(#app.tesla):has(#map.night) .jc .jc-g2 { stop-color: #111813; }
-  body:has(#app.tesla):has(#map.night) .jc-road { fill: #444d5a; }
-  body:has(#app.tesla):has(#map.night) .jc-edge { fill: #c9d1db; }
-  body:has(#app.tesla):has(#map.night) .jc-head { background: rgba(0, 0, 0, .55); color: #fff; }
-  body:has(#app.tesla):has(#map.night) .jc-head span { color: #8ab4ff; }
+  .jc-label:empty { display: none; }   /* 글이 없는 표지는 숨긴다 */
   /* ================= 하이패스·톨게이트 다듬기 (2026-11-14 요청: 다른 내비처럼) =================
      길안내 패널: TG 표지 + 거리 + 굵은 통행료 ('800원 하남톨게이트').
      하이패스 칸: 한 줄로 — 왼쪽 'hi-pass' 표지, 가운데 톨게이트 이름·통행료와 '하이패스 차로로', 오른쪽 큰 거리 */
@@ -2037,43 +1932,8 @@
   @keyframes fbpRec { 0%, 100% { box-shadow: 0 0 0 0 rgba(3, 199, 90, .55); } 50% { box-shadow: 0 0 0 8px rgba(3, 199, 90, 0); } }
   .fbbtn.open { box-shadow: inset 0 0 0 2px var(--nv-green), 0 0 0 4px rgba(3, 199, 90, .18); }
 
-  /* ================= v207 색깔 유도선 = 갈림 그림 (2026-11-24 운전자 '분홍색을 첫 번째 있는 걸로 보여 주고 … 그림을 알려 주는 게 훨씬 더 좋아',
-     '굳이 그림이 표기돼 있으면은 분홍색 화살표로 안 바꿔도 돼', '우리가 가지 않는 방향이라고 해도 그림에서 표지판에 표기를 해 주는 게 좋아') =================
-     위에서 내려다본 작은 갈림: 아래 줄기가 둘로 갈라지고, 갈 갈래에 그 색 선. 갈래마다 표지 — 우리 갈래는 진한 초록(왼쪽 끝 색 띠), 다른 갈래는 흐린 회색.
-     오른쪽으로 가는 그림, 왼쪽은 그림만 좌우 뒤집고 표지 자리는 바꾼다. 거리는 왼쪽 아래 */
-  .colorrow.split { display: block; position: relative; padding: 6px 12px 4px; }
-  .colorrow.split .cl-sw, .colorrow.split .cl-sw:has(svg) { display: block; position: relative; width: auto; height: auto; }
-  .colorrow.split .cl-sw svg.sp-pic { display: block; width: 100%; height: auto; overflow: visible; transform: none; }
-  .colorrow.split.cl-left .cl-sw svg.sp-pic { transform: scaleX(-1); }
-  .sp-pic .sp-road { fill: none; stroke: #d3d8de; stroke-linecap: butt; }
-  .sp-pic .sp-edge { fill: none; stroke: #aeb5be; stroke-linecap: butt; }
-  body:has(#map.night) .sp-pic .sp-edge { stroke: #6a727d; }
-  .sp-pic .sp-oth { stroke: #e2e5e9; }
-  .sp-pic .sp-dash { fill: none; stroke: #fff; stroke-width: 1.8; stroke-dasharray: 5 5; }
-  .sp-pic .sp-band { fill: none; stroke: var(--cl, #ff4fa3); stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
-  body:has(#map.night) .sp-pic .sp-road { stroke: #4b525c; }
-  body:has(#map.night) .sp-pic .sp-oth { stroke: #3d434b; }
-  body:has(#map.night) .sp-pic .sp-dash { stroke: #c9cfd6; }
-  .sp-sign { position: absolute; top: 1px; display: inline-flex; align-items: center; gap: 3px; max-width: 47%; padding: 3px 7px; border-radius: 4px;
-    font-size: calc(13px * var(--sgk, 1)); line-height: 1.15; color: #fff; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .22); }
-  .sp-sign b { font-weight: 800; }   /* v227: 자르지 않는다 */
-  .sp-names { display: flex; flex-direction: column; gap: 1px; }
-  .sg-wide .sp-sign.sp-ours { max-width: calc(100% - 4px); }
-  .sp-sign .sg-shield { flex: none; display: block; }
-  .sp-sign .sg-shield svg { display: block; width: 16px; height: 17px; }
-  .sp-ours { background: #0b7a43; padding-left: 10px; box-shadow: inset 4px 0 0 var(--cl, #ff4fa3), 0 1px 3px rgba(0, 0, 0, .22); }
-  .sp-other { background: #6b7280; opacity: .72; font-size: 12px; box-shadow: none; }
-  .sp-other b { font-weight: 700; }
-  .sp-far { right: 2px; } .sp-mid { right: 54%; } .sp-far2 { left: 2px; }
-  .colorrow.cl-left .sp-far { right: auto; left: 2px; }
-  .colorrow.cl-left .sp-mid { right: auto; left: 54%; }
-  .colorrow.cl-left .sp-far2 { left: auto; right: 2px; }
-  .colorrow.split #colorDist { position: absolute; left: 14px; bottom: 6px; font-size: 21px; }
-  #app.tesla .colorrow.split { border-top: 0; border-bottom: 1px solid var(--nv-line); }
   /* v209 목적지가 어느 쪽인지: 곧은 초록 화살표 끝 옆에 빨간 핀 (안내 줄·그다음 칸) */
   .turnicon svg.goal-side, .nexticon svg.goal-side, #app.tesla .turnicon svg.goal-side, #app.tesla .nexticon svg.goal-side { stroke: none; }
-  /* 분기점 확대 그림도: 다른 갈래 표지는 흐리게(읽히게), 우리 갈래 표지가 진하다 */
-  .junccard.nv .jc-label.jc-other { opacity: .74; filter: saturate(.45); box-shadow: none; }
   /* ================= v212 왼쪽 아래 카드 넓게 + 속도와 간격 (2026-11-24 운전자 '너무 붙어있는 느낌이라 조금 와이드하게 UI 개선해주고 속도도 조금 갭을 줘') =================
      - 카드: 안쪽 여백·칸 사이를 넓히고 칸 폭을 고르게(최소 84px), 나침반 줄과 주행 기록 사이에 얇은 줄
      - 넓은 화면(1000px 넘게)의 큰 속도: 카드 높이(--trip-h, 앱이 잰다)만큼 위 + 18px 띄운다. 예전엔 바닥에서 172px 고정이라
@@ -2283,8 +2143,6 @@
   /* 버튼판: 칸 하나 더('글로'), 칸 폭 72 → 66 */
   .fbp-btn { width: 66px; }
   .fbp-btn.text { background: var(--nv-soft); }
-  /* v297 x42c: 경로가 아닌 출구 차로 표지(인천 ↓)는 조금 흐리게 — 경로 차로 표지가 먼저 읽히게 */
-  #juncLabel3.jx-dim { opacity: .72; }
   .fbp-note { font-size: 11.5px; font-weight: 600; color: var(--nv-sub); padding: 0 4px; line-height: 1.3; word-break: keep-all; }
   .fbp-btn.rec.on span::before { content: '● '; color: #ffdede; }
 
@@ -2468,7 +2326,7 @@
                갈 차로는 줄기와 이번 방향 가지가 파랗게. 직진이면 오른쪽에 남은 거리 -->
           <div id="laneRow" class="lanerow" hidden></div>
           <!-- 분기점 그림: 고속도로 진출입·갈림길 600m 앞부터 (v248, 예전 800m) (가야 할 쪽 파랗게, 위에 방면, 밑에 안내 지점·남은 거리) -->
-          <div id="juncCard" class="junccard" hidden><div id="juncSvg" class="jc-svg"></div><div id="juncLabel" class="jc-label"></div><div id="juncLabel2" class="jc-label jc-other"></div><div id="juncLabel3" class="jc-label jc-other" hidden></div><div class="jc-head"><b id="juncPlace"></b></div></div>
+          <div id="juncCard" class="junccard" hidden><div id="juncSvg" class="jc-svg"></div><div id="juncLabel" class="jc-label"></div><div id="juncLabel2" class="jc-label jc-other"></div></div>
           <div id="camCard" class="camcard" hidden>
             <div class="cam-sign"><i class="cam-ico" aria-hidden="true"></i><span id="camLimit">60</span></div>
             <div class="cam-info">
@@ -2847,8 +2705,8 @@
 </div>
 
 <!-- 버전을 붙여 새 index.html 이 예전 app.js(브라우저 캐시)와 섞여 로딩되지 않게 한다. 배포 때마다 올린다. -->
-<script src="icons.js?v=2026.11.16-436"></script>
-<script src="img/ai/picks.js?v=2026.11.16-436"></script>
-<script src="app.js?v=2026.11.16-436"></script>
+<script src="icons.js?v=2026.11.16-437"></script>
+<script src="img/ai/picks.js?v=2026.11.16-437"></script>
+<script src="app.js?v=2026.11.16-437"></script>
 </body>
 </html>

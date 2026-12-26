@@ -20,13 +20,10 @@ ef_car_app.png 로 저장해 두면 그 느낌을 따라 그린다 (저장소에
 - 2026-11-14 다시 그리기(나가기/들어가기·고가·지하차도·옆길 16가지 + 회전교차로 4가지, 디자이너 느낌): --icons redo --per 2
   그림 없이 글로만 그린다(GPT Image 2.6 Flare·Sunburst $0.007, Ideogram v4 $0.025): 120장 약 $1.56
   도로만: --icons roads   회전교차로만: --icons rb   구도 밑그림 다시 그리기: py -I tools\ref_roads.py
-- 네이버식 분기점 그림 (2026-11-25, 모양 4가지 × 낮·밤, 밑그림: py -X utf8 tools\jx_scene.py):
-    py -X utf8 tools\gen_icons_atlas.py --icons jx --models flare26e,sunburst26e --per 2   (모양 6가지면 48장)
-  4+2 만 (v255, 네이버 하남분기점·서하남IC·판교IC 본선 4 + 출구 2):
-    py -X utf8 tools\gen_icons_atlas.py --icons jx_exit42_day,jx_exit42_night --models flare26e,sunburst26e --per 2   (8장)
-- 네이버식 분기점 그림 2판 (v256, 키 큰 4:3 · 실제 차로 수 8가지 × 낮·밤, 밑그림: py -X utf8 tools\jx_scene2.py):
-    py -X utf8 tools\gen_icons_atlas.py --icons jx2 --models flare26e,sunburst26e --per 2   (v260: 모양 11가지 × 낮·밤 = 88장)
-- 옵션: --models flare,sunburst,gpt15   --per 2   --icons over_r,junc_fork_r   --dry (요청 없이 계획과 예상 비용만)
+- 갈림 그림: v437 고정 규칙 (운전자 2026-12-26 '초기 기존 파란색 길 이런것도 없애주고 … 기존 방식은 버려줘') — 그 자리의 네이버 화면을 따라 그린 곳마다 그림(jxs_<곳>)만 그린다:
+    py -X utf8 tools\gen_icons_atlas.py --icons jxs_<곳>_day --models flare26t,sunburst26t --per 2
+  옛 방식 그림(옛 파란 종류별 junc_* · 풍경 jbg · 1판 공용 jx_* · 2판 모양별 공용 jx2_*)은 더 만들지 않는다 — 시키면 멈춘다 (OLD_SLOTS · OLD_GROUPS).
+- 옵션: --models flare,sunburst,gpt15   --per 2   --icons over_r,under_r   --dry (요청 없이 계획과 예상 비용만)
 """
 import argparse
 import base64
@@ -2490,14 +2487,24 @@ def contact(files):
     sheet.save(path)
     return path
 
+# 옛 방식 갈림 그림 (v437 에 없앰): 칸 이름 앞머리와 묶음 이름 — main() 이 받지 않는다
+OLD_SLOTS = ('junc_', 'jx_', 'jx2_')
+OLD_GROUPS = {'jx', 'jx2', 'junc', 'junc2', 'junc3', 'jbg', 'soft', 'clean', 'under3d', 'mainline', 'fix4', 'fix5', 'fix6'}
+
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--models', default='')   # 비우면: 참고 그림이 있는 칸은 flare,sunburst / 글로만 쓰는 칸은 flare26,sunburst26   # 다른 모델도: flare,sunburst,gptdev,gpt15,gpt,s55,s50p,nb2
-    ap.add_argument('--icons', default=','.join(JOBS))
+    ap.add_argument('--icons', default=','.join(k for k in JOBS if not k.startswith(OLD_SLOTS)))
     ap.add_argument('--per', type=int, default=1)
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
+    # v437 고정 규칙 (운전자 2026-12-26 '초기 기존 파란색 길 이런것도 없애주고 … 기존 방식은 버려줘'): 갈림 그림은 그 자리의 네이버 화면을 따라 그린 곳마다 그림(jxs_<곳>)만.
+    #   옛 방식 그림은 더 만들지 않는다 (앱 · 그림 목록 · 관리 페이지에서도 뺐다 — 아래 옛 글은 참고용으로만 남아 있다)
+    old = [i for i in a.icons.split(',') if i in OLD_GROUPS or i.startswith(OLD_SLOTS)]
+    if old:
+        sys.exit('옛 방식 갈림 그림은 더 만들지 않습니다 (v437 고정 규칙): ' + ', '.join(old) + ' — 곳마다 그림(jxs_<곳>)만 그립니다')
     if 'grass' in a.icons.split(','):
         JOBS.update(GRASS)   # 회전교차로 4칸을 '잔디' 편집으로
     if 'green' in a.icons.split(','):
@@ -2551,7 +2558,7 @@ def main():
     want = []
     for i in a.icons.split(','):
         want += groups.get(i, [i])
-    icons = [i for i in dict.fromkeys(want) if i in JOBS]
+    icons = [i for i in dict.fromkeys(want) if i in JOBS and not i.startswith(OLD_SLOTS)]   # 묶음(guide …)에 섞인 옛 칸도 뺀다
     # 글로만 쓰는 칸(참고 그림 없음)은 글로 그리는 모델로만
     auto = not a.models
     jobs = [(i, m, n) for i in icons for m in models for n in range(1, a.per + 1)
