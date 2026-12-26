@@ -18492,6 +18492,54 @@
    ]
   },
   {
+   "slot": "jxs_mr80_day",
+   "kind": "scene",
+   "file": "jxs_mr80_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    0.99,
+    0.04
+   ]
+  },
+  {
+   "slot": "jxs_mr80_night",
+   "kind": "scene",
+   "file": "jxs_mr80_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.98,
+    0.04
+   ]
+  },
+  {
+   "slot": "jxs_mr81_day",
+   "kind": "scene",
+   "file": "jxs_mr81_day__flare26t__3.webp",
+   "model": "flare26t",
+   "n": 3,
+   "pink": 0,
+   "jx": [
+    0.73,
+    0.09
+   ]
+  },
+  {
+   "slot": "jxs_mr81_night",
+   "kind": "scene",
+   "file": "jxs_mr81_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    0.72,
+    0.09
+   ]
+  },
+  {
    "slot": "jxs_msa1_day",
    "kind": "scene",
    "file": "jxs_msa1_day__flare26t__1.webp",

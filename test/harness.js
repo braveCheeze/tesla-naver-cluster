@@ -1137,6 +1137,30 @@
     } finally { t.endNav(); await resetApp(); softReset(); }
     return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
   }
+  // S225 (v449): 개화지하차도 두 갈래 — 같은 자리에서 안내마다 네이버가 칠한 차로가 다름
+  async function s225() {
+    const t = T(), r = {}, q = (x) => document.querySelector(x);
+    const L = [["mr80", "route-gaehwa-banghwa.json", "'방화11·12단지, 김포공항(정문)' 방면", 6, ["", "6신월IC신월사거리양화대교발산역방화11·12단지김포공항(정문)롯데몰지하주차장김포공항"], "", "b", "mr80", [], 95],
+      ["mr81", "route-gaehwa-sinwol.json", "개화지하차도에서 '신월IC, 신월사거리, 양화대교' 방면", 6, ["", "6신월IC신월사거리양화대교발산역방화11·12단지김포공항(정문)롯데몰지하주차장김포공항"], "", "b", "mr81", [], 95]];
+    const bad = [];
+    try {
+      await waitFor(() => t.jdData.loaded, 15000);
+      for (const [id, f, s, lanes, bd, tab, col, pic, xb, bf] of L) {
+        await showJx(f, s, bf);
+        const el = q('#juncCard'), im = q('#juncSvg img.jv-day'), nt = q('#juncSvg img.jv-night');
+        const nm = (e) => { if (!e || !e.getClientRects().length) return ''; const d = e.querySelector('svg.jx-diag'); return [...(d ? d.querySelectorAll('text') : e.querySelectorAll('.sg-row b'))].map((b) => b.textContent.replace(/ /g, '')).join(''); };
+        const boards = [q('#juncLabel'), q('#juncLabel2')].filter((e) => nm(e)).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(nm);
+        const o = { vis: !el.hidden && el.getClientRects().length > 0, day: im ? im.getAttribute('src').split('/').pop().split('?')[0] : '', night: nt ? nt.getAttribute('src').split('/').pop().split('?')[0] : '',
+          lanes: document.querySelectorAll('#juncSvg .jx-lane:not(.jv-night)').length, boards: boards.length === 1 ? ['', ...boards] : boards, tab: [...document.querySelectorAll('#juncSvg .jx-tab')].map((e) => e.textContent).join('|'),
+          xb: [...document.querySelectorAll('#juncSvg .jx-xb')].map(nm) };
+        const c = col ? '_' + col + '.webp' : '.webp';
+        const ok = o.vis && o.day.indexOf('jxs_' + pic + '_day__') === 0 && o.night.indexOf('jxs_' + pic + '_nightd__') === 0 && (col ? o.day.endsWith(c) && o.night.endsWith(c) : !/_[bp]\.webp$/.test(o.day)) &&
+          o.lanes === lanes && JSON.stringify(o.boards) === JSON.stringify(bd) && o.tab === tab && JSON.stringify(o.xb) === JSON.stringify(xb);
+        r[id] = ok ? 'ok' : o; if (!ok) bad.push(id);
+      }
+    } finally { t.endNav(); await resetApp(); softReset(); }
+    return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
+  }
   // S224 (v448): 남은 자리 넷째 묶음 (대전 · 대구 · 순천 · 부산 · 창녕 · 함양 · 서울) — 그 자리의 네이버 화면을 따라 그린 그림 열 장
   async function s224() {
     const t = T(), r = {}, q = (x) => document.querySelector(x);
@@ -3272,6 +3296,7 @@
     { id: 'S214', name: "S214 a place's picture shows only at the guide it was drawn for (v438, driver 2026-12-26 '모든 분기점이나 알려주는 그림이 맞는지도 대조해줘야 해'): checked against 63,000 Naver frames from the tours — ten pictures were showing at another guide of the same spot, with the wrong lanes painted. 반포대교북단 '과천, 반포대교' side road shows jxs_gbo1 but '안양, 과천' at the same spot does not (v441: it shows its own jxs_agc1); 목동 with '목동아파트' left turn right after does not show jxs_mda1 (v441: its own jxs_mda2); 판교분기점 mainline exit keeps jxs_1020 and the new '일산, 평촌' left branch shows jxs_pgl1 with both number tabs", fn: s214 },
     { id: 'S215', name: "S215 seven places on the driver's own roads show the picture traced from Naver at that place (v439, driver 2026-12-26 '35곳부터 그려 줘'): 양재IC ×2, 서용인분기점 ×2, 하남IC ×2, 기흥IC — day and night picture in Naver's lane colour, lane names, both sign boards, exit-number tab, road-number badges upright; 양재IC's 양재-lane picture is not used when the route goes on to 과천", fn: s215 },
     { id: 'S219', name: "S219 the nine other places on the driver's own roads and 송파IC '송파' show the picture traced from Naver at that place (v443, driver 2026-12-26 '지금 돌려'): 성남IC, 판교IC, 팔당대교IC, 하남IC, 하남분기점 ×2, 신갈분기점, 평촌IC, 여수사거리 — day and night picture in Naver's lane colour, lane names, sign boards (drawn arrow boards, two small extra boards, four ↓), exit tabs; 송파IC has no picture when the route does not go on to 위례", fn: s219 },
+    { id: 'S225', name: "S225 개화지하차도: the two guides at the same point show their own picture traced from Naver (v449, driver 2026-12-26 '이어서 해 줘') — left two lanes into the underpass, middle two lanes beside it, bus-lane words, four sign boards", fn: s225 },
     { id: 'S224', name: "S224 ten more places (Daejeon, Daegu, Suncheon, Busan, Changnyeong, Hamyang, Seoul) show the picture traced from Naver at that very place (v448, driver 2026-12-26 '이어서 해 줘') — day and night picture in Naver's lane colour (창녕분기점 in two colours), lane names, sign boards, exit strips", fn: s224 },
     { id: 'S223', name: "S223 twenty-one more places (Busan, Daegu, Ulsan, Sejong, Cheongju, Incheon, Gyeonggi) show the picture traced from Naver at that very place (v447, driver 2026-12-26 '이어서 해 줘') — day and night picture in Naver's lane colour (가락IC, 율암IC in two colours), lane names, sign boards, exit strips", fn: s223 },
     { id: 'S222', name: "S222 twenty more places show the picture traced from Naver at that very place (v446, driver 2026-12-26 '이어서 해 줘'): 한남IC, 어린이대공원 exit, 이촌, 전호IC, 김포IC, 목감IC ×2, 조남분기점 ×2, 가양대교남단, 서운분기점 ×2, 서인천IC, 루원지하차도, 서하남, 송내IC ×2, 쌍동분기점 (one picture for its two guides, as Naver), 여주분기점 ×2 — day and night picture in Naver's lane colour, lane names, sign boards, exit strips", fn: s222 },
