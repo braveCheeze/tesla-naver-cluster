@@ -3086,6 +3086,7 @@
     { id: 'S181', name: "S181 docked bottom bar and the v282 layout (driver photos 2026-11-28: '간격을 좀 띄어주고', '가운데 떠있는걸 독바처럼 좀 내리는게', '잘못된 정보 신고를 제보로 빨간색', '의견을 오른쪽으로', '얘 UI가 너무 공간을 크게 차지', turn arrow '확대를 해도 이정도 느낌으로만'): while guiding at 804x638 the bottom bar spans the full width at the very bottom (40 px, numbers, place, 안내 종료 in one row); the map credit, trip card, GPS and 의견 sit above it; 의견 is 10 px left of the trip card, bottom-aligned, right of the left column; the left column ends at least 24 px above the bar; the chips are 8 px under the top buttons when those show; the report button reads '제보' on red; the card rows are compact (destination <= 34 px, 이어서 <= 32 px); above zoom 17 the turn arrow keeps its zoom-17 screen length; after the end the bar is the small pill again", fn: s181 },
     { id: 'S204', name: "S204 driver recordings 2026-12-21 (v380): going north on 분당수서간도시고속화도로 into 백현지하도로 the surface rear camera #22313 (60, on the side road where Naver's check turned right) is not given — the same route named 분당수서로 (on the surface) still gets it; a route that leaves the 양재대로 60 section before its end camera never opens the section (no card, no '구간단속 시작'), a reroute off the section road closes it at once, and a route that dodges onto a side road and rejoins before the end camera keeps it open", fn: s204 },
     { id: 'S203', name: "S203 cameras the Naver app alerts but route-section names or level flags used to drop (v365, Seoul tour 2026-12-17, emulator badges vs our route list): (a) a surface camera standing BEFORE an underpass entry guide is kept (남부순환로 50, entry 39 m ahead), one after the guide is still dropped; (b) a camera whose road is the route section itself and is an underground road is kept after the entry (서부간선지하도로 80); (c) on a stretch with no section name a bridge-level signal camera on the route line (<= 6 m, same direction) is kept (여의동로 50), 10 m to the side it is dropped; (d) within 80 m after a section that starts at a viaduct entry guide a camera of the previous road is not dropped for its name (한남대로 60, 10.5 m to the side), 130 m after it is, and so is one after a section start with no entry guide; (e) a slow signal camera 25 m before the end of a fast-road section whose next section is the camera's road is kept (사가정로 50 after the 동부간선도로 exit), 300 m before the end or with another road name it is dropped", fn: s203 },
+    { id: 'S216', name: "S216 a picture with four sign boards (v440, driver 2026-12-26 '그려 줘' — 판교IC '분당' toll plaza): the place's picture jxs_pgb1 shows with all four boards '분당 | 판교 | 분당 | 수지 서판교' fitting inside, the blue oval '판교', nine lane names and no exit-number tab; after the guide the picture goes away as on Naver; a two-board place afterwards keeps no leftover boards", fn: s216 },
     { id: 'S214', name: "S214 a place's picture shows only at the guide it was drawn for (v438, driver 2026-12-26 '모든 분기점이나 알려주는 그림이 맞는지도 대조해줘야 해'): checked against 63,000 Naver frames from the tours — ten pictures were showing at another guide of the same spot, with the wrong lanes painted. 반포대교북단 '과천, 반포대교' side road shows jxs_gbo1 but '안양, 과천' at the same spot shows no picture; 목동 with '목동아파트' left turn right after shows no picture; 판교분기점 mainline exit keeps jxs_1020 and the new '일산, 평촌' left branch shows jxs_pgl1 with both number tabs", fn: s214 },
     { id: 'S215', name: "S215 seven places on the driver's own roads show the picture traced from Naver at that place (v439, driver 2026-12-26 '35곳부터 그려 줘'): 양재IC ×2, 서용인분기점 ×2, 하남IC ×2, 기흥IC — day and night picture in Naver's lane colour, lane names, both sign boards, exit-number tab, road-number badges upright; 양재IC's 양재-lane picture is not used when the route goes on to 과천", fn: s215 },
     { id: 'S213', name: "S213 zoom works while driving (v433, driver 2026-12-26 '확대나 축소 … + 와 - 눌러서 할때도 잘 안될 때가 있는데'): on the vector map the app moves the zoom itself each frame, so centring on the car 30 times a second no longer cancels it; quick presses add up, a pinch may rest between levels, + from there goes to a whole level, limits hold", fn: s213 },
@@ -9469,6 +9470,81 @@
       !c.shown && /'목동아파트, 목동운동장/.test(c.next) &&
       d.shown && /^jxs_1020_/.test(d.src) &&
       e.shown && /^jxs_pgl1_day/.test(e.src) && /'일산, 평촌'/.test(e.next) && (e.tabs || []).join('|').replace(/\s+/g, '') === '48A|48B판교분기점';
+    return { pass: !!ok, detail: JSON.stringify(r) };
+  }
+
+  // S216 (v440, 운전자 2026-12-26 '그려 줘' — 판교IC '분당' 요금소): 표지판이 넷인 그림
+  //   (a) 판교IC '분당' 왼쪽 방향 76m 앞: 그 자리 그림 jxs_pgb1, 판 넷 '분당 | 판교 | 분당 | 수지 서판교'(글자가 판 안에 듦), 요금소 지붕 타원 '판교',
+  //       차로 이름 아홉(하이패스 · 하이패스 · 분당 · 분당 · 판교 · 하이패스 · 판교 · 수지 · 하이패스), 네이버에 없는 번호 띠('47 판교')는 없음
+  //   (b) 그 안내를 지나 요금소 60m 앞: 네이버는 그림을 내린다 (t1225d_09 1902m 화면) — 그림 칸 없음
+  //   (c) 판이 둘인 다른 곳(판교분기점 '일산, 평촌')으로 넘어가면 남는 판 · 타원 · 작은 판 표시가 남지 않는다
+  async function s216() {
+    const t = T(), r = {};
+    const fixture = async (f) => {
+      const fx = await (await realFetch(harnessDir + 'fixtures/' + f, { cache: 'no-store' })).json();
+      const P = fx.path.map((x) => ({ lat: x[1], lng: x[0] }));
+      const cum = [0]; for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + hav(P[k - 1], P[k]));
+      return { route: fx, P, cum, total: cum[cum.length - 1], dest: { name: '시험', addr: '', lat: P[P.length - 1].lat, lng: P[P.length - 1].lng } };
+    };
+    const view = () => {
+      const img = document.querySelector('#juncSvg img.jv-day'), g = t.nav.next, gi = t.nav.guides.indexOf(g), pg = gi > 0 ? t.nav.guides[gi - 1] : null;
+      return { shown: visible('#juncCard'), src: img ? img.getAttribute('src').replace(/^.*\/img\/ai\//, '').replace(/\?.*$/, '') : '',
+        next: (g && g.s || '').slice(0, 24), held: (t.juncState.g && t.juncState.g.s || '').slice(0, 24), hold: !!(pg && t.jxHoldPrev(pg, g)) };
+    };
+    const at = async (f, re, befores) => {
+      const R = await fixture(f);
+      await resetApp(); softReset(); await planAndStart(R);
+      const g = R.route.guide.find((x) => re.test(x.s)), sg = R.cum[Math.min(g.i, R.cum.length - 1)];
+      const out = [];
+      for (let s = Math.max(0, sg - befores[0] - 900), k = 0; k < befores.length; k++) {
+        for (; s <= sg - befores[k]; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
+        const a = pointAt(R, sg - befores[k]); feed(a.p, 20, a.h);
+        t.renderNav(); await sleep(60); t.renderNav(); await sleep(30);
+        out.push(view());
+      }
+      t.juncState.key = '';
+      t.endNav();
+      return out;
+    };
+    const boards = () => {
+      const card = document.querySelector('#juncCard');
+      const B = Array.from(card.querySelectorAll('.jc-label.jx-board')).filter((e) => e.innerHTML && e.getBoundingClientRect().width > 0);
+      B.sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left);
+      return { txt: B.map((e) => Array.from(e.querySelectorAll('.sg-row')).map((x) => x.textContent.trim()).join(' ')), 
+        fit: B.every((e) => { const n = e.querySelector('.sg-names'); return !n || n.scrollWidth <= n.clientWidth + 1; }), sm: B.filter((e) => e.classList.contains('jx-sm')).length,
+        xb: card.querySelectorAll('.jx-xb').length, oval: (card.querySelector('.jx-oval') || {}).textContent || '', tabs: card.querySelectorAll('.jx-tab').length,
+        lanes: Array.from(card.querySelectorAll('.jx-lane' + (document.querySelector('#juncSvg .jx-lane.jv-day') ? '.jv-day' : ''))).map((e) => e.textContent.replace(/\s+/g, '')) };
+    };
+    const run = async (f, re, before) => {
+      const R = await fixture(f);
+      await resetApp(); softReset(); await planAndStart(R);
+      const g = R.route.guide.find((x) => re.test(x.s)), sg = R.cum[Math.min(g.i, R.cum.length - 1)];
+      for (let s = Math.max(0, sg - before - 700); s <= sg - before; s += 20) { const a = pointAt(R, s); feed(a.p, 20, a.h); }
+      const a = pointAt(R, sg - before); feed(a.p, 20, a.h);
+      t.renderNav(); await sleep(60); t.renderNav(); await sleep(60);
+      const o = Object.assign(view(), view().shown ? boards() : {});
+      return { o, R, sg };
+    };
+    try {
+      await waitFor(() => t.jdData.loaded && t.forksData.loaded, 10000, 100);
+      const A = await run('route-pangyo-ic-bundang.json', /판교IC에서 '분당' 방면으로 왼쪽 방향/, 76);
+      r.a = A.o;
+      for (let s = A.sg - 60; s <= A.sg + 80; s += 20) { const q = pointAt(A.R, s); feed(q.p, 20, q.h); }
+      t.renderNav(); await sleep(60); t.renderNav(); await sleep(60);
+      r.b = view();
+      t.juncState.key = ''; t.endNav();
+      const C = await run('route-pangyo-jc-ilsan.json', /판교분기점에서 '일산, 평촌' 방면으로 왼쪽 도로 주행/, 300);
+      r.c = C.o;
+      t.juncState.key = ''; t.endNav();
+    } finally {
+      t.juncState.key = '';
+      softReset();
+    }
+    const a = r.a || {}, b = r.b || {}, c = r.c || {};
+    const ok = a.shown && /^jxs_pgb1_day/.test(a.src) && (a.txt || []).join('|') === '분당|판교|분당|수지 서판교' && a.fit && a.sm === 4 && a.xb === 2 && a.oval === '판교' && a.tabs === 0 &&
+      (a.lanes || []).join('|') === '하이패스|하이패스|분당|분당|판교|하이패스|판교|수지|하이패스' &&
+      !b.shown && /판교톨게이트/.test(b.next) &&
+      c.shown && /^jxs_pgl1_day/.test(c.src) && c.xb === 0 && c.oval === '' && c.sm === 0 && (c.txt || []).length === 2;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 

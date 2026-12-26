@@ -2330,6 +2330,7 @@ NIGHT_FROM_DAY = {
     'hob1': 'jxs_hob1_day__flare26t__3.png', 'hob2': 'jxs_hob2_day__flare26t__1.png', 'dms1': 'jxs_dms1_day__flare26t__1.png', 'dms2': 'jxs_dms2_day__flare26t__2.png', 'sng1': 'jxs_sng1_day__flare26t__2.png', 'grg1': 'jxs_grg1_day__flare26t__3.png',   # v430 묶음
     'scx1': 'jxs_scx1_day__flare26t__9.png', 'sgx1': 'jxs_sgx1_day__flare26t__9.png', 'dsx1': 'jxs_dsx1_day__flare26t__3.png', 'snx1': 'jxs_snx1_day__flare26t__9.png', 'asx1': 'jxs_asx1_day__flare26t__9.png', 'gjx1': 'jxs_gjx1_day__flare26t__1.png', 'snx2': 'jxs_snx2_day__flare26t__9.png', 'gjx2': 'jxs_gjx2_day__flare26t__3.png',   # v436 앞 출구가 남은 동안 (9 = 네이버 높이에 맞춰 내린 그림)
     'pgl1': 'jxs_pgl1_day__flare26t__1.png', 'pgn1': 'jxs_pgn1_day__flare26t__3.png',   # v438 자주 다니시는 판교 두 곳
+    'pgb1': 'jxs_pgb1_day__sunburst26t__2.png',   # v440 판교IC '분당' 요금소
 }
 _NIGHTD = (_NIGHT_HEAD + 'Redraw THIS EXACT picture as the same scene at night. Keep everything else identical: the camera, every lane and lane '
            'line, the coloured lane paint, every white road arrow exactly as drawn, the gore hatching, kerbs, grass, guardrails, walls, the gantry and '
