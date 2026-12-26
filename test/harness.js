@@ -1067,6 +1067,43 @@
       r.textOff === '아직 점검 전인 길이에요' && r.soon === -1 && near(r.later) && r.saved === 4;
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
+  // S215 (v439): 자주 다니시는 길 일곱 곳 — 그 자리의 네이버 화면을 따라 그린 그림
+  async function s215() {
+    const t = T(), r = {}, q = (x) => document.querySelector(x);
+    const L = [['mr01', 'route-yangjae-ic.json', "'과천, 양재'", 7, ['', '과천양재'], '49양재', 2, 'p'], ['mr02', 'route-yangjae-ic.json', "'양재' 방면", 2, ['과천', '양재'], '', 2, 'p'],
+      ['mr03', 'route-seoyongin-jc.json', "'광주(경기도), 봉담'", 2, ['광주(경기도)봉담', '인천'], '3A|3B', 0, ''], ['mr04', 'route-seoyongin-jc.json', "'원주, 광주(경기도)'", 2, ['원주광주(경기도)', '봉담'], '3A서용인분기점', 0, ''],
+      ['mr05', 'route-hanam-ic.json', "'광주' 방면", 2, ['하남팔당', '광주'], '', 2, 'b'], ['mr06', 'route-hanam-ic.json', "'팔당, 하남'", 5, ['', '팔당하남'], '42하남', 2, 'b'], ['mr07', 'route-giheung-ic.json', "'기흥' 방면", 6, ['동탄', '기흥'], '43B|43A기흥', 0, 'p']];
+    const bad = [];
+    try {
+      await waitFor(() => t.jdData.loaded, 15000);
+      for (const [id, f, s, lanes, bd, tab, road, col] of L) {
+        await showJx(f, s, 280);
+        const el = q('#juncCard'), im = q('#juncSvg img.jv-day'), nt = q('#juncSvg img.jv-night');
+        const nm = (e) => (e && e.getClientRects().length ? [...e.querySelectorAll('.sg-row b')].map((b) => b.textContent).join('') : '');
+        const boards = [q('#juncLabel'), q('#juncLabel2')].filter((e) => nm(e)).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(nm);
+        const o = { vis: !el.hidden && el.getClientRects().length > 0, day: im ? im.getAttribute('src').split('/').pop().split('?')[0] : '', night: nt ? nt.getAttribute('src').split('/').pop().split('?')[0] : '',
+          lanes: document.querySelectorAll('#juncSvg .jx-lane:not(.jv-night)').length, boards: boards.length === 1 ? ['', ...boards] : boards, tab: [...document.querySelectorAll('#juncSvg .jx-tab')].map((e) => e.textContent).join('|'),
+          road: el.querySelectorAll('.sg-road svg').length, up: [...el.querySelectorAll('.sg-road, .sg-shield')].every((e) => getComputedStyle(e).fontStyle === 'normal') };
+        const c = col ? '_' + col + '.webp' : '.webp';
+        const ok = o.vis && o.day.indexOf('jxs_' + id + '_day__') === 0 && o.night.indexOf('jxs_' + id + '_nightd__') === 0 && (col ? o.day.endsWith(c) && o.night.endsWith(c) : !/_[bp]\.webp$/.test(o.day)) &&
+          o.lanes === lanes && JSON.stringify(o.boards) === JSON.stringify(bd) && o.tab === tab && o.road === road && o.up;
+        r[id] = ok ? 'ok' : o; if (!ok) bad.push(id);
+        if (id === 'mr01') {   // 뒤이어 '과천' 으로 가는 길에는 이 그림을 쓰지 않는다 (네이버는 그때 과천 차로를 칠한다)
+          const g = t.nav.next, k = t.nav.guides.indexOf(g), n = t.nav.guides[k + 1], s0 = n.s;
+          n.s = s0.replace("'양재' 방면", "'과천' 방면"); t.juncState.key = ''; r.gwacheon = t.jxSpotPic(g) || ''; n.s = s0;
+          if (r.gwacheon) bad.push('gwacheon');
+        }
+      }
+      // 그림 표 전체: 정해 둔 색의 글자 수가 갈 차로 수와 같아야 그 색이 뜬다 (다르면 하늘색으로 떨어진다 — 기흥IC · n222 · ysr1 이 그랬다)
+      const src = await (await fetch([...document.scripts].find((e) => /\/app\.js/.test(e.src)).src)).text(), ngo = {};
+      src.split('const JX2_NGO = {')[1].split('};')[0].replace(/(jxs_\w+): (\d)/g, (m, k, v) => { ngo[k] = +v; });
+      src.replace(/JX2_NGO\.(jxs_\w+) = (\d)/g, (m, k, v) => { ngo[k] = +v; });
+      r.rows = 0;
+      src.replace(/pic: '(jxs_\w+)'[^\n]*?cols: \{([^}]*)\}/g, (m, k, v) => { r.rows++; v.replace(/\w: '(\w+)'/g, (x, c) => { if (c.length !== ngo[k]) bad.push(k + ':' + c); }); });
+      if (r.rows < 250) bad.push('rows');
+    } finally { t.endNav(); await resetApp(); softReset(); }
+    return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
+  }
   // S212 (v433): 나갈 출구 바로 앞의 다른 출구 — 서초IC (양재역 출구 342m 뒤 사당역 출구, 네이버 투어 화면과 같음)
   async function s212() {
     const t = T(), r = {}, el = document.getElementById('passRow'), F = 'route-seocho-exit2.json';
@@ -3050,6 +3087,7 @@
     { id: 'S204', name: "S204 driver recordings 2026-12-21 (v380): going north on 분당수서간도시고속화도로 into 백현지하도로 the surface rear camera #22313 (60, on the side road where Naver's check turned right) is not given — the same route named 분당수서로 (on the surface) still gets it; a route that leaves the 양재대로 60 section before its end camera never opens the section (no card, no '구간단속 시작'), a reroute off the section road closes it at once, and a route that dodges onto a side road and rejoins before the end camera keeps it open", fn: s204 },
     { id: 'S203', name: "S203 cameras the Naver app alerts but route-section names or level flags used to drop (v365, Seoul tour 2026-12-17, emulator badges vs our route list): (a) a surface camera standing BEFORE an underpass entry guide is kept (남부순환로 50, entry 39 m ahead), one after the guide is still dropped; (b) a camera whose road is the route section itself and is an underground road is kept after the entry (서부간선지하도로 80); (c) on a stretch with no section name a bridge-level signal camera on the route line (<= 6 m, same direction) is kept (여의동로 50), 10 m to the side it is dropped; (d) within 80 m after a section that starts at a viaduct entry guide a camera of the previous road is not dropped for its name (한남대로 60, 10.5 m to the side), 130 m after it is, and so is one after a section start with no entry guide; (e) a slow signal camera 25 m before the end of a fast-road section whose next section is the camera's road is kept (사가정로 50 after the 동부간선도로 exit), 300 m before the end or with another road name it is dropped", fn: s203 },
     { id: 'S214', name: "S214 a place's picture shows only at the guide it was drawn for (v438, driver 2026-12-26 '모든 분기점이나 알려주는 그림이 맞는지도 대조해줘야 해'): checked against 63,000 Naver frames from the tours — ten pictures were showing at another guide of the same spot, with the wrong lanes painted. 반포대교북단 '과천, 반포대교' side road shows jxs_gbo1 but '안양, 과천' at the same spot shows no picture; 목동 with '목동아파트' left turn right after shows no picture; 판교분기점 mainline exit keeps jxs_1020 and the new '일산, 평촌' left branch shows jxs_pgl1 with both number tabs", fn: s214 },
+    { id: 'S215', name: "S215 seven places on the driver's own roads show the picture traced from Naver at that place (v439, driver 2026-12-26 '35곳부터 그려 줘'): 양재IC ×2, 서용인분기점 ×2, 하남IC ×2, 기흥IC — day and night picture in Naver's lane colour, lane names, both sign boards, exit-number tab, road-number badges upright; 양재IC's 양재-lane picture is not used when the route goes on to 과천", fn: s215 },
     { id: 'S213', name: "S213 zoom works while driving (v433, driver 2026-12-26 '확대나 축소 … + 와 - 눌러서 할때도 잘 안될 때가 있는데'): on the vector map the app moves the zoom itself each frame, so centring on the car 30 times a second no longer cancels it; quick presses add up, a pinch may rest between levels, + from there goes to a whole level, limits hold", fn: s213 },
     { id: 'S212', name: "S212 two exits in a row (v434, driver 2026-12-26 '첫번째 우회전 빠져나가고 두번째 우회전 … 헷갈리는', '하지말라는거보다 더 좋은 방법 없나 … 그림으로 설명'): '두번째 오른쪽 길도 헷갈려서 저거 그냥 없는게'): 서초IC — no text until the first exit is passed, then '맨 오른쪽 차로 이용' (also spoken) with the real exit picture; other guides stay without it", fn: s212 },
     { id: 'S211', name: "S211 a road not yet checked against Naver gets a short notice (v432, driver 2026-12-26 '검사가 안된 지역을 가는거면 한번 안내창 … 처음 가는 길, 데이터 쌓는중'): silent on a toured road, shown after 400 m on an untoured one and on the untoured opposite direction, once per area on this device, not twice within 20 minutes, not when slow; '데이터 쌓는 중' only while routes are really collected; the shipped file decodes to its cell count", fn: s211 },
