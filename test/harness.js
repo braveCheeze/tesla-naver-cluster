@@ -1093,20 +1093,25 @@
     const t = T(), r = {}, el = document.getElementById('passRow'), F = 'route-seocho-exit2.json';
     const pic = () => { const c = document.getElementById('juncCard'); return !c.hidden && c.getClientRects().length > 0; };
     const row = () => (el.hidden ? '' : el.textContent.replace(/\s+/g, ' ').trim());
+    const img = () => { const i = document.querySelector('#juncSvg img.jv-day'); return pic() && i ? (i.getAttribute('src').match(/jxs_[a-z0-9]+/) || [''])[0] : ''; };
     try {
       await waitFor(() => t.jdData.loaded, 15000);
       const fx = await (await realFetch(harnessDir + 'fixtures/' + F, { cache: 'no-store' })).json();
       const k = fx.guide.findIndex((g) => /^서초IC/.test(g.s));
       await showJx(F, k, 1300); r.far = row();
-      await showJx(F, k, 560); r.before = row();
+      await showJx(F, k, 560); r.before = row(); r.imgBefore = img();   // v436 앞 출구가 남은 동안은 그때의 네이버 화면을 따라 그린 그림
       const g = t.nav.next, x = t.passExit(g); r.gap = Math.round(x.own - x.at);
       r.say = t.passSpeech(g).replace(/\u2063/g, '');
-      await showJx(F, k, 250); r.after = row(); r.picAfter = pic(); r.sayAfter = t.passSpeech(t.nav.next);
+      await showJx(F, k, 250); r.after = row(); r.picAfter = pic(); r.imgAfter = img(); r.sayAfter = t.passSpeech(t.nav.next);
+      // v436 갈림점 자료가 아직 안 읽혔을 때도 앞 출구 앞에서는 앞쪽 그림 (켠 직후 몇 초)
+      t.jdData.loaded = false;
+      try { await showJx(F, k, 420); r.lateBefore = img(); await showJx(F, k, 250); r.lateAfter = img(); } finally { t.jdData.loaded = true; }
+      await showJx(F, k, 250);
       r.others = t.nav.guides.filter((q) => q !== t.nav.next && t.passExit(q)).length;   // 다른 안내에는 안 뜬다
     } finally { t.endNav(); await resetApp(); softReset(); }
     r.gone = el.hidden || !document.getElementById('navPanel').getClientRects().length;
     const ok = r.far === '' && r.before === '' && r.gap > 300 && r.gap < 380 &&
-      r.say === '' && r.after === '맨 오른쪽 차로 이용' && r.picAfter && r.sayAfter === '맨 오른쪽 차로를 이용하세요' && r.others === 0 && r.gone;
+      r.say === '' && r.after === '맨 오른쪽 차로 이용' && r.picAfter && r.sayAfter === '맨 오른쪽 차로를 이용하세요' && r.others === 0 && r.gone && r.imgBefore === 'jxs_scx1' && r.imgAfter === 'jxs_scj1' && r.lateBefore === 'jxs_scx1' && r.lateAfter === 'jxs_scj1';
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
   // S213 (v433): 달리는 중(1초에 30번 가운데를 맞추는 중)에도 + − 와 배율 바꾸기가 끝까지 간다. 가운데를 맞추면 지도 자신의 확대는 취소된다(네이버 GL 과 같게)

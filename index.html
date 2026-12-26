@@ -1670,6 +1670,7 @@
   .junccard.jx .jc-label.jx-board .sg-names { align-items: center; }
   /* v325 곳마다 그림 네이버 글자 표지(jx-keep, app.js jxFitKeep): 방패 · 화살표 · 틈도 글자 배율(--sgk)대로 줄어 방패가 남는다 (네이버 7번 '⑤⓪ 인천 원주 ↗') */
   .junccard.jx .jc-label.jx-board .sg-top { display: flex; align-items: center; justify-content: center; gap: calc(5px * var(--sgk, 1)); min-width: 0; }
+  .junccard.jx .jc-label.jx-board .jx-diag { width: 100%; height: 100%; display: block; }   /* v436 갈림 화살표가 그려진 표지판 (신남교차로) */
   .junccard.jx .jc-label.jx-board.jx-keep { gap: calc(6px * var(--sgk, 1)); }
   .junccard.jx .jc-label.jx-board.jx-keep .sg-shield svg { width: calc(17px * var(--sgk, 1)); height: calc(18px * var(--sgk, 1)); }
   .junccard.jx.jx2 .jc-label.jx-board.jx-keep .sg-arrow svg { width: calc(22px * var(--sgk, 1)); height: calc(28px * var(--sgk, 1)); }
@@ -2846,8 +2847,8 @@
 </div>
 
 <!-- 버전을 붙여 새 index.html 이 예전 app.js(브라우저 캐시)와 섞여 로딩되지 않게 한다. 배포 때마다 올린다. -->
-<script src="icons.js?v=2026.11.16-435"></script>
-<script src="img/ai/picks.js?v=2026.11.16-435"></script>
-<script src="app.js?v=2026.11.16-435"></script>
+<script src="icons.js?v=2026.11.16-436"></script>
+<script src="img/ai/picks.js?v=2026.11.16-436"></script>
+<script src="app.js?v=2026.11.16-436"></script>
 </body>
 </html>
