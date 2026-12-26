@@ -1598,12 +1598,14 @@
     outline: 1.5px solid rgba(255, 255, 255, .95); outline-offset: -4px; box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
   }
   .junccard.hwy .jc-label { background: #0b7a43; }
+  .junccard.jx.wht .jc-label.jx-board { background: #fff; }   /* v446 흰 판 (네이버 전호IC) */
   .junccard.jx.brn .jc-label.jx-board { background: #683a24; }   /* v364 갈색 관광지 표지 (네이버 종합운동장분기점 '← 잠실한강공원') */
   .sg-names { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .sg-names.one { flex-direction: row; gap: 7px; }
   .sg-row { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: calc(14.5px * var(--sgk, 1)); font-weight: 800; line-height: 1.15; white-space: nowrap; letter-spacing: -.2px; }
   .sg-names.one .sg-row { font-size: calc(16px * var(--sgk, 1)); }
   .sg-row b { font-weight: 800; }
+  .sg-row b.sg-bx-u { background: #1d56c4; box-shadow: 0 0 0 1px #fff; border-radius: 1px; padding: 0 .12em; }   /* v446 파란 칸에 든 길 이름 (네이버 목감IC '제3경인고속화도로') */
   .sg-en { display: block; font-size: .5em; font-weight: 700; line-height: 1.05; letter-spacing: 0; opacity: .92; }   /* v318 네이버 일반도로 표지 영문 병기 */   /* v227: 자르지 않는다 (… 없음) — 들어가지 않으면 fitSigns 가 넓히고·줄이고·방패를 빼고·줄을 바꾼다 */
   .sg-noshield .sg-shield { display: none; }
   .sg-ln { flex: none; font-style: normal; font-weight: 800; font-size: .8em; line-height: 1.1; color: #1d1d1d; background: #f6c500; border-radius: 2px; padding: 0 .18em; }   /* v306 노란 노선 번호 칸 (네이버 판교IC '57 분당') */
@@ -1633,6 +1635,11 @@
   .jx-tab i { font-style: normal; font-weight: 800; }
   .jx-tab.jx-tabn { background: #0b7a43; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9); border-radius: 3px; padding: 1px 6px; }   /* v438 번호 없는 띠 (네이버 판교IC '판교영업소진출차량' 초록 판) */
   .jx-tab.jx-tabb { transform: none; justify-content: center; box-sizing: border-box; padding: 0 2px; overflow: hidden; line-height: 1; }   /* v441 칸에 꼭 맞춘 이름 띠 (네이버 장안지하차도 '동부간선도로 ↗' · 가양대교남단 · 성산대교북단) */
+  .jx-tab.jx-tabb:not(.jx-tabn) { background: #0b7a43; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9); padding: 1px; gap: 0; }   /* v446 번호가 든 이름 띠 (네이버 '23A 여주분기점' · '여주분기점 23B') */
+  .jx-tab.jx-tabb b { background: #10161c; color: #fff; border-radius: 0; border-right: 1px solid rgba(255, 255, 255, .9); padding: 0 .25em; align-self: stretch; display: flex; align-items: center; letter-spacing: 0; }
+  .jx-tab.jx-tabb:not(.jx-tabn) i { flex: 1; text-align: center; }
+  .jx-tab.jx-tabnr b { order: 1; border-right: 0; border-left: 1px solid rgba(255, 255, 255, .9); }
+  .jx-tab.jx-tabbr { background: #683a24; }   /* v446 갈색 띠 (네이버 한남IC '한강공원') */
   .jx-oval { position: absolute; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: clamp(9px, 3.6cqw, 15px); letter-spacing: .12em; pointer-events: none; z-index: 2; text-shadow: 0 1px 1px rgba(0, 0, 0, .35); }   /* v439 요금소 지붕의 파란 타원 글자 (네이버 판교IC '판교') */
   .junccard.jx .jc-label.jx-board.jx-sm { padding: 2px 3px; outline-offset: -2px; }   /* v440 판이 넷인 곳(판교IC 요금소)의 작은 판 */
   .junccard.jx .jc-label.jx-board.jx-sm .sg-names.one { gap: .4em; }
@@ -2719,8 +2726,8 @@
 </div>
 
 <!-- 버전을 붙여 새 index.html 이 예전 app.js(브라우저 캐시)와 섞여 로딩되지 않게 한다. 배포 때마다 올린다. -->
-<script src="icons.js?v=2026.11.16-444"></script>
-<script src="img/ai/picks.js?v=2026.11.16-444"></script>
-<script src="app.js?v=2026.11.16-444"></script>
+<script src="icons.js?v=2026.11.16-446"></script>
+<script src="img/ai/picks.js?v=2026.11.16-446"></script>
+<script src="app.js?v=2026.11.16-446"></script>
 </body>
 </html>
