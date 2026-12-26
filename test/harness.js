@@ -3163,6 +3163,102 @@
     };
   }
 
+  // S230 (v452): 영상 느낌 화면 — 설정의 고르기 칸(야간 지도 · 경로 옵션)이 미끄러지는 선택 버튼으로, 강조 색 초록/파랑, 스위치 · 창 · 버튼 모양,
+  //   손으로 낮밤을 바꿀 때만 번지는 움직임 (달리는 중 · 시험 화면 · 낮밤이 그대로일 때는 바로). 값과 하던 일은 예전 그대로여야 한다
+  async function s230() {
+    const t = T(), r = {}, bad = [], q = (x) => document.querySelector(x), root = document.documentElement;
+    const keep = { night: t.store.get('nightMode'), route: t.store.get('routeOpt'), accent: t.store.get('accent'), speed: t.state.speedKmh };
+    const chk = (k, ok, v) => { r[k] = ok ? 'ok' : v; if (!ok) bad.push(k); };
+    const seg = (id) => { const b = q('#' + id).nextElementSibling; return b && b.classList.contains('fx-seg') ? b : null; };
+    const segAt = (id) => { const b = seg(id); return b ? b.style.getPropertyValue('--i').trim() + ':' + [...b.querySelectorAll('button[aria-checked="true"]')].map((x) => x.dataset.v).join(',') : 'none'; };
+    const names = (b) => (b ? [...b.querySelectorAll('button')].map((x) => x.textContent).join('|') : '');
+    const isNight = () => q('#map').classList.contains('night');
+    try {
+      t.setNightMode('off');
+      q('#setBtn').click();
+      await sleep(80);
+      // 1) 고르기 칸 → 선택 버튼. 값은 여전히 select 가 갖는다
+      const nb = seg('optNight'), rb = seg('optRoute');
+      chk('segBuilt', !!nb && !!rb && getComputedStyle(q('#optNight')).display === 'none' && getComputedStyle(q('#optRoute')).display === 'none',
+        { night: !!nb, route: !!rb, shown: getComputedStyle(q('#optNight')).display });
+      chk('segNames', names(nb) === '자동|항상 어둡게|항상 밝게' && names(rb) === '추천|빠른 길|편한 길|무료 도로', [names(nb), names(rb)]);
+      chk('segOpen', segAt('optNight') === '2:off' && segAt('optRoute') === [...q('#optRoute').options].findIndex((o) => o.value === t.prefs.routeOpt) + ':' + t.prefs.routeOpt, [segAt('optNight'), segAt('optRoute')]);
+      // 글자가 칸 안에 든다 (2026-12-03 '글씨가 작아' — 줄이지 않고도)
+      const spill = [...document.querySelectorAll('#sheet .fx-seg button')].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent);
+      const fs = nb ? parseFloat(getComputedStyle(nb.querySelector('button')).fontSize) : 0;
+      chk('segFits', !spill.length && fs >= 15 && nb.scrollWidth <= nb.clientWidth + 1, { spill, fs });
+      // 누르면 값이 바뀌고 원래 하던 일(onchange)이 그대로 불린다
+      nb.querySelector('button[data-v="on"]').click();
+      chk('segNight', q('#optNight').value === 'on' && isNight() && t.store.get('nightMode') === 'on' && segAt('optNight') === '1:on',
+        { v: q('#optNight').value, night: isNight(), saved: t.store.get('nightMode'), at: segAt('optNight') });
+      // 손잡이가 고른 칸 위에 온다
+      await sleep(700);
+      const th = nb.querySelector('.fx-th').getBoundingClientRect(), on = nb.querySelector('button[data-v="on"]').getBoundingClientRect();
+      chk('segThumb', Math.abs(th.left - on.left) < 3 && Math.abs(th.width - on.width) < 3, [Math.round(th.left), Math.round(on.left), Math.round(th.width), Math.round(on.width)]);
+      // 지도 위 달·해 버튼으로 바꿔도 선택 버튼이 따라온다
+      q('#nightBtn').click();   // 항상 어둡게 → 항상 밝게
+      chk('segFollowsBtn', q('#optNight').value === 'off' && !isNight() && segAt('optNight') === '2:off', { v: q('#optNight').value, night: isNight(), at: segAt('optNight') });
+      rb.querySelector('button[data-v="traavoidtoll"]').click();
+      chk('segRoute', q('#optRoute').value === 'traavoidtoll' && t.prefs.routeOpt === 'traavoidtoll' && t.store.get('routeOpt') === 'traavoidtoll' && segAt('optRoute') === '3:traavoidtoll',
+        { v: q('#optRoute').value, pref: t.prefs.routeOpt, at: segAt('optRoute') });
+      // 2) 강조 색: 초록(기본) · 파랑 — 이 기기에 기억
+      const ab = q('.fx-accent button[data-ac="blue"]'), ag = q('.fx-accent button[data-ac="green"]');
+      const ac = () => getComputedStyle(root).getPropertyValue('--fx-ac').trim().toLowerCase();
+      ab.click();
+      chk('accentBlue', root.dataset.accent === 'blue' && t.store.get('accent') === 'blue' && ab.getAttribute('aria-checked') === 'true' && ag.getAttribute('aria-checked') === 'false' && ac() === '#2478f2',
+        { attr: root.dataset.accent, saved: t.store.get('accent'), ac: ac() });
+      ag.click();
+      chk('accentGreen', !root.dataset.accent && t.store.get('accent') === null && ag.getAttribute('aria-checked') === 'true' && ab.getAttribute('aria-checked') === 'false' && ac() === '#03c75a',
+        { attr: root.dataset.accent || '', saved: t.store.get('accent'), ac: ac() });
+      // 3) 스위치: 알약 모양, 누르는 동안 손잡이가 유리알처럼 (.fx-g) · 과속 경고음 값 올리고 내리기 글자
+      const sw = q('#optWeather').closest('.tgl'), box = sw.querySelector('i').getBoundingClientRect();
+      sw.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      const g1 = sw.classList.contains('fx-g');
+      sw.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      await sleep(560);
+      chk('switch', Math.round(box.width) === 62 && Math.round(box.height) === 34 && g1 && !sw.classList.contains('fx-g'), { w: box.width, h: box.height, g1, g2: sw.classList.contains('fx-g') });
+      chk('stepper', text('#camKmhDn') === '−' && text('#camKmhUp') === '+', [text('#camKmhDn'), text('#camKmhUp')]);
+      // 4) 창 · 지도 버튼이 둥글게
+      const card = getComputedStyle(q('#sheet .sheet-card')).borderTopLeftRadius, mb = getComputedStyle(q('#setBtn')).borderTopLeftRadius;
+      chk('round', hasCls('#app', 'tesla') && parseFloat(card) >= 24 && mb === '50%', { tesla: hasCls('#app', 'tesla'), card, mb });
+      // 5) 낮밤 번짐. 띠는 평소 안 보이고 손길을 막지 않는다
+      const au = q('#fxAurora'), aus = au ? getComputedStyle(au) : null;
+      chk('aurora', !!au && aus.pointerEvents === 'none' && aus.opacity === '0', au ? { pe: aus.pointerEvents, op: aus.opacity } : 'no #fxAurora');
+      let n = 0;
+      // 시험 화면: 번짐 없이 바로 (다른 시험이 낮밤을 바꾸고 곧바로 화면을 읽는다)
+      const plain = t.feel.theme('on', () => { n++; t.setNightMode('on'); });
+      chk('themePlain', plain === false && n === 1 && isNight() && !t.feel.busy, { plain, n, night: isNight() });
+      // 달리는 중(20km/h 이상): 번짐을 쓰지 않는다
+      t.feel.forceAnim = true; t.state.speedKmh = 30; n = 0;
+      const moving = t.feel.theme('off', () => { n++; t.setNightMode('off'); });
+      chk('themeMoving', moving === false && n === 1 && !isNight() && !t.feel.busy, { moving, n, night: isNight() });
+      // 낮밤이 그대로일 때(이미 낮인데 '항상 밝게'): 번짐 없음
+      t.state.speedKmh = 0; n = 0;
+      const same = t.feel.theme('off', () => { n++; t.setNightMode('off'); });
+      chk('themeSame', same === false && n === 1 && !t.feel.busy, { same, n });
+      // 서 있을 때 손으로 바꾸면 번지며 바뀌고, 끝나면 깨끗이 풀린다 (이 기능이 없거나 '움직임 줄이기'인 브라우저는 바로)
+      const can = !!document.startViewTransition && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      n = 0;
+      const anim = t.feel.theme('on', () => { n++; t.setNightMode('on'); });
+      const mid = { busy: t.feel.busy, cls: root.classList.contains('fx-vt') };
+      // 도는 중에 한 번 더 눌러도 겹쳐 돌지 않고 값만 바뀐다
+      let n2 = 0;
+      const again = t.feel.theme('off', () => { n2++; });
+      await waitFor(() => !t.feel.busy && n === 1, 7000);
+      chk('themeAnim', anim === can && mid.busy === can && mid.cls === can && again === false && n2 === 1 && n === 1 && isNight() && !t.feel.busy && !root.classList.contains('fx-vt') && !au.classList.contains('on'),
+        { can, anim, mid, again, n, n2, night: isNight(), busy: t.feel.busy, cls: root.classList.contains('fx-vt'), au: au.className });
+      r.animated = can;
+    } finally {
+      t.feel.forceAnim = false; t.state.speedKmh = keep.speed || 0;
+      await waitFor(() => !t.feel.busy, 7000);
+      t.feel.setAccent(keep.accent === 'blue' ? 'blue' : 'green');
+      t.store.set('routeOpt', keep.route); t.prefs.routeOpt = keep.route || 'traoptimal';
+      t.setNightMode(keep.night === 'on' || keep.night === 'off' ? keep.night : 'auto');
+      q('#sheet').hidden = true;
+    }
+    return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
+  }
+
   const SCENARIOS = [
     { id: 'S1', name: 'S1 section enforcement', fn: s1 },
     { id: 'S2', name: 'S2 direction filtering', fn: s2 },
@@ -3358,6 +3454,7 @@
     { id: 'S214', name: "S214 a place's picture shows only at the guide it was drawn for (v438, driver 2026-12-26 '모든 분기점이나 알려주는 그림이 맞는지도 대조해줘야 해'): checked against 63,000 Naver frames from the tours — ten pictures were showing at another guide of the same spot, with the wrong lanes painted. 반포대교북단 '과천, 반포대교' side road shows jxs_gbo1 but '안양, 과천' at the same spot does not (v441: it shows its own jxs_agc1); 목동 with '목동아파트' left turn right after does not show jxs_mda1 (v441: its own jxs_mda2); 판교분기점 mainline exit keeps jxs_1020 and the new '일산, 평촌' left branch shows jxs_pgl1 with both number tabs", fn: s214 },
     { id: 'S215', name: "S215 seven places on the driver's own roads show the picture traced from Naver at that place (v439, driver 2026-12-26 '35곳부터 그려 줘'): 양재IC ×2, 서용인분기점 ×2, 하남IC ×2, 기흥IC — day and night picture in Naver's lane colour, lane names, both sign boards, exit-number tab, road-number badges upright; 양재IC's 양재-lane picture is not used when the route goes on to 과천", fn: s215 },
     { id: 'S219', name: "S219 the nine other places on the driver's own roads and 송파IC '송파' show the picture traced from Naver at that place (v443, driver 2026-12-26 '지금 돌려'): 성남IC, 판교IC, 팔당대교IC, 하남IC, 하남분기점 ×2, 신갈분기점, 평촌IC, 여수사거리 — day and night picture in Naver's lane colour, lane names, sign boards (drawn arrow boards, two small extra boards, four ↓), exit tabs; 송파IC has no picture when the route does not go on to 위례", fn: s219 },
+    { id: 'S230', name: "S230 the recording's look in the real app (v452, driver 2026-12-26 sent a screen recording '이런느낌의 UI 가능?', then '내가 말한거 반영을 안한건가..?'): settings pick lists are sliding segmented buttons that still drive the select and its onchange (night map, route option) and follow the moon button, accent colour green/blue is remembered, pill switch with a glass thumb while pressed, − / + stepper, round sheets and map buttons; a hand-made day↔night change sweeps top to bottom but changes at once on the test page, while driving 20 km/h+, and when day/night stays the same", fn: s230 },
     { id: 'S225', name: "S225 개화지하차도: the two guides at the same point show their own picture traced from Naver (v449, driver 2026-12-26 '이어서 해 줘') — left two lanes into the underpass, middle two lanes beside it, bus-lane words, four sign boards", fn: s225 },
     { id: 'S224', name: "S224 ten more places (Daejeon, Daegu, Suncheon, Busan, Changnyeong, Hamyang, Seoul) show the picture traced from Naver at that very place (v448, driver 2026-12-26 '이어서 해 줘') — day and night picture in Naver's lane colour (창녕분기점 in two colours), lane names, sign boards, exit strips", fn: s224 },
     { id: 'S221', name: "S221 sign boards and exit-number plates follow Naver's screen at that place (v450, driver 2026-12-26 '모든 분기점이나 알려주는 그림이 맞는지도 대조해줘야 해'; every picture card was compared with Naver, 264 places fixed): 하남분기점 — the left board stacks its names and holds the blue '서울양양 60' cell under them; 판교분기점 — board text at least 17 px (driver 12/3 '글씨가 작아': text size before shields); 서하남교차로 — a row holding only the shield; 서용인분기점 — two plates with the number cell flush at the outer end, nothing clipped; 양재IC — the plate spans the board; 여수사거리 — one small far board; 팔탄분기점 · 마성IC — side-by-side plates keep readable text (the left plate grows leftwards instead of shrinking to 5 px); nothing spills out of any board", fn: s221 },

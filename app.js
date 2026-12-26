@@ -84,7 +84,7 @@
   const authHeaders = (h) => (isOp() ? Object.assign({ Authorization: 'Bearer ' + adminToken() }, h) : h);
 
   // ---------- 운영 모니터링: 접속·오류를 길안내 서버에 짧게 남긴다 (위치는 보내지 않음) ----------
-  const APP_VERSION = '2026.11.16-451'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
+  const APP_VERSION = '2026.11.16-452'; // 배포 때 index.html 의 app.js?v=·icons.js?v= 와 version.json 도 같이 올린다
   // ---------- 아이콘 고르기 (2026-11-14 요청: 아이콘을 목록으로 보고 바꾸고 관리 — 내부 관리 페이지 tools/icons.html) ----------
   // 칸(slot) → img/ai/ 의 그림 파일. 기본은 저장소의 img/ai/picks.js(window.TNC_PICKS), 이 브라우저에서 고른 것은 localStorage
   // 'tnc.iconPick' 이 덮는다('-' 는 앱에 그려 둔 기본 그림). 칸: 안내 아이콘 이름(s, l, inr, tunnel …), 주의 표지 sign_<종류>
@@ -14957,6 +14957,99 @@
     queueLayout(); // 지도 칸 너비가 바뀌므로 다시 배치
     placeAlerts();
   }
+  // ---------- 영상 느낌 (v452, 운전자 2026-12-26 화면 영상 '이런느낌의 UI 가능?' → '내가 말한거 반영을 안한건가..?') ----------
+  // 모양은 index.html 의 '영상 느낌' 묶음. 여기서는
+  //  (1) 고르기 칸(select: 야간 지도 · 경로 옵션)을 미끄러지는 선택 버튼으로 — 값은 여전히 select 가 갖고 onchange 도 그대로 불린다
+  //  (2) 스위치를 누르는 동안 손잡이가 유리알처럼 커진다 (.fx-g)
+  //  (3) 강조 색: 초록(기본) · 파랑(영상) — 이 기기에 기억
+  //  (4) 손으로 낮밤을 바꿀 때 위에서 아래로 번지며 바뀐다. 해 지는 시각 · 터널의 자동 전환은 예전처럼 한 번에 (v193 '한번에 딱 바뀌었으면')
+  const feel = {
+    segs: [], busy: false, forceAnim: false,
+    seg(sel) {
+      if (!sel || sel.fxSeg) return;
+      const box = document.createElement('div'), th = document.createElement('i');
+      const lb = document.querySelector('label[for="' + sel.id + '"]');
+      box.className = 'fx-seg'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', lb ? lb.textContent : sel.id);
+      th.className = 'fx-th'; th.setAttribute('aria-hidden', 'true'); box.appendChild(th);
+      const opts = Array.from(sel.options);
+      box.style.setProperty('--n', opts.length);
+      opts.forEach((o) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o.value; b.textContent = o.dataset.s || o.textContent;
+        b.onclick = () => {
+          if (sel.value === o.value) return;
+          sel.value = o.value;
+          box.classList.remove('fx-g'); void box.offsetWidth; box.classList.add('fx-g');   // 손잡이가 넘어가며 한 번 부푼다
+          clearTimeout(box.fxT); box.fxT = setTimeout(() => box.classList.remove('fx-g'), 560);
+          feel.sync(sel);
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        box.appendChild(b);
+      });
+      sel.classList.add('fx-src'); sel.fxSeg = box; sel.after(box);
+      feel.segs.push(sel); feel.sync(sel);
+    },
+    // select 값이 코드로 바뀐 뒤에 부른다 (설정을 열 때 · 지도 위 달·해 버튼으로 바꿨을 때)
+    sync(sel) {
+      const box = sel && sel.fxSeg; if (!box) return;
+      const k = Math.max(0, Array.from(sel.options).findIndex((o) => o.value === sel.value));
+      box.style.setProperty('--i', k);
+      box.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-checked', j === k ? 'true' : 'false'));
+    },
+    syncAll() { feel.segs.forEach((s) => feel.sync(s)); },
+    press(root) {
+      if (!root) return;
+      const on = (l) => { clearTimeout(l.fxT); l.classList.add('fx-g'); };
+      const off = (l, ms) => { clearTimeout(l.fxT); l.fxT = setTimeout(() => l.classList.remove('fx-g'), ms); };
+      const tg = (e) => (e.target && e.target.closest ? e.target.closest('.tgl') : null);
+      root.addEventListener('pointerdown', (e) => { const l = tg(e); if (l && !l.querySelector('input:disabled')) on(l); });
+      root.addEventListener('pointerup', (e) => { const l = tg(e); if (l) off(l, 420); });
+      root.addEventListener('pointercancel', (e) => { const l = tg(e); if (l) off(l, 120); });
+      root.addEventListener('pointerout', (e) => { const l = tg(e); if (l && !l.contains(e.relatedTarget)) off(l, 120); });
+      root.addEventListener('change', (e) => { const l = tg(e); if (l) { on(l); off(l, 380); } });
+    },
+    accent() { return store.get('accent') === 'blue' ? 'blue' : 'green'; },
+    applyAccent() {
+      const a = feel.accent(), root = document.documentElement;
+      if (a === 'blue') root.dataset.accent = 'blue'; else delete root.dataset.accent;
+      document.querySelectorAll('.fx-accent button').forEach((b) => b.setAttribute('aria-checked', b.dataset.ac === a ? 'true' : 'false'));
+    },
+    setAccent(a) { store.set('accent', a === 'blue' ? 'blue' : null); feel.applyAccent(); },
+    // '자동'으로 두면 지금 밤일지 (해 높이 · 터널) — applyNight 와 같은 판단
+    autoNight() {
+      const p = state.fix || sunPosStored() || DEFAULT_CENTER;
+      return sunElevation(new Date(), p.lat, p.lng) < -2 || !!tnDark.on;
+    },
+    // 낮밤을 바꾸는 일(fn)을 번지는 움직임에 태운다. 돌려주는 값: 움직임을 썼으면 true
+    // 그냥 바꾸는 때: 낮밤이 그대로일 때(자동 → 항상 어둡게인데 이미 밤) · 달리는 중(20km/h 이상, 지도가 잠깐 멈춰 보이지 않게) · 시험 화면 ·
+    //   '움직임 줄이기' · 이 기능(startViewTransition)이 없는 브라우저 · 앞선 움직임이 아직 도는 중
+    theme(mode, fn) {
+      const will = mode === 'on' || (mode === 'auto' && feel.autoNight());
+      const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if ((testPage && !feel.forceAnim) || feel.busy || will === !!state.night || !document.startViewTransition || (state.speedKmh || 0) >= 20 || still) { fn(); return false; }
+      const root = document.documentElement, au = $('#fxAurora');
+      let ran = false;
+      const run = () => { if (ran) return; ran = true; fn(); if (au) au.classList.add('on'); };
+      const end = () => { if (!feel.busy) return; feel.busy = false; if (au) au.classList.remove('on'); root.classList.remove('fx-vt'); };
+      feel.busy = true; root.classList.add('fx-vt');
+      try {
+        const vt = document.startViewTransition(run);
+        vt.finished.then(end, end);
+        const dur = parseFloat(getComputedStyle(root).getPropertyValue('--fx-dur')) || 1.6;
+        setTimeout(() => { run(); end(); }, dur * 1000 + 1750);   // 브라우저가 끝을 알려 주지 않아도 풀린다 (보통 3초 뒤)
+      } catch (e) { run(); end(); }
+      return true;
+    },
+    init() {
+      feel.seg($('#optNight')); feel.seg($('#optRoute'));
+      feel.press($('#sheet'));
+      document.querySelectorAll('.fx-accent button').forEach((b) => { b.onclick = () => feel.setAccent(b.dataset.ac); });
+      feel.applyAccent();
+    },
+  };
+  feel.init();
+  // ---------- 영상 느낌 끝 ----------
+
   // ---------- 야간 지도: 자동(해가 지면 어둡게) / 항상 밤 / 항상 낮 ----------
   // 해의 높이(고도)를 지금 위치와 시각으로 계산한다 (NOAA 간이식, 오차 1분 안팎). 해가 지평선 아래 2° 보다 내려가면 밤
   function sunElevation(date, lat, lng) {
@@ -15017,6 +15110,7 @@
     b.setAttribute('aria-label', '야간 지도: ' + NIGHT_LABEL[m]);
     const sel = $('#optNight');
     if (sel && sel.value !== m) sel.value = m;
+    feel.sync(sel);
     renderWeather(); // 해가 지면 날씨 아이콘도 해 → 달로
   }
   function setNightMode(m) {
@@ -15026,7 +15120,7 @@
   // 버튼: 자동 → 항상 어둡게 → 항상 밝게 → 자동
   $('#nightBtn').onclick = () => {
     const next = { auto: 'on', on: 'off', off: 'auto' }[nightMode()];
-    setNightMode(next);
+    feel.theme(next, () => setNightMode(next));   // v452: 손으로 바꿀 때는 위에서 아래로 번지며
     toast('야간 지도: ' + NIGHT_LABEL[next], '', 2500);
   };
 
@@ -15097,6 +15191,7 @@
     $('#verText').textContent = APP_VERSION;
     renderDevMenu();
     updateDemoBtn();
+    feel.syncAll(); feel.applyAccent();
     sheet.hidden = false;
     $('.settings').scrollTop = 0;
     if (devMenuOn()) checkProxy();
@@ -15290,7 +15385,7 @@
   sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.hidden = true; });
   $('#optVoice').onchange = (e) => { prefs.voice = e.target.checked; store.set('voice', prefs.voice ? null : '0'); updateSoundPill(); };
   $('#optBeep').onchange = (e) => { prefs.beep = e.target.checked; store.set('beep', prefs.beep ? null : '0'); updateSoundPill(); };
-  $('#optNight').onchange = (e) => setNightMode(e.target.value);
+  $('#optNight').onchange = (e) => { const m = e.target.value; feel.theme(m, () => setNightMode(m)); };
   $('#optJunction').onchange = (e) => {
     prefs.junction = e.target.checked; store.set('junction', prefs.junction ? null : '0');
     if (nav.active) renderNav();
@@ -15507,6 +15602,7 @@
       passStats, passTick, passFlush, passClear, passKey,
       routeRec, routeTick, routeFlush, routeEnd, routeClear,
       volSet, volGain: () => (outNode() ? master.g.gain.value : null), volMk: () => (outNode() && master.mk ? master.mk.gain.value : null), freeRest, loadRestAhead, setRestAhead, evalFreeRest,
+      feel,
     };
   }
 })();

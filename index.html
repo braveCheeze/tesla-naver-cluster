@@ -2343,6 +2343,224 @@
   #fbTextSheet .fbt-stt.live::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #03c75a; margin-right: 7px; vertical-align: 1px; animation: fbpRec 1.1s ease-in-out infinite; }
   #fbTextSheet textarea { font-size: 20px; }
   .fbp-btn[data-k="text"] span { font-size: 12.5px; line-height: 1.12; white-space: normal; word-break: keep-all; text-align: center; padding: 0 2px; }
+  /* ================= 영상 느낌 (v452) =================
+     운전자 2026-12-26: 화면 영상(둥근 카드 · 알약 스위치 · 미끄러지는 선택 버튼 · 낮밤이 위에서 아래로 번지며 바뀜)을 보내며 '이런느낌의 UI 가능?',
+     그 뒤 '내가 말한거 반영을 안한건가..?' — 시안(ui/glass/)에만 있던 느낌을 실제 내비에 입힌다.
+     · 입히는 곳: 설정 · 검색 · 주행 기록 · 글 의견 창, 지도 버튼, 알림, 아래 버튼판 · 음량 막대, 경로 고르기 · 고른 자리 카드, 위치 안내 카드
+     · 그대로 두는 곳: 길안내 내용(안내 칸 · 분기점 그림 · 차로 · 단속 카드 · 속도 띠) — 네이버 화면대로
+     · 강조 색(--fx-ac): 초록(기본) / 파랑(영상) — 설정 '화면 표시 › 강조 색'. 스위치 · 선택 버튼 · 주 버튼 · 고른 것 표시에만 쓴다
+     · 움직임: 살짝 튀었다 자리 잡는다(--fx-sp). '움직임 줄이기'를 켠 기기에서는 모두 끈다 */
+  :root {
+    --fx-ac: #03c75a; --fx-ac2: #34dd85; --fx-ac-ink: #00a64a; --fx-ac-rgb: 3, 199, 90;
+    --fx-sp: cubic-bezier(.3, 1.5, .5, 1);
+    --fx-in: #f1f4f8; --fx-ctl: #e3e8ef; --fx-off: #b9bec7;
+    --fx-sh: rgba(40, 55, 80, .2); --fx-sh2: rgba(40, 55, 80, .3); --fx-inset: rgba(30, 40, 60, .1);
+    --fx-edge: rgba(255, 255, 255, .95); --fx-ge: rgba(255, 255, 255, .95); --fx-lo: rgba(255, 255, 255, .35);
+    --fx-veil: rgba(212, 222, 236, .5);
+  }
+  :root[data-accent=blue] { --fx-ac: #2478f2; --fx-ac2: #5ab0ff; --fx-ac-ink: #1f6fe0; --fx-ac-rgb: 36, 120, 242; }
+  body:has(#map.night) {
+    --fx-ac-ink: #3ddc84; --fx-in: rgba(255, 255, 255, .055); --fx-ctl: rgba(255, 255, 255, .1); --fx-off: #4a4f57;
+    --fx-sh: rgba(0, 0, 0, .42); --fx-sh2: rgba(0, 0, 0, .55); --fx-inset: rgba(0, 0, 0, .32);
+    --fx-edge: rgba(255, 255, 255, .14); --fx-ge: rgba(255, 255, 255, .55); --fx-lo: rgba(255, 255, 255, .05);
+    --fx-veil: rgba(8, 10, 14, .55);
+  }
+  :root[data-accent=blue] body:has(#map.night) { --fx-ac: #3b8cff; --fx-ac2: #6fb1ff; --fx-ac-ink: #7db8ff; --fx-ac-rgb: 59, 140, 255; }
+
+  /* ----- 창(설정 · 검색 · 기록 · 글 의견): 더 둥글게, 부드러운 그림자, 살짝 튀며 뜬다. 뒤 지도는 낮에는 밝게, 밤에는 어둡게 흐린다 */
+  body:has(#app.tesla) .sheet { background: var(--fx-veil); -webkit-backdrop-filter: blur(6px) saturate(125%); backdrop-filter: blur(6px) saturate(125%); }
+  body:has(#app.tesla) .sheet-card {
+    border-radius: 28px;
+    box-shadow: inset 0 1.5px 1px var(--fx-edge), inset 0 0 0 1px var(--nv-glass-edge), 0 18px 48px var(--fx-sh2);
+    animation: fxPop .5s var(--fx-sp) both;
+  }
+  /* 넘겨 보는 막대: 화살표 없이 가늘게, 둥근 모서리에 닿지 않게 위아래를 띄운다 */
+  body:has(#app.tesla) .sheet-card::-webkit-scrollbar { width: 7px; height: 7px; }
+  body:has(#app.tesla) .sheet-card::-webkit-scrollbar-track { background: transparent; margin: 22px 0; }
+  body:has(#app.tesla) .sheet-card::-webkit-scrollbar-thumb { background: rgba(128, 136, 148, .45); border-radius: 4px; border: 2px solid transparent; background-clip: padding-box; }
+  body:has(#app.tesla) .sheet-card::-webkit-scrollbar-button { display: none; }
+  @keyframes fxPop { from { opacity: 0; translate: 0 16px; scale: .965; } }
+  body:has(#app.tesla) .sheet-card h2 { font-size: 24px; letter-spacing: -.02em; }
+  /* 누르는 것들: 알약 모양, 누르면 살짝 눌렸다 튄다 */
+  body:has(#app.tesla) .sheet-card button { border-radius: 26px; transition: transform .4s var(--fx-sp), background .2s, color .2s, box-shadow .2s; }
+  body:has(#app.tesla) .sheet-card button:active { transform: scale(.96); }
+  body:has(#app.tesla) .sheet-card .row > button { font-weight: 700; }
+  body:has(#app.tesla) .sheet-card button.primary {
+    background: linear-gradient(180deg, var(--fx-ac2), var(--fx-ac) 60%); color: #fff;
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .55), 0 6px 16px rgba(var(--fx-ac-rgb), .32);
+  }
+  body:has(#app.tesla) .sheet-card button.result, body:has(#app.tesla) .sheet-card button.qchip, body:has(#app.tesla) .sheet-card button.star { border-radius: 18px; }
+  body:has(#app.tesla) .sheet-card button.trip-head { border-radius: 0; }
+  body:has(#app.tesla) .sheet-card button.tev { border-radius: 12px; }
+  body:has(#app.tesla) .tripc { border-radius: 20px; background: var(--fx-in); }
+  body:has(#app.tesla) .sheet-card button.qchip { background: rgba(var(--fx-ac-rgb), .1); box-shadow: inset 0 0 0 1px rgba(var(--fx-ac-rgb), .45); }
+  body:has(#app.tesla) .sheet-card button.qchip.unset { background: var(--fx-in); box-shadow: none; }
+  body:has(#app.tesla) .qchip:not(.unset) .qic { background: rgba(var(--fx-ac-rgb), .16); color: var(--fx-ac); }
+  /* 글 넣는 칸: 알약 모양, 안으로 살짝 들어간 느낌 */
+  body:has(#app.tesla) .sheet-card input:not([type=checkbox]) {
+    border-radius: 27px; padding: 14px 20px; border: 0; background: var(--fx-in);
+    box-shadow: inset 0 2px 5px var(--fx-inset), inset 0 -1px 1px var(--fx-edge);
+  }
+  body:has(#app.tesla) .sheet-card input:not([type=checkbox]):focus { outline: none; box-shadow: inset 0 2px 5px var(--fx-inset), 0 0 0 3px rgba(var(--fx-ac-rgb), .3); }
+  body:has(#app.tesla) #fbTextSheet textarea { border-radius: 18px; border-color: transparent; background: var(--fx-in); box-shadow: inset 0 2px 5px var(--fx-inset); }
+  body:has(#app.tesla) #fbTextSheet textarea:focus { outline: none; box-shadow: inset 0 2px 5px var(--fx-inset), 0 0 0 3px rgba(var(--fx-ac-rgb), .3); }
+
+  /* ----- 설정: 묶음 카드 */
+  .settings .set-group { margin-top: 14px; padding: 4px 18px 12px; border-radius: 22px; background: var(--fx-in); }
+  .settings .set-group h3 { margin: 14px 0 2px; font-size: 18px; letter-spacing: -.01em; }
+  .settings .set-group:not(.dev) h3 { color: var(--nv-fg, inherit); }
+  .settings .set-group .lbl { font-size: 15px; font-weight: 700; color: var(--nv-fg2, inherit); margin: 12px 0 8px; }
+  .settings .tgl { min-height: 58px; font-weight: 600; }
+  /* 스위치: 알약 손잡이가 튀며 넘어간다. 누르는 동안(.fx-g)에는 손잡이가 유리알처럼 커진다 */
+  .tgl input { width: 62px; height: 34px; }
+  .tgl i { width: 62px; height: 34px; border-radius: 17px; background: var(--fx-off); transition: background .3s; }
+  .tgl i::after {
+    top: 3px; left: 3px; width: 34px; height: 28px; border-radius: 14px; box-shadow: 0 2px 5px var(--fx-sh2);
+    transition: transform .5s var(--fx-sp), background .3s, box-shadow .3s;
+  }
+  .tgl input:checked + i { background: var(--fx-ac); }
+  .tgl input:checked + i::after { transform: translateX(22px); }
+  .tgl input:focus-visible + i { box-shadow: 0 0 0 3px rgba(var(--fx-ac-rgb), .35); }
+  .tgl.fx-g i::after {
+    background: rgba(255, 255, 255, .38); -webkit-backdrop-filter: blur(2px) saturate(160%); backdrop-filter: blur(2px) saturate(160%);
+    box-shadow: inset 0 2px 1px var(--fx-ge), inset 0 -2px 3px rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .5), 0 8px 18px var(--fx-sh2);
+    transform: translateX(-4px) scale(1.42);
+  }
+  .tgl.fx-g input:checked + i::after { transform: translateX(26px) scale(1.42); }
+  /* 값 올리고 내리기: [ − 값 + ] 한 알약 */
+  .settings .stepper { gap: 0; }
+  .settings .stepper .st-name { margin-right: 12px; }
+  body:has(#app.tesla) .settings .stepper button {
+    width: 46px; height: 40px; min-width: 46px; max-height: 40px; aspect-ratio: auto; border-radius: 0;
+    font-size: 23px; font-weight: 500; line-height: 1; background: var(--fx-ctl); box-shadow: none;
+  }
+  body:has(#app.tesla) .settings .stepper button:first-of-type { border-radius: 20px 0 0 20px; }
+  body:has(#app.tesla) .settings .stepper button:last-of-type { border-radius: 0 20px 20px 0; }
+  body:has(#app.tesla) .settings .stepper button:active { transform: none; background: rgba(var(--fx-ac-rgb), .22); }
+  body:has(#app.tesla) .settings .stepper button:disabled { opacity: 1; color: var(--fx-off); background: var(--fx-ctl); }
+  .settings .stepper b { min-width: 64px; height: 40px; line-height: 40px; background: var(--fx-ctl); font-size: 16px; box-shadow: inset 1px 0 0 rgba(128, 136, 148, .28), inset -1px 0 0 rgba(128, 136, 148, .28); }
+  /* 고르기 칸(select) → 미끄러지는 선택 버튼. 원래 칸은 숨기고 값만 쓴다 (app.js fx.seg) */
+  select.fx-src { display: none !important; }
+  .fx-seg { position: relative; display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); padding: 4px; border-radius: 26px; background: var(--fx-ctl); }
+  .fx-seg .fx-th {
+    position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 3)); border-radius: 22px; pointer-events: none;
+    background: linear-gradient(180deg, var(--fx-ac2), var(--fx-ac) 55%); box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .65), 0 5px 14px var(--fx-sh2);
+    transform: translateX(calc(100% * var(--i, 0))); transition: transform .55s var(--fx-sp), background .25s, opacity .3s;
+  }
+  .fx-seg.fx-g .fx-th { opacity: .74; animation: fxPuff .55s; }
+  @keyframes fxPuff { 45% { scale: 1.08 1.2; } }
+  body:has(#app.tesla) .sheet-card .fx-seg button {
+    position: relative; z-index: 1; min-height: 46px; padding: 0 4px; border-radius: 22px; background: none; box-shadow: none;
+    font-size: 16px; font-weight: 700; white-space: nowrap; color: var(--nv-fg2, inherit); transition: color .25s;
+  }
+  body:has(#app.tesla) .sheet-card .fx-seg button[aria-checked=true] { color: #fff; }
+  body:has(#app.tesla) .sheet-card .fx-seg button:active { transform: none; }
+  /* 강조 색 고르기: 동그란 두 색 */
+  .fx-accent { display: flex; align-items: center; gap: 14px; min-height: 58px; font-size: 17px; font-weight: 600; border-top: 1px solid var(--soft-line, rgba(127, 127, 127, .2)); }
+  .fx-accent > span { flex: 1; min-width: 0; }
+  body:has(#app.tesla) .sheet-card .fx-accent button {
+    flex: none; width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%;
+    box-shadow: inset 0 2px 1px rgba(255, 255, 255, .6), 0 4px 10px var(--fx-sh2); outline: 3px solid transparent; outline-offset: 3px;
+  }
+  body:has(#app.tesla) .sheet-card .fx-accent button[data-ac=green] { background: linear-gradient(#34dd85, #03c75a); }
+  body:has(#app.tesla) .sheet-card .fx-accent button[data-ac=blue] { background: linear-gradient(#5ab0ff, #2478f2); }
+  body:has(#app.tesla) .sheet-card .fx-accent button[data-ac=green][aria-checked=true] { outline-color: #03c75a; }
+  body:has(#app.tesla) .sheet-card .fx-accent button[data-ac=blue][aria-checked=true] { outline-color: #2478f2; }
+  body:has(#app.tesla) .sheet-card .fx-accent button:active { transform: scale(1.16); }
+  /* 자동차 아이콘 칸 */
+  body:has(#app.tesla) #carIcons button.ci { border-radius: 18px; }
+  body:has(#app.tesla) #carIcons button.ci.on { border: 2px solid var(--fx-ac); background: rgba(var(--fx-ac-rgb), .14); }
+  .opt-link { color: var(--fx-ac-ink); }
+
+  /* ----- 지도 버튼: 동그란 유리 버튼, 검색은 알약. 누르면 살짝 커졌다 돌아온다 */
+  #app.tesla .btn { border-radius: 50%; }
+  #app.tesla .searchbtn { border-radius: 20px; }
+  #app.tesla .btn, #app.tesla .searchbtn {
+    box-shadow: inset 0 1.5px 1px var(--nv-glass-hi), inset 0 -1.5px 2px var(--fx-lo), inset 0 0 0 1px var(--nv-glass-edge), 0 6px 18px var(--fx-sh);
+    transition: transform .4s var(--fx-sp), background .2s, opacity .25s ease;
+  }
+  #app.tesla .btn:active, #app.tesla .searchbtn:active { transform: scale(1.14); }
+  #app.tesla #hupBtn.on { color: var(--fx-ac-ink); }
+  #app.tesla #locate.alert { background: var(--fx-ac); }
+
+  /* ----- 알림: 알약 모양, 아래에서 튀며 뜬다 */
+  #app.tesla .toast {
+    border-radius: 24px; padding: 11px 20px; background: rgba(36, 44, 60, .9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 26px var(--fx-sh2); animation: fxToast .55s var(--fx-sp) both;
+  }
+  body:has(#map.night) #app.tesla .toast { background: rgba(52, 56, 64, .82); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 10px 26px rgba(0, 0, 0, .5); }
+  @keyframes fxToast { from { opacity: 0; translate: 0 18px; scale: .9; } }
+
+  /* ----- 아래 버튼판 · 음량 막대 */
+  #app.tesla .navtray button { border-radius: 22px; }
+  #app.tesla .navtray.open button { transition: transform .4s var(--fx-sp); }
+  #app.tesla .navtray button:active { transform: scale(1.06); }
+  #app.tesla .navtray svg { color: var(--fx-ac-ink); }
+  #app.tesla .navtray button.on { color: var(--fx-ac-ink); box-shadow: inset 0 0 0 2px var(--fx-ac), inset 0 1px 0 var(--nv-glass-hi), var(--nv-shadow-lg); }
+  #app.tesla .navtray button.upd { background: var(--fx-ac); }
+  #app.tesla .navtray button.upd svg { color: #fff; }
+  #app.tesla .nt-vol {
+    border-radius: 30px; background-color: var(--nv-glass); -webkit-backdrop-filter: var(--nv-blur); backdrop-filter: var(--nv-blur);
+    box-shadow: inset 0 1.5px 1px var(--fx-edge), inset 0 0 0 1px var(--nv-glass-edge), 0 10px 26px var(--fx-sh2);
+  }
+  #app.tesla .nt-vol > b { color: var(--nv-fg); }
+  #app.tesla .nv-bar { border-radius: 24px; background: var(--fx-ctl); }
+  #app.tesla .nv-bar u { background: var(--nv-sub); opacity: .6; }
+  .nv-bar i { background: linear-gradient(var(--fx-ac2), var(--fx-ac)); }
+  .nv-bar s {
+    left: 7px; right: 7px; height: 12px; margin-bottom: -6px; border-radius: 6px; box-shadow: 0 2px 6px var(--fx-sh2);
+    transition: left .3s var(--fx-sp), right .3s var(--fx-sp), height .3s var(--fx-sp), margin-bottom .3s var(--fx-sp), background .25s;
+  }
+  .nv-bar.drag s {
+    left: 2px; right: 2px; height: 22px; margin-bottom: -11px; border-radius: 11px; background: rgba(255, 255, 255, .42);
+    -webkit-backdrop-filter: blur(2px) saturate(160%); backdrop-filter: blur(2px) saturate(160%);
+    box-shadow: inset 0 2px 1px var(--fx-ge), inset 0 0 0 1px rgba(255, 255, 255, .55), 0 6px 14px var(--fx-sh2);
+  }
+
+  /* ----- 경로 고르기 · 고른 자리 카드 · 위치 안내 카드 */
+  #app.tesla .routecard { border-radius: 26px; }
+  #app.tesla .routecard button { border-radius: 24px; transition: transform .4s var(--fx-sp), background .2s, box-shadow .2s; }
+  #app.tesla .routecard button:active { transform: scale(.96); }
+  #app.tesla .routecard button.alt { border-radius: 18px; }
+  #app.tesla .routecard button.alt.on { background: rgba(var(--fx-ac-rgb), .1); box-shadow: inset 0 0 0 2px var(--fx-ac); }
+  #app.tesla .alt.on .alt-label { color: var(--fx-ac-ink); }
+  #app.tesla .routecard button.pk-x { border-radius: 50%; }
+  #app.tesla .routecard button.primary {
+    background: linear-gradient(180deg, var(--fx-ac2), var(--fx-ac) 60%); color: #fff;
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .55), 0 6px 16px rgba(var(--fx-ac-rgb), .32);
+  }
+  .gpsnotice { border-radius: 26px; }
+  .gpsnotice ol { border-radius: 18px; background: var(--fx-in); }
+  .gpsnotice button { border-radius: 20px; transition: transform .4s var(--fx-sp); }
+  .gpsnotice button.gn-go { background: linear-gradient(180deg, var(--fx-ac2), var(--fx-ac) 60%); box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .55), 0 6px 16px rgba(var(--fx-ac-rgb), .32); }
+
+  /* ----- 낮밤이 바뀌는 움직임 (손으로 바꿀 때만, app.js feel.theme): 새 화면이 위에서 아래로 드러나고, 그 경계를 보랏빛 띠가 덮고 내려간다 (영상처럼).
+     띠는 화면 높이의 64% — 새 화면이 드러나는 흐린 경계(40%)를 늘 덮는다. html.fx-vt 는 그 움직임이 도는 동안만 붙는다. 길이는 --fx-dur (시험에서 늘려 본다) */
+  #fxAurora {
+    position: fixed; left: -5%; right: -5%; top: 0; height: 64%; z-index: 5000; pointer-events: none; opacity: 0; view-transition-name: fx-aurora;
+    background: linear-gradient(180deg, #5560f500 0, #5560f5 16%, #6f72ff 45%, #93a0ff 78%, #a9b6ff00 100%);   /* 파랑보라 띠 — 내려가는 동안 색이 분홍 · 살구로 옮겨 간다 (fxSweep) */
+  }
+  #fxAurora.on { opacity: 1; }
+  @property --fx-m { syntax: "<percentage>"; inherits: false; initial-value: -40%; }
+  ::view-transition { pointer-events: none; }
+  html.fx-vt::view-transition-group(root) { animation-duration: var(--fx-dur, 1.6s); }
+  html.fx-vt::view-transition-old(root) { animation: fxOld var(--fx-dur, 1.6s) both; mix-blend-mode: normal; }
+  html.fx-vt::view-transition-new(root) {
+    animation: fxNew var(--fx-dur, 1.6s) cubic-bezier(.45, .1, .4, 1) both; mix-blend-mode: normal;
+    -webkit-mask: linear-gradient(180deg, #000 var(--fx-m), transparent calc(var(--fx-m) + 40%)); mask: linear-gradient(180deg, #000 var(--fx-m), transparent calc(var(--fx-m) + 40%));
+  }
+  html.fx-vt::view-transition-group(fx-aurora) { animation: none; }
+  html.fx-vt::view-transition-old(fx-aurora) { display: none; }
+  html.fx-vt::view-transition-new(fx-aurora) { animation: fxSweep var(--fx-dur, 1.6s) cubic-bezier(.45, .1, .4, 1) both; mix-blend-mode: normal; }
+  @keyframes fxNew { from { --fx-m: -40%; } to { --fx-m: 100%; } }
+  @keyframes fxOld { to { filter: blur(7px); transform: scale(.985); } }
+  @keyframes fxSweep { from { transform: translateY(-100%); opacity: .96; filter: hue-rotate(0deg); } 82% { opacity: .9; } to { transform: translateY(160%); opacity: 0; filter: hue-rotate(135deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    body:has(#app.tesla) .sheet-card, #app.tesla .toast, .fx-seg.fx-g .fx-th { animation: none !important; }
+    .tgl i::after, .fx-seg .fx-th, .nv-bar s, #app.tesla .btn, #app.tesla .searchbtn, body:has(#app.tesla) .sheet-card button, #app.tesla .routecard button, #app.tesla .navtray.open button, .gpsnotice button { transition: none !important; }
+  }
+  /* ================= 영상 느낌 끝 ================= */
 </style>
 </head>
 <body>
@@ -2627,7 +2845,7 @@
       <label class="tgl"><span>단속 카메라 경고</span><input type="checkbox" id="optCams"><i aria-hidden="true"></i></label>
       <div class="stepper sub" role="group" aria-label="과속 경고음 설정">
         <span class="st-name">과속 경고음 설정<small id="camKmhHint"></small></span>
-        <button type="button" id="camKmhDn" aria-label="1 km/h 줄이기">◀</button><b id="camKmhVal">끔</b><button type="button" id="camKmhUp" aria-label="1 km/h 늘리기">▶</button>
+        <button type="button" id="camKmhDn" aria-label="1 km/h 줄이기">−</button><b id="camKmhVal">끔</b><button type="button" id="camKmhUp" aria-label="1 km/h 늘리기">+</button>
       </div>
       <label class="tgl"><span>제한속도 없는 신호 전용 카메라 알림</span><input type="checkbox" id="optSigCams"><i aria-hidden="true"></i></label>
       <label class="tgl"><span>과속방지턱 알림</span><input type="checkbox" id="optBumps"><i aria-hidden="true"></i></label>
@@ -2647,15 +2865,16 @@
       <label class="tgl"><span>속도계</span><input type="checkbox" id="optSpeedo"><i aria-hidden="true"></i></label>
       <label class="tgl"><span>시계·날짜</span><input type="checkbox" id="optClock"><i aria-hidden="true"></i></label>
       <label class="tgl"><span>날씨</span><input type="checkbox" id="optWeather"><i aria-hidden="true"></i></label>
+      <div class="fx-accent" role="radiogroup" aria-label="강조 색"><span>강조 색</span><button type="button" role="radio" data-ac="green" aria-label="초록" aria-checked="true"></button><button type="button" role="radio" data-ac="blue" aria-label="파랑" aria-checked="false"></button></div>
     </section>
 
     <section class="set-group" aria-label="지도">
       <h3>지도</h3>
       <label class="lbl" for="optNight">야간 지도</label>
       <select id="optNight">
-        <option value="auto">자동 (해 지면 어둡게)</option>
-        <option value="on">항상 어둡게</option>
-        <option value="off">항상 밝게</option>
+        <option value="auto" data-s="자동">자동 (해 지면 어둡게)</option>
+        <option value="on" data-s="항상 어둡게">항상 어둡게</option>
+        <option value="off" data-s="항상 밝게">항상 밝게</option>
       </select>
       <p class="hint">자동이면 지금 위치의 해 지는 시각에 맞춰 지도를 어둡게 바꿉니다. 터널 안에서도 어둡게 바뀌고, 나오면 돌아옵니다. 지도 위 달·해 버튼으로도 자동 → 항상 어둡게 → 항상 밝게 순서로 바꿀 수 있습니다.</p>
       <label class="tgl"><span>진행 방향이 위로</span><input type="checkbox" id="optHup"><i aria-hidden="true"></i></label>
@@ -2671,10 +2890,10 @@
       <h3>경로</h3>
       <label class="lbl" for="optRoute">경로 옵션</label>
       <select id="optRoute">
-        <option value="traoptimal">추천 (실시간 최적)</option>
-        <option value="trafast">빠른 길</option>
-        <option value="tracomfort">편한 길</option>
-        <option value="traavoidtoll">무료 도로 우선</option>
+        <option value="traoptimal" data-s="추천">추천 (실시간 최적)</option>
+        <option value="trafast" data-s="빠른 길">빠른 길</option>
+        <option value="tracomfort" data-s="편한 길">편한 길</option>
+        <option value="traavoidtoll" data-s="무료 도로">무료 도로 우선</option>
       </select>
       <p class="hint">경로를 벗어나면 같은 목적지를 추천 경로로 다시 찾습니다.</p>
       <label class="tgl"><span>경로를 고르고 출발하면 3초 뒤 자동으로 안내 시작</span><input type="checkbox" id="optAutoGo"><i aria-hidden="true"></i></label>
@@ -2746,9 +2965,11 @@
   </div>
 </div>
 
+<div id="fxAurora" aria-hidden="true"></div>
+
 <!-- 버전을 붙여 새 index.html 이 예전 app.js(브라우저 캐시)와 섞여 로딩되지 않게 한다. 배포 때마다 올린다. -->
-<script src="icons.js?v=2026.11.16-451"></script>
-<script src="img/ai/picks.js?v=2026.11.16-451"></script>
-<script src="app.js?v=2026.11.16-451"></script>
+<script src="icons.js?v=2026.11.16-452"></script>
+<script src="img/ai/picks.js?v=2026.11.16-452"></script>
+<script src="app.js?v=2026.11.16-452"></script>
 </body>
 </html>
