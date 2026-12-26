@@ -1071,8 +1071,8 @@
   async function s215() {
     const t = T(), r = {}, q = (x) => document.querySelector(x);
     const L = [['mr01', 'route-yangjae-ic.json', "'과천, 양재'", 7, ['', '과천양재'], '49양재', 2, 'p'], ['mr02', 'route-yangjae-ic.json', "'양재' 방면", 2, ['과천', '양재'], '', 2, 'p'],
-      ['mr03', 'route-seoyongin-jc.json', "'광주(경기도), 봉담'", 2, ['광주(경기도)봉담', '인천'], '3A|3B', 0, ''], ['mr04', 'route-seoyongin-jc.json', "'원주, 광주(경기도)'", 2, ['원주광주(경기도)', '봉담'], '3A서용인분기점', 0, ''],
-      ['mr05', 'route-hanam-ic.json', "'광주' 방면", 2, ['하남팔당', '광주'], '', 2, 'b'], ['mr06', 'route-hanam-ic.json', "'팔당, 하남'", 5, ['', '팔당하남'], '42하남', 2, 'b'], ['mr07', 'route-giheung-ic.json', "'기흥' 방면", 6, ['동탄', '기흥'], '43B|43A기흥', 0, 'p']];
+      ['mr03', 'route-seoyongin-jc.json', "'광주(경기도), 봉담'", 2, ['광주(경기도)봉담', '인천'], '3A서용인분기점|3B서용인분기점', 0, ''], ['mr04', 'route-seoyongin-jc.json', "'원주, 광주(경기도)'", 2, ['원주광주(경기도)', '봉담'], '3A서용인분기점', 0, ''],
+      ['mr05', 'route-hanam-ic.json', "'광주' 방면", 2, ['하남팔당', '광주'], '', 2, 'b'], ['mr06', 'route-hanam-ic.json', "'팔당, 하남'", 5, ['', '팔당하남'], '42하남', 2, 'b'], ['mr07', 'route-giheung-ic.json', "'기흥' 방면", 6, ['동탄', '기흥'], '43B기흥(동탄)|43A기흥', 0, 'p']];
     const bad = [];
     try {
       await waitFor(() => t.jdData.loaded, 15000);
@@ -1104,25 +1104,87 @@
     } finally { t.endNav(); await resetApp(); softReset(); }
     return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
   }
+  // S221 (v450, 운전자 2026-12-26 '모든 분기점이나 알려주는 그림이 맞는지도 대조해줘야 해' — 그림 카드 전부의 판 · 이름 띠를 그 자리 네이버 화면과 대조해 264곳을 고침):
+  //   (a) 하남분기점 '대전' · '판교': 왼쪽 판은 이름을 한 줄에 하나씩('구리 / 상일') 쌓고 그 아래에 파란 칸 '서울양양 60' — 칸은 왼쪽 판 안, 이름들 아래 (네이버 판 안의 칸)
+  //   (b) 판교분기점 '대전, 판교': 판 글자 17px 이상 (운전자 12/3 '이거 글씨가 작아' — 글자 크기가 방패보다 먼저)
+  //   (c) 서하남교차로 '수도권제1순환선': 오른쪽 판에 방패만 든 줄이 있다 (네이버 판 '100' 방패 줄 + '수도권제1순환선')
+  //   (d) 서용인분기점: 이름 띠 둘 '3A 서용인분기점' · '서용인분기점 3B' — 번호 칸이 띠의 바깥쪽 끝 테두리에 붙고 글이 잘리지 않는다
+  //   (e) 양재IC: 이름 띠 '49 양재' 가 네이버처럼 판 폭을 거의 다 덮는다
+  //   (f) 여수사거리 '판교, 성남IC': 멀리 작은 판은 하나
+  //   (g) 팔탄분기점 '봉담' · 마성IC: 나란한 두 띠의 글자 크기가 같다 (왼쪽 띠만 옆 띠에 막혀 5px 로 줄던 것 — 왼쪽 띠는 왼쪽으로 넓어진다)
+  //   (a)~(g) 모두: 판 안의 것(글 묶음 · 번호 · 화살표)이 판 안에 들고 넘치지 않는다
+  async function s221() {
+    const t = T(), r = {}, bad = [], q = (x) => document.querySelector(x), qa = (x) => [...document.querySelectorAll(x)];
+    const R = (e) => e.getBoundingClientRect(), vis = (e) => !!e && e.getClientRects().length > 0 && R(e).width > 0;
+    const names = (e) => [...e.querySelectorAll('.sg-row b')].map((b) => b.textContent.replace(/ /g, '')).join('');
+    const boards = () => [q('#juncLabel'), q('#juncLabel2')].filter((e) => vis(e) && e.innerHTML).sort((a, b) => R(a).left - R(b).left);
+    const inside = (e) => { const b = R(e); return [...e.children].every((c) => { const p = R(c); return !p.width || !p.height || (p.left >= b.left - 0.5 && p.right <= b.right + 0.5 && p.top >= b.top - 0.5 && p.bottom <= b.bottom + 0.5); }) && e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1; };
+    const allIn = () => qa('#juncCard .jc-label.jx-board').filter((e) => vis(e) && e.innerHTML && !e.querySelector('svg.jx-diag')).every(inside);
+    const fs = (e) => +parseFloat(getComputedStyle(e).fontSize).toFixed(1);
+    const tabs = () => qa('#juncSvg .jx-tab').filter(vis);
+    const tabOk = (e) => { const b = R(e), c = R(q('#juncCard')); return e.scrollWidth <= e.clientWidth + 1 && [...e.children].every((x) => R(x).left >= b.left - 0.5 && R(x).right <= b.right + 0.5) && b.left >= c.left - 0.5 && b.right <= c.right + 0.5; };
+    const show = async (id, f, s, before) => { await showJx(f, s, before || 160); await sleep(120); const im = q('#juncSvg img.jv-day'); return vis(q('#juncCard')) && !q('#juncCard').hidden && !!im && im.getAttribute('src').indexOf('jxs_' + id + '_') >= 0; };
+    const put = (k, ok, o) => { r[k] = ok ? 'ok' : o; if (!ok) bad.push(k); };
+    try {
+      await waitFor(() => t.jdData.loaded, 15000);
+      // (a) 하남분기점 둘
+      for (const [id, f, s] of [['mr13', 'route-hanam-jc-daejeon.json', "'중부고속도로, 대전"], ['mr15', 'route-hanam-jc-pangyo.json', '판교, 서하남']]) {
+        const o = { shown: await show(id, f, s) }, L = boards()[0], cell = q('#juncCard > .jx-xb.jx-in');
+        const rows = L ? [...L.querySelectorAll('.sg-row')].filter(vis) : [];
+        o.left = L ? names(L) : ''; o.rows = new Set(rows.map((x) => Math.round(R(x).top))).size; o.cell = vis(cell) ? names(cell) : '';
+        if (vis(cell) && L && rows.length) { const c = R(cell), b = R(L); o.in = c.left >= b.left - 0.5 && c.right <= b.right + 0.5 && c.top >= b.top - 0.5 && c.bottom <= b.bottom + 0.5; o.below = c.top >= Math.max(...rows.map((x) => R(x).bottom)) - 1; }
+        o.allIn = allIn();
+        put(id, o.shown && o.left === '구리상일' && o.rows === 2 && o.cell === '서울양양' && o.in === true && o.below === true && o.allIn, o);
+      }
+      // (b) 판교분기점 '대전, 판교'
+      { const o = { shown: await show('s339', 'route-commute-s.json', "판교분기점에서 '경부고속도로, 대전, 판교'") }; o.fs = boards().map((e) => fs(e.querySelector('.sg-row b'))); o.txt = boards().map(names).join('|'); o.allIn = allIn();
+        put('s339', o.shown && o.txt === '일산안양|대전판교' && o.fs.length === 2 && o.fs.every((x) => x >= 17) && o.allIn, o); }
+      // (c) 서하남교차로 '수도권제1순환선'
+      { const o = { shown: await show('s151', 'route-commute-s.json', "서하남교차로에서 '수도권제1순환선'") }, B = boards(), Rb = B[1];
+        o.txt = B.map(names).join('|'); o.rows = Rb ? [...Rb.querySelectorAll('.sg-row')].map((x) => (x.querySelector('b').textContent.trim() ? 't' : '') + (vis(x.querySelector('.sg-shield svg')) ? 's' : '')).join(',') : ''; o.allIn = allIn();
+        put('s151', o.shown && o.txt === '하남|수도권제1순환선' && o.rows.split(',').indexOf('s') >= 0 && o.allIn, o); }
+      // (d) 서용인분기점 — 번호 칸은 띠 바깥쪽 끝에
+      { const o = { shown: await show('mr03', 'route-seoyongin-jc.json', "서용인분기점에서 '광주(경기도), 봉담'") }, T2 = tabs().sort((a, b) => R(a).left - R(b).left);
+        o.tabs = T2.map((e) => e.textContent).join('|'); o.fs = T2.map(fs);
+        if (T2.length === 2) { const n0 = T2[0].querySelector('b'), n1 = T2[1].querySelector('b'); o.gap = [+(R(n0).left - R(T2[0]).left).toFixed(1), +(R(T2[1]).right - R(n1).right).toFixed(1)]; o.fit = T2.every(tabOk); o.apart = R(T2[0]).right <= R(T2[1]).left + 0.5; }
+        o.allIn = allIn();
+        put('mr03', o.shown && o.tabs === '3A서용인분기점|3B서용인분기점' && o.gap && o.gap.every((x) => x >= 0 && x <= 2.5) && o.fit && o.apart && Math.abs(o.fs[0] - o.fs[1]) <= 0.6 && o.allIn, o); }
+      // (e) 양재IC — 띠가 판 폭을 거의 다
+      { const o = { shown: await show('mr01', 'route-yangjae-ic.json', "양재IC에서 '과천, 양재'") }, B = boards(), T2 = tabs();
+        o.tabs = T2.map((e) => e.textContent).join('|'); if (B.length === 1 && T2.length === 1) { o.w = [Math.round(R(T2[0]).width), Math.round(R(B[0]).width)]; o.fit = tabOk(T2[0]); }
+        o.allIn = allIn();
+        put('mr01', o.shown && o.tabs === '49양재' && o.w && o.w[0] >= 0.85 * o.w[1] && o.w[0] <= o.w[1] + 1 && o.fit && o.allIn, o); }
+      // (f) 여수사거리 '판교, 성남IC' — 작은 판 하나
+      { const o = { shown: await show('ys1', 'route-yeosu-seongnamic-b.json', "여수사거리에서 '판교, 성남IC'") }; o.xb = qa('#juncCard .jx-xb').filter(vis).length; o.txt = boards().map(names).join('|'); o.allIn = allIn();
+        put('ys1', o.shown && o.xb === 1 && o.allIn, o); }
+      // (g) 나란한 두 띠 — 글자 크기 같음
+      for (const [id, f, s, want] of [['mr62', 'route-paltan-jc.json', "팔탄분기점에서 '봉담' 방면", '29-1A팔탄분기점|29-1B팔탄분기점'], ['msi1', 'route-masung-ic-w.json', "마성IC에서 '마성, 광주(경기도), 봉담'", '3A3B서용인분기점|14마성']]) {
+        const o = { shown: await show(id, f, s) }, T2 = tabs().sort((a, b) => R(a).left - R(b).left);
+        o.tabs = T2.map((e) => e.textContent).join('|'); o.fs = T2.map(fs); o.fit = T2.every(tabOk); o.apart = T2.length === 2 && R(T2[0]).right <= R(T2[1]).left + 0.5; o.allIn = allIn();
+        put(id, o.shown && o.tabs === want && o.fs.every((x) => x >= 7) && (id !== 'mr62' || Math.abs(o.fs[0] - o.fs[1]) <= 0.6) && o.fit && o.apart && o.allIn, o);
+      }
+    } finally { t.endNav(); await resetApp(); softReset(); }
+    return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
+  }
   // S219 (v443): 자주 다니시는 길 나머지 아홉 곳과 송파IC '송파' — 그 자리의 네이버 화면을 따라 그린 그림
   async function s219() {
     const t = T(), r = {}, q = (x) => document.querySelector(x);
     const L = [['mr08', 'route-seongnam-ic-s.json', "'성남, 광주'", 5, ['성남광주', '판교'], '2B성남|2A성남', ''], ['mr09', 'route-songpa-ic-wirye.json', "'송파' 방면", 3, ['위례', '송파'], '', 'p'],
-      ['mr10', 'route-pangyo-ic-s-exit.json', "'분당, 판교'", 5, ['', '분당판교'], '47판교', 'b'], ['mr11', 'route-paldang-ic.json', "양평' 방면", 2, ['', '구리남양주양평'], '', 'b'],
-      ['mr12', 'route-hanam-ic-seoul.json', "'서울, 판교'", 2, ['대전호법', '서울판교'], '', 'b'], ['mr13', 'route-hanam-jc-daejeon.json', "'중부고속도로, 대전", 5, ['구리상일', '대전하남'], '5하남분기점', 'p'],
-      ['mr14', 'route-singal-jc-wonju.json', "'원주, 인천'", 5, ['대전', '원주인천'], '45A·45B신갈분기점', ''], ['mr15', 'route-hanam-jc-pangyo.json', '판교, 서하남', 6, ['구리상일', '판교서하남'], '', 'p'],
-      ['mr16', 'route-pyeongchon-ic.json', "'판교' 방면으로 왼쪽", 1, ['', '성남·판교갈산동행정복지센터평촌대로240번길'], '', 'b'], ['mr17', 'route-yeosu-sageori.json', "분당구청'", 4, ['', '3853광주3서울성남분당구청성남시청'], '', 'b', ['이천광주', '서울성남']]];
+      ['mr10', 'route-pangyo-ic-s-exit.json', "'분당, 판교'", 5, ['', '분당판교'], '47판교', 'b'], ['mr11', 'route-paldang-ic.json', "양평' 방면", 2, ['', '구리남양주양평남양주시립박물관'], '', 'b'],
+      ['mr12', 'route-hanam-ic-seoul.json', "'서울, 판교'", 2, ['대전호법', '서울판교'], '', 'b'], ['mr13', 'route-hanam-jc-daejeon.json', "'중부고속도로, 대전", 5, ['구리상일', '대전하남'], '5하남분기점', 'p', ['서울양양']],
+      ['mr14', 'route-singal-jc-wonju.json', "'원주, 인천'", 5, ['대전', '원주인천'], '45A·45B신갈분기점', ''], ['mr15', 'route-hanam-jc-pangyo.json', '판교, 서하남', 6, ['구리상일', '판교서하남'], '', 'p', ['서울양양']],
+      ['mr16', 'route-pyeongchon-ic.json', "'판교' 방면으로 왼쪽", 1, ['', '성남·판교갈산동행정복지센터평촌대로240번길'], '', 'b'], ['mr17', 'route-yeosu-sageori.json', "분당구청'", 4, ['', '3853광주3서울성남분당구청성남시청'], '', 'b', ['이천광주', '서울가천대학교성남']]];
     const bad = [];
     try {
       await waitFor(() => t.jdData.loaded, 15000);
       for (const [id, f, s, lanes, bd, tab, col, xb] of L) {
         await showJx(f, s, id === 'mr16' ? 60 : 160);
         const el = q('#juncCard'), im = q('#juncSvg img.jv-day'), nt = q('#juncSvg img.jv-night');
-        const nm = (e) => { if (!e || !e.getClientRects().length) return ''; const d = e.querySelector('svg.jx-diag'); return [...(d ? d.querySelectorAll('text') : e.querySelectorAll('.sg-row b'))].map((b) => b.textContent).join(''); };
+        const nm = (e) => { if (!e || !e.getClientRects().length) return ''; const d = e.querySelector('svg.jx-diag'); return [...(d ? d.querySelectorAll('text') : e.querySelectorAll('.sg-row b'))].map((b) => b.textContent.replace(/ /g, '')).join(''); };
         const boards = [q('#juncLabel'), q('#juncLabel2')].filter((e) => nm(e)).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(nm);
         const o = { vis: !el.hidden && el.getClientRects().length > 0, day: im ? im.getAttribute('src').split('/').pop().split('?')[0] : '', night: nt ? nt.getAttribute('src').split('/').pop().split('?')[0] : '',
           lanes: document.querySelectorAll('#juncSvg .jx-lane:not(.jv-night)').length, boards: boards.length === 1 ? ['', ...boards] : boards, tab: [...document.querySelectorAll('#juncSvg .jx-tab')].map((e) => e.textContent).join('|'),
-          xb: [...document.querySelectorAll('#juncSvg .jx-xb')].map(nm) };
+          xb: [...document.querySelectorAll('#juncCard .jx-xb')].map(nm) };
         const c = col ? '_' + col + '.webp' : '.webp';
         const ok = o.vis && o.day.indexOf('jxs_' + id + '_day__') === 0 && o.night.indexOf('jxs_' + id + '_nightd__') === 0 && (col ? o.day.endsWith(c) && o.night.endsWith(c) : !/_[bp]\.webp$/.test(o.day)) &&
           o.lanes === lanes && JSON.stringify(o.boards) === JSON.stringify(bd) && o.tab === tab && JSON.stringify(o.xb) === JSON.stringify(xb || []);
@@ -3298,6 +3360,7 @@
     { id: 'S219', name: "S219 the nine other places on the driver's own roads and 송파IC '송파' show the picture traced from Naver at that place (v443, driver 2026-12-26 '지금 돌려'): 성남IC, 판교IC, 팔당대교IC, 하남IC, 하남분기점 ×2, 신갈분기점, 평촌IC, 여수사거리 — day and night picture in Naver's lane colour, lane names, sign boards (drawn arrow boards, two small extra boards, four ↓), exit tabs; 송파IC has no picture when the route does not go on to 위례", fn: s219 },
     { id: 'S225', name: "S225 개화지하차도: the two guides at the same point show their own picture traced from Naver (v449, driver 2026-12-26 '이어서 해 줘') — left two lanes into the underpass, middle two lanes beside it, bus-lane words, four sign boards", fn: s225 },
     { id: 'S224', name: "S224 ten more places (Daejeon, Daegu, Suncheon, Busan, Changnyeong, Hamyang, Seoul) show the picture traced from Naver at that very place (v448, driver 2026-12-26 '이어서 해 줘') — day and night picture in Naver's lane colour (창녕분기점 in two colours), lane names, sign boards, exit strips", fn: s224 },
+    { id: 'S221', name: "S221 sign boards and exit-number plates follow Naver's screen at that place (v450, driver 2026-12-26 '모든 분기점이나 알려주는 그림이 맞는지도 대조해줘야 해'; every picture card was compared with Naver, 264 places fixed): 하남분기점 — the left board stacks its names and holds the blue '서울양양 60' cell under them; 판교분기점 — board text at least 17 px (driver 12/3 '글씨가 작아': text size before shields); 서하남교차로 — a row holding only the shield; 서용인분기점 — two plates with the number cell flush at the outer end, nothing clipped; 양재IC — the plate spans the board; 여수사거리 — one small far board; 팔탄분기점 · 마성IC — side-by-side plates keep readable text (the left plate grows leftwards instead of shrinking to 5 px); nothing spills out of any board", fn: s221 },
     { id: 'S223', name: "S223 twenty-one more places (Busan, Daegu, Ulsan, Sejong, Cheongju, Incheon, Gyeonggi) show the picture traced from Naver at that very place (v447, driver 2026-12-26 '이어서 해 줘') — day and night picture in Naver's lane colour (가락IC, 율암IC in two colours), lane names, sign boards, exit strips", fn: s223 },
     { id: 'S222', name: "S222 twenty more places show the picture traced from Naver at that very place (v446, driver 2026-12-26 '이어서 해 줘'): 한남IC, 어린이대공원 exit, 이촌, 전호IC, 김포IC, 목감IC ×2, 조남분기점 ×2, 가양대교남단, 서운분기점 ×2, 서인천IC, 루원지하차도, 서하남, 송내IC ×2, 쌍동분기점 (one picture for its two guides, as Naver), 여주분기점 ×2 — day and night picture in Naver's lane colour, lane names, sign boards, exit strips", fn: s222 },
     { id: 'S220', name: "S220 eleven more places show the picture traced from Naver at that very place (v444, driver 2026-12-26 '이어서 해 줘'): 판교IC ×2 (the lane depends on the guide after it), 성수대교분기점, 성수대교남단, 성수대교북단 ×2, 반포대교남단, 여의하류IC, 한남IC, 분당수서 ×2 — day and night picture in Naver's lane colour, lane names, sign boards", fn: s220 },
@@ -9682,7 +9745,7 @@
       b.shown && /^jxs_agc1_day/.test(b.src) && /'안양, 과천'/.test(b.next) &&
       c.shown && /^jxs_mda2_day/.test(c.src) && /'목동아파트, 목동운동장/.test(c.next) &&
       d.shown && /^jxs_1020_/.test(d.src) &&
-      e.shown && /^jxs_pgl1_day/.test(e.src) && /'일산, 평촌'/.test(e.next) && (e.tabs || []).join('|').replace(/\s+/g, '') === '48A|48B판교분기점';
+      e.shown && /^jxs_pgl1_day/.test(e.src) && /'일산, 평촌'/.test(e.next) && (e.tabs || []).join('|').replace(/\s+/g, '') === '48A판교분기점|48B판교분기점';
     return { pass: !!ok, detail: JSON.stringify(r) };
   }
 
@@ -9754,7 +9817,7 @@
       softReset();
     }
     const a = r.a || {}, b = r.b || {}, c = r.c || {};
-    const ok = a.shown && /^jxs_pgb1_day/.test(a.src) && (a.txt || []).join('|') === '분당|판교|분당|수지 서판교' && a.fit && a.sm === 4 && a.xb === 2 && a.oval === '판교' && a.tabs === 0 &&
+    const ok = a.shown && /^jxs_pgb1_day/.test(a.src) && (a.txt || []).join('|') === '57분당|판교|분당|수지 서판교' && a.fit && a.sm === 4 && a.xb === 2 && a.oval === '판교' && a.tabs === 2 &&
       (a.lanes || []).join('|') === '하이패스|하이패스|분당|분당|판교|하이패스|판교|수지|하이패스' &&
       !b.shown && /판교톨게이트/.test(b.next) &&
       c.shown && /^jxs_pgl1_day/.test(c.src) && c.xb === 0 && c.oval === '' && c.sm === 0 && (c.txt || []).length === 2;
@@ -9852,15 +9915,15 @@
       return o;
     };
     const L = [
-      ['agc1', 'route-banpo-anyang.json', /'안양, 과천' 방면으로 고가차도 오른쪽 옆길/, 150, '성산대교|성산대교|안양과천|성산대교|과천안양|과천안양', '|안양||', 2, ''],
+      ['agc1', 'route-banpo-anyang.json', /'안양, 과천' 방면으로 고가차도 오른쪽 옆길/, 150, '성산대교|성산대교|안양과천|성산대교|과천안양|과천안양', '성산대교 사당IC|안양 과천|성산대교 사당IC|과천 반포대교', 2, ''],
       ['jhp1', 'route-janghanpyeong-exit.json', /'장한평역' 방면으로 오른쪽 도시고속도로 출구/, 150, '상계동중랑교|상계동중랑교|상계동중랑교|장한평역', '장한평역', 0, ''],
       ['njh1', 'route-seongsan-gangbyeon.json', /'강변북로, 난지한강공원' 방면으로 고가차도 오른쪽 옆길/, 150, '내부순환로|내부순환로|강변북로', '내부순환로|강변북로 난지한강공원', 0, ''],
-      ['mpc1', 'route-seongsan-mapogu.json', /성산대교북단에서 '마포구청' 방면으로 고가차도 왼쪽 옆길/, 150, '증산로수색|내부순환로|시청연희IC|시청연희IC|시청연희IC', '*마포구청역 정릉 마포구청', 0, '성산대교북단'],
+      ['mpc1', 'route-seongsan-mapogu.json', /성산대교북단에서 '마포구청' 방면으로 고가차도 왼쪽 옆길/, 150, '증산로수색|내부순환로|시청연희IC|시청연희IC|시청연희IC', '*내부순환로 농수산시장로 정릉 마포구청역 마포구청 30', 0, '성산대교북단'],
       ['jad1', 'route-jangan-dongbu.json', /장안지하차도에서 '동부간선도로' 방면으로 오른쪽 1시 방향/, 150, '중랑교|용마산길장안교|용마산길장안교|동부간선도로', '중랑교|용마산길 장안교|군자교', 1, '장안지하차도|동부간선도로 ↗'],
       ['mda2', 'route-mokdong-apt.json', /'목동아파트, 목동운동장, 오목교' 방면으로 오른쪽 방향/, 150, '인천|인천|신월IC|목동아파트|목동운동장양화대교', '인천|신월IC|목동아파트|목동운동장 오목교', 2, ''],
       ['gyd2', 'route-gayang-gangseo.json', /가양대교남단에서 '강서구청, 가양대교' 방면으로 오른쪽 도시고속도로 출구/, 150, '종합운동장염창IC|종합운동장염창IC|성산대교염창IC|성산대교염창IC|가양대교|강서구청', '강서구청 가양대교', 0, '가양대교남단'],
       ['chd2', 'route-olympic-cheonho.json', /'천호대교, 올림픽대교' 방면으로 오른쪽 방향/, 120, '한남대교영동대교|천호대교', '*천호대교 올림픽대교 성수대교 동서울터미널', 0, ''],
-      ['hes2', 'route-hongeun-nokbeon.json', /홍은사거리에서 '녹번역, 홍제교' 방면으로 분기도로 진입/, 150, '녹번역|세검정로|독립문홍제역', '세검 정로|내부순환로 독립문 홍제역', 0, '']];
+      ['hes2', 'route-hongeun-nokbeon.json', /홍은사거리에서 '녹번역, 홍제교' 방면으로 분기도로 진입/, 150, '녹번역|세검정로|독립문홍제역', '*세검정로 내부 순환로 독립문 홍제역|*세검정로 내부 순환로 독립문 홍제역', 2, '']];
     try {
       await waitFor(() => t.jdData.loaded && t.forksData.loaded, 10000, 100);
       for (const [id, f, re, before] of L) {
