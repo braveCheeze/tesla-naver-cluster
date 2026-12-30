@@ -1108,6 +1108,22 @@
     } finally { t.endNav(); await resetApp(); softReset(); }
     return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
   }
+  // S242 (v469, 2026-12-28 20:26 아이폰 오류 "null is not an object (evaluating 'nav.dest.name')"): 목적지가 30 m 안이면 '안내 시작' 이 부른 위치 갱신이 바로 '도착' 으로 안내를 끝내는데,
+  //   시작 코드가 지워진 목적지 이름을 읽다가 멈췄다. (a) 오류 없이 도착으로 끝난다  (b) 도착 말은 한 번, '안내를 시작합니다' 는 없다  (c) 그 뒤 다른 길은 보통대로 시작된다
+  async function s242() {
+    const t = T(), R = buildNavRoute(), r = {}, bad = [], end = R.P[R.P.length - 1];
+    try {
+      await resetApp(); softReset();
+      stub.canned['/route'] = R.route; feed(R.P[0], 0, null);
+      await withTimeout(t.planRoute(R.dest, false), 5000, 'planRoute');
+      r.preview = !!t.nav.preview; feed(end, 0, null);
+      try { t.startNav(); } catch (e) { r.err = String(e); bad.push('error'); }
+      r.active = !!t.nav.active; if (r.active) bad.push('still active');
+      r.toast = text('#toast'); if (!/도착했습니다/.test(r.toast || '')) bad.push('no arrival');
+      await resetApp(); softReset(); await planAndStart(R); r.again = !!t.nav.active; if (!r.again) bad.push('next start');
+    } finally { t.endNav(); await resetApp(); softReset(); }
+    return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
+  }
   // S240 (v468, 운전자 녹음 2026-12-29 '방금 온 길 길이 좀 많이 헷갈린다 그림으로 설명이 필요할 것 같아' · '길 진짜 잘못들뻔함'): 올림픽대로 → 세종포천고속도로 안성, 500 m 안에 갈림 셋.
   //   앞의 둘은 그림 없이 글만 나왔다. 네이버(2026-12-30 낮, 에뮬레이터로 달려 확인)는 700 m 앞부터 둘째 갈림까지 그림 한 장, 그 뒤 셋째 갈림 그림
   //   (a) 첫 갈림 560 m · 100 m 앞, 둘째 갈림 40 m 앞에 jxs_gdk1 · 셋째 갈림 250 m 앞에 jxs_gd1  (b) 칠한 차로 이름은 '고속도로' 하나, 판 셋의 글이 네이버대로
@@ -4298,6 +4314,7 @@
     { id: 'S237', name: "S237 기장분기점 as the driver marked it (v462, driver 2026-12-28 wrote '작게' and '분홍' in red on our card, pointing at the big white arrow of the '창원 · 김해' board): two stacked names as large as the neighbour board's '기장' · '일광', the 600 shield to their right, one small pink arrow with a white outline in the corner, the board on Naver's place", fn: s237 },
     { id: 'S238', name: "S238 board arrows in the colour of the guide line (v462, same mark): every place whose board carries an arrow flag (pk pink, pg half green half pink, gr green, go hollow, sk sky blue, pt pink tail, gw first white then green; v465 also the extra boards) shows its arrow in that colour with a white outline, no taller than the text, inside the board, and no other board on the card has a coloured arrow", fn: s238 },
     { id: 'S239', name: "S239 every enlarged going-side board is readable on the car's screen (v462, driver 2026-12-27 '더 키우기'): text at least 10.8 px, one per card, inside the picture, nothing spills out, covers no text, number or arrow of other boards and plates, not dimmed; the board of the way not taken is not larger than 1.25 times the going one (capped by flag kNN), except the two blue road-name boards Naver draws large too", fn: s239 },
+    { id: 'S242', name: "S242 starting guidance when the destination is right here (v469, error on an iPhone 2026-12-28 20:26 'nav.dest.name'): it ends as arrived without an error and the next destination works", fn: s242 },
     { id: 'S240', name: "S240 강동고덕IC, the three forks within 500 m (v468, driver's voice message 2026-12-29 '방금 온 길 길이 좀 많이 헷갈린다 그림으로 설명이 필요할 것 같아' and '길 진짜 잘못들뻔함'): Naver's picture from 600 m before the first fork, the same picture up to the expressway entrance 83 m later, then the picture of the third fork; not shown when the guidance goes to 고덕강일 only", fn: s240 },
     { id: 'S241', name: "S241 the drawn-arrow boards (JX_DIAG) of the going side are readable on the car's screen too (v463, driver 2026-12-27 '더 키우기', second batch): the going-side names inside the drawn board are at least 10.8 px, no text touches the white frame line, no drawn line crosses it (v464), the board stays inside the picture, covers no other board's text, name plate or lane label, and reaches at most 3% of the card height below Naver's board so the painted way stays visible; the four drawn boards where Naver paints an arrow pink show it pink", fn: s241 },
     { id: 'S230', name: "S230 the recording's look in the real app (v452, driver 2026-12-26 sent a screen recording '이런느낌의 UI 가능?', then '내가 말한거 반영을 안한건가..?'): settings pick lists are sliding segmented buttons that still drive the select and its onchange (night map, route option) and follow the moon button, accent colour green/blue is remembered, pill switch with a glass thumb while pressed, − / + stepper, round sheets and map buttons; a hand-made day↔night change sweeps top to bottom but changes at once on the test page, while driving 20 km/h+, and when day/night stays the same", fn: s230 },
