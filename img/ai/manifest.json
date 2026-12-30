@@ -1,5 +1,5 @@
 {
- "date": "2026-12-26",
+ "date": "2026-12-30",
  "items": [
   {
    "slot": "cam_mobile_100",
@@ -8934,6 +8934,30 @@
    "jx": [
     0.99,
     0.01
+   ]
+  },
+  {
+   "slot": "jxs_gdk1_day",
+   "kind": "scene",
+   "file": "jxs_gdk1_day__flare26t__2.webp",
+   "model": "flare26t",
+   "n": 2,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "slot": "jxs_gdk1_night",
+   "kind": "scene",
+   "file": "jxs_gdk1_nightd__flare26t__1.webp",
+   "model": "flare26t",
+   "n": 1,
+   "pink": 0,
+   "jx": [
+    1.0,
+    0.0
    ]
   },
   {

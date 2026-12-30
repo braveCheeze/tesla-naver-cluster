@@ -2289,6 +2289,11 @@ JXT_SPOT.update({
     'mr81': ('A wide city road in front of an underpass seen from the driver seat, SIX lanes with white straight arrows and white dashes. TWO wide GREEN lanes at the left, touching each other with a white dashed line between them, start at the bottom left corner, lean over to the RIGHT, get narrow and go down into the dark underpass mouth in the centre. To the right of them FOUR dark lanes that run straight up to the right of the concrete divider wall. Between the second and the third of these four lanes the line is made of thin BLUE dashes, the other lines are white dashes. On the left a solid YELLOW line, a light-grey median fence with a thin GREEN rail on top, and the dark opposite lanes with white dashes, a red brick footpath and dense dark-green trees behind a pale noise barrier. In the centre a wide concrete flat underpass portal below the boards with a dark mouth, a narrow light-grey concrete divider wall with a white-striped nose, and a small pointed island with a green hedge farther right. At the right a light-grey concrete flyover curving away, a small traffic island with a red brick edge and bright-green lawn below it, and a white zebra crossing at the far right. Four sign boards directly side by side in one row. NO pole, post or gantry near the boards, no extra boards, no letters or numbers on the road. ', _GREEN_B),
 })
 # --- mr80 끝
+# v468 강동고덕IC (운전자 제보 녹음 2026-12-29 '그림으로 설명이 필요할 것 같아') gdk1
+JXT_SPOT.update({
+    'gdk1': ('A wide riverside expressway seen from the driver seat, just before an exit. FOUR dark lanes at the left with white straight arrows and thin solid white lines curve up and away to the LEFT under a wide flat light-grey concrete flyover. In the centre ONE wide GREEN lane starts at the bottom centre, runs up, bends gently to the left and then hooks to the RIGHT around the pointed tip of a grassy island and disappears behind it. Between the fourth dark lane and the green lane a solid white line with short white dashes beside it. Right of the green lane ONE dark lane that turns to the RIGHT around the island, and at the far right ONE more dark curved ramp that bends to the RIGHT, with a white dashed line in its middle; its white road arrow bends to the right. White hatched gore noses where the lanes split. The island in the centre right is bright-green lawn with a few round dark-green trees and a low grey guard rail around its edge. A narrow white pointed concrete wall end with a strip of grass between the two right ramps. At the far left the opposite lanes with white dashes behind a grey concrete median barrier wall and a small patch of lawn. One thick grey concrete flyover pier below the first board, lawn and bushes behind it. At the lower right a light-grey concrete wall with lawn on top. On the horizon at the left white apartment towers with dark-green hills and a row of dense trees behind the flyover. Three sign boards directly side by side in one row, the third one smaller and lower. NO pole, post or gantry near the boards, no extra boards, no letters or numbers on the road. ', _GREEN_B),
+})
+# --- gdk1 끝
 for _id, (_g, _bc) in JXT_SPOT.items():
     JXS['jxs_%s_day' % _id] = (('ref/jxs_%s.png' % _id,), JXT_EDIT % (_g, _bc), JX_DAY)
 # v320 부모 세션 대조 (운전자 3차 표시와 하나씩): 고른 낮 그림에서 한 곳만 고친다
@@ -2358,6 +2363,7 @@ JXS['jxs_839_dayfix'] = (('ai/jxs_839_day__flare26t__2.png',),
 # v316 (운전자 12/3 '낮 밤 그림이 많이 달라져버리는데 말 그대로 같은 그림에서 낮과 밤만 바뀌게'): 고른 낮 그림을 그대로 밤으로 — 곳마다
 #   NIGHT_FROM_DAY 에 고른 낮 그림(tools/icon-src/ai 의 png)을 적으면 'jxs_<id>_nightd' 칸이 생긴다
 NIGHT_FROM_DAY = {
+    'gdk1': 'jxs_gdk1_day__flare26t__2.png',
     'mr81': 'jxs_mr81_day__flare26t__3.png',
     'mr80': 'jxs_mr80_day__flare26t__2.png',
     'mr79': 'jxs_mr79_day__flare26t__2.png',

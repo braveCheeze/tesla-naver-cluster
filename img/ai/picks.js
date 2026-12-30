@@ -527,6 +527,8 @@ window.TNC_PICKS = {
   "jxs_grg1_day": "jxs_grg1_day__flare26t__3.webp",
   "jxs_grg1_night": "jxs_grg1_nightd__flare26t__1.webp",
   "jxs_mr81_night": "jxs_mr81_nightd__flare26t__1.webp",
+  "jxs_gdk1_night": "jxs_gdk1_nightd__flare26t__1.webp",
+  "jxs_gdk1_day": "jxs_gdk1_day__flare26t__2.webp",
   "jxs_mr81_day": "jxs_mr81_day__flare26t__3.webp",
   "jxs_mr80_night": "jxs_mr80_nightd__flare26t__1.webp",
   "jxs_mr80_day": "jxs_mr80_day__flare26t__2.webp",

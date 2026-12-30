@@ -1108,6 +1108,27 @@
     } finally { t.endNav(); await resetApp(); softReset(); }
     return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
   }
+  // S240 (v468, 운전자 녹음 2026-12-29 '방금 온 길 길이 좀 많이 헷갈린다 그림으로 설명이 필요할 것 같아' · '길 진짜 잘못들뻔함'): 올림픽대로 → 세종포천고속도로 안성, 500 m 안에 갈림 셋.
+  //   앞의 둘은 그림 없이 글만 나왔다. 네이버(2026-12-30 낮, 에뮬레이터로 달려 확인)는 700 m 앞부터 둘째 갈림까지 그림 한 장, 그 뒤 셋째 갈림 그림
+  //   (a) 첫 갈림 560 m · 100 m 앞, 둘째 갈림 40 m 앞에 jxs_gdk1 · 셋째 갈림 250 m 앞에 jxs_gd1  (b) 칠한 차로 이름은 '고속도로' 하나, 판 셋의 글이 네이버대로
+  //   (c) 가는 쪽 판의 이름은 10.8 px 이상  (d) 같은 자리라도 '고덕강일' 로만 가는 안내에는 이 그림이 뜨지 않는다 (다른 차로를 칠한 그림)
+  async function s240() {
+    const t = T(), F = 'route-gangdong-godeok-ic.json', r = {}, bad = [], qa = (x, e) => [...(e || document).querySelectorAll(x)];
+    const pic = () => { const c = document.querySelector('#juncCard'), im = document.querySelector('#juncSvg img.jv-day'); return c && c.getClientRects().length && im ? (im.getAttribute('src').match(/jxs_[a-z0-9]+_/) || [''])[0] : ''; };
+    try {
+      await waitFor(() => t.jdData.loaded, 15000);
+      const G1 = "'안성, 포천, 고덕강일' 방면", G2 = "강동고덕IC에서 '안성, 포천' 방면", G3 = "강동고덕IC에서 '안성' 방면";
+      for (const [k, re, d, want] of [['g1_560', G1, 560, 'jxs_gdk1_'], ['g2_40', G2, 40, 'jxs_gdk1_'], ['g3_250', G3, 250, 'jxs_gd1_'], ['g1_100', G1, 100, 'jxs_gdk1_']]) {
+        await showJx(F, re, d); await sleep(120); r[k] = pic(); if (r[k] !== want) bad.push(k);
+      }
+      const B = qa('#juncCard .jc-label.jx-board').filter((e) => e.getBoundingClientRect().width > 0 && e.innerHTML);
+      r.boards = B.map((e) => qa('svg.jx-diag text', e).map((x) => x.textContent).join(' ')); if (r.boards.slice().sort().join('|') !== ['안성 포천 29', '고덕 강일', '스테이지28 라이트룸서울'].sort().join('|')) bad.push('boards');
+      const go = qa('svg.jx-diag text').find((x) => x.textContent === '안성'); r.px = go ? +(parseFloat(go.getAttribute('font-size')) * go.getScreenCTM().a).toFixed(1) : 0; if (r.px < 10.8) bad.push('text size');
+      r.lanes = t.JX2_LANES ? t.JX2_LANES.jxs_gdk1.filter((q) => q[2]).length : null; if (r.lanes !== null && r.lanes !== 1) bad.push('lanes');
+      t.nav.next.s = "'고덕강일' 방면으로 오른쪽 방향"; t.juncState.key = ''; t.renderNav(); await sleep(80); t.renderNav(); r.other = pic(); if (r.other === 'jxs_gdk1_') bad.push('other way');
+    } finally { t.endNav(); await resetApp(); softReset(); }
+    return { pass: !bad.length, detail: JSON.stringify({ bad, ...r }) };
+  }
   // S237 (v462, 운전자 2026-12-28 아침 — 대조 그림의 기장분기점 우리 카드에 빨간 글씨 '작게' · '분홍', 화살표가 '창원 · 김해' 판의 크고 하얀 ↗ 를 가리킴):
   //   네이버 판 '창원 김해' 는 옆 판과 같은 글자 크기의 두 줄 + 오른쪽에 600 방패 + 구석에 작은 분홍 ↗. 우리 카드는 이름이 짧다고 글자가 커지고 방패가 빠지고 ↗ 가 하얗게 커졌다
   //   (a) 그 판에 창원 / 김해 두 줄 (같은 세로줄), 600 은 이름 오른쪽  (b) 글자 크기가 옆 판 '기장' · '일광' 과 15% 안쪽
@@ -4277,6 +4298,7 @@
     { id: 'S237', name: "S237 기장분기점 as the driver marked it (v462, driver 2026-12-28 wrote '작게' and '분홍' in red on our card, pointing at the big white arrow of the '창원 · 김해' board): two stacked names as large as the neighbour board's '기장' · '일광', the 600 shield to their right, one small pink arrow with a white outline in the corner, the board on Naver's place", fn: s237 },
     { id: 'S238', name: "S238 board arrows in the colour of the guide line (v462, same mark): every place whose board carries an arrow flag (pk pink, pg half green half pink, gr green, go hollow, sk sky blue, pt pink tail, gw first white then green; v465 also the extra boards) shows its arrow in that colour with a white outline, no taller than the text, inside the board, and no other board on the card has a coloured arrow", fn: s238 },
     { id: 'S239', name: "S239 every enlarged going-side board is readable on the car's screen (v462, driver 2026-12-27 '더 키우기'): text at least 10.8 px, one per card, inside the picture, nothing spills out, covers no text, number or arrow of other boards and plates, not dimmed; the board of the way not taken is not larger than 1.25 times the going one (capped by flag kNN), except the two blue road-name boards Naver draws large too", fn: s239 },
+    { id: 'S240', name: "S240 강동고덕IC, the three forks within 500 m (v468, driver's voice message 2026-12-29 '방금 온 길 길이 좀 많이 헷갈린다 그림으로 설명이 필요할 것 같아' and '길 진짜 잘못들뻔함'): Naver's picture from 600 m before the first fork, the same picture up to the expressway entrance 83 m later, then the picture of the third fork; not shown when the guidance goes to 고덕강일 only", fn: s240 },
     { id: 'S241', name: "S241 the drawn-arrow boards (JX_DIAG) of the going side are readable on the car's screen too (v463, driver 2026-12-27 '더 키우기', second batch): the going-side names inside the drawn board are at least 10.8 px, no text touches the white frame line, no drawn line crosses it (v464), the board stays inside the picture, covers no other board's text, name plate or lane label, and reaches at most 3% of the card height below Naver's board so the painted way stays visible; the four drawn boards where Naver paints an arrow pink show it pink", fn: s241 },
     { id: 'S230', name: "S230 the recording's look in the real app (v452, driver 2026-12-26 sent a screen recording '이런느낌의 UI 가능?', then '내가 말한거 반영을 안한건가..?'): settings pick lists are sliding segmented buttons that still drive the select and its onchange (night map, route option) and follow the moon button, accent colour green/blue is remembered, pill switch with a glass thumb while pressed, − / + stepper, round sheets and map buttons; a hand-made day↔night change sweeps top to bottom but changes at once on the test page, while driving 20 km/h+, and when day/night stays the same", fn: s230 },
     { id: 'S232', name: "S232 the recording's look on the driving screen (v455, driver 2026-12-27 '바꿔 줘' to '길안내 중 화면의 아래 띠와 주행 정보 칸도 같은 느낌으로 바꿀까요?'): the bottom bar keeps its place and size (full-width row, 40 px, at the very bottom — v282) but is a glass bar (v455 drew it as a floating pill; v457 docked it again) with the current-road pill and a red pill 안내 종료 whose touch area is not the screen corner; the trip box keeps its place, size and translucency with rounder corners and an accent compass badge; guidance content (turn panel, route strip) keeps its own shape", fn: s232 },
