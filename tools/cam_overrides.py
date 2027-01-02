@@ -72,6 +72,11 @@ def find(rows, o, texts=None, dirs=None):
         by = [i for i in out if i < len(dirs) and dirs[i] and dirs[i][0] in ebs]
         if by:
             out = by
+    # v470: 짝 가운데 하나만 남았을 때(원본에서 이 줄의 제한이 바뀜)도 찍는 방향이 다르면 그 줄이 아니다 — 남은 짝(반대 방향)을 대신 고치지 않는다 (두촌 #29749 끔 / #29748)
+    elif len(out) == 1 and dirs and 'eb' in w and w.get('pair'):
+        i = out[0]
+        if i < len(dirs) and dirs[i] and dirs[i][0] not in (w['eb'], n.get('eb', w['eb'])):
+            out = []
     return out
 
 
